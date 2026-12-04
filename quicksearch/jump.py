@@ -26,11 +26,12 @@ from .search import Car, normalize
 
 # Where things are, as fractions of the screen (from 16:9 screenshots).
 CARD_X_RANGE = (0.20, 0.92)     # fully visible cards (left info panel and cut-off edges excluded)
-CARD_Y_RANGE = (0.18, 0.95)
+CARD_Y_RANGE = (0.18, 0.88)    # below this sits the key-hint bar
 TAB_Y_RANGE = (0.12, 0.20)
 TAB_X_RANGE = (0.08, 0.92)
 LEFT_ARROW = (0.074, 0.164)
 RIGHT_ARROW = (0.925, 0.164)
+ROW_PITCH = 0.233               # distance between card rows
 CLICK_BELOW_SUBTITLE = 0.09     # click the car picture, this far under the "<year> <brand>" line
 
 _SUB_RE = re.compile(r"^\s*([12]\d{3})\s+(.+?)\s*$")
@@ -71,6 +72,7 @@ class Card:
 def find_cards(lines: list[Line], w: int, h: int) -> list[Card]:
     """Pair each '<year> <BRAND>' line with the model-name line just above it."""
     cards = []
+    used: set[int] = set()
     for sub in lines:
         m = _SUB_RE.match(sub.text)
         if not m:
@@ -94,8 +96,55 @@ def find_cards(lines: list[Line], w: int, h: int) -> list[Card]:
             continue
         cards.append(Card(best.text, int(m.group(1)), m.group(2),
                           int(sub.cx), int(sub.cy + CLICK_BELOW_SUBTITLE * h)))
+        used.add(id(best))
+        used.add(id(sub))
+    cards += _title_only_cards(lines, cards, used, w, h)
     cards.sort(key=lambda c: (c.x, c.y))
     return cards
+
+
+_NOT_TITLES = {"common", "rare", "epic", "legendary", "new", "forza edition", "unique"}
+
+
+def _title_only_cards(lines, cards, used, w, h) -> list[Card]:
+    """OCR sometimes drops the small grey '<year> <BRAND>' line. Fall back to
+    big title-sized text in the card grid; take the brand from another card
+    in the same column (a column only ever holds one brand)."""
+    titles = [ln for ln in lines if id(ln) in used and not _SUB_RE.match(ln.text)]
+    if not titles:
+        return []
+    th = sorted(t.h for t in titles)[len(titles) // 2]
+    rows: list[float] = []
+    for t in sorted(titles, key=lambda t: t.cy):
+        if not rows or t.cy - rows[-1] > th:
+            rows.append(t.cy)
+    gaps = [b - a for a, b in zip(rows, rows[1:]) if b - a > 0.15 * h]
+    pitch = min(gaps) if gaps else ROW_PITCH * h
+    out = []
+    for ln in lines:
+        if id(ln) in used or _SUB_RE.match(ln.text):
+            continue
+        if not (CARD_X_RANGE[0] * w <= ln.cx <= CARD_X_RANGE[1] * w):
+            continue
+        if not (CARD_Y_RANGE[0] * h <= ln.cy <= CARD_Y_RANGE[1] * h):
+            continue
+        text, _ = clean(ln.text)
+        if len(text) < 2 or text in _NOT_TITLES or not any(c.isalpha() for c in text):
+            continue
+        if not (0.85 * th <= ln.h <= 1.5 * th):
+            continue
+        # Titles line up in evenly spaced rows across the grid; text found in
+        # car pictures doesn't.
+        k = (ln.cy - rows[0]) / pitch
+        if abs(k - round(k)) * pitch > 0.5 * th:
+            continue
+        if re.fullmatch(r"[a-z]{0,3} ?\d{3}", text):      # PI badges like "m 700"
+            continue
+        col = [c for c in cards if abs(c.x - ln.cx) < 0.06 * w]
+        brand = col[0].brand if col else ""
+        out.append(Card(ln.text, None, brand, int(ln.cx),
+                        int(ln.cy + (CLICK_BELOW_SUBTITLE + 0.025) * h)))
+    return out
 
 
 def brand_matches(card: Card, car: Car) -> bool:
@@ -105,6 +154,8 @@ def brand_matches(card: Card, car: Car) -> bool:
 def card_matches(card: Card, car: Car) -> bool:
     if car.year and card.year and card.year != car.year:
         return False
+    if not card.brand:      # title-only card with no brand known: be strict
+        return _same(card.title, car.model, 0.95)
     return brand_matches(card, car) and _same(card.title, car.model)
 
 
@@ -188,10 +239,11 @@ def jump_to(car: Car, io: Screen, click_card: bool = True, max_steps: int = 24,
         lines = io.read(img)
         cards = find_cards(lines, w, h)
         log(f"step {step}: {len(cards)} cards, {[c.title + ' / ' + str(c.year) for c in cards]}")
-        for c in cards:
-            if card_matches(c, car):
-                (io.click if click_card else io.point)(c.x, c.y)
-                return True, f"✓ {car.title}"
+        hits = sorted((c for c in cards if card_matches(c, car)), key=lambda c: c.year is None)
+        if hits:      # prefer cards whose year was read too
+            c = hits[0]
+            (io.click if click_card else io.point)(c.x, c.y)
+            return True, f"✓ {car.title}"
         if any(brand_matches(c, car) for c in cards):
             d = scroll_direction(cards, car)
             if d is None or (last_scroll and d != last_scroll):
