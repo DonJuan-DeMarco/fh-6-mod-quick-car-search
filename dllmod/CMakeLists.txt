@@ -35,7 +35,7 @@ endif()
 FetchContent_MakeAvailable(imgui minhook)
 
 add_library(quicksearch_dll SHARED
-  src/main.cpp src/proxy.cpp src/input.cpp src/gameinput.cpp src/app.cpp src/overlay.cpp src/search.cpp
+  src/main.cpp src/proxy.cpp src/input.cpp src/gameinput.cpp src/winkeys.cpp src/app.cpp src/overlay.cpp src/search.cpp
   src/version.def
   ${imgui_SOURCE_DIR}/imgui.cpp ${imgui_SOURCE_DIR}/imgui_draw.cpp
   ${imgui_SOURCE_DIR}/imgui_tables.cpp ${imgui_SOURCE_DIR}/imgui_widgets.cpp
@@ -43,6 +43,14 @@ add_library(quicksearch_dll SHARED
   ${minhook_SOURCE_DIR}/src/buffer.c ${minhook_SOURCE_DIR}/src/hook.c
   ${minhook_SOURCE_DIR}/src/trampoline.c ${minhook_SOURCE_DIR}/src/hde/hde64.c)
 set_target_properties(quicksearch_dll PROPERTIES OUTPUT_NAME version PREFIX "")
+# Build id in the log's first line, so we can tell which build a log came from.
+set(QS_VERSION_BASE "0.1.0")
+execute_process(COMMAND git rev-parse --short HEAD WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+                OUTPUT_VARIABLE QS_GIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(NOT QS_GIT)
+  set(QS_GIT "unknown")
+endif()
+target_compile_definitions(quicksearch_dll PRIVATE QS_VERSION="${QS_VERSION_BASE}+${QS_GIT}")
 target_include_directories(quicksearch_dll PRIVATE
   ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends ${minhook_SOURCE_DIR}/include ${json_SOURCE_DIR}/include)
 target_compile_definitions(quicksearch_dll PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE

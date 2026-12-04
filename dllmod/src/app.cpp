@@ -138,9 +138,16 @@ void pick() {
 
 void apply(const Event& e) {
     switch (e.kind) {
-        case KeyEvent::ModeOn:
+        case KeyEvent::ModeOn: {
             clear_query();
+            static bool logged = false;
+            if (!logged) {
+                logged = true;
+                log("search mode on for the first time");
+                log_input_modules("first search");
+            }
             break;
+        }
         case KeyEvent::ModeOff:
             clear_query();
             break;

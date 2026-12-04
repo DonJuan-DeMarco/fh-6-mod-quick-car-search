@@ -38,6 +38,10 @@ bool any_key_held_back();
 
 // ---- GameInput (gameinput.cpp): hide keys from the game's keyboard readings.
 void start_gameinput_hooks();
+void log_input_modules(const char* when);
+// ---- GetAsyncKeyState / GetKeyState / GetKeyboardState / Raw Input (winkeys.cpp).
+void install_win32_key_hooks();
+extern std::atomic<unsigned long> g_keyboard_hook_thread;
 
 // ---- search state and drawing (app.cpp). Called on the game's render thread.
 bool app_load_cars();

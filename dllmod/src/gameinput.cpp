@@ -1,25 +1,30 @@
 // Hide typed keys from the game's GameInput keyboard readings.
 //
-// FH6 reads the keyboard through GameInput, which gets keys from its own
-// service, not from window messages or Raw Input. The low-level keyboard hook
-// (input.cpp) therefore can't stop them: the first in-game test showed "a"/"d"
-// moving through the car list and Enter opening a car while typing a search.
+// GameInput gets keys from its own service, not from window messages or Raw
+// Input, so the low-level keyboard hook (input.cpp) can't stop them. The first
+// in-game test showed "a"/"d" moving through the car list and Enter opening a
+// car while typing a search.
 //
-// So while search mode is on, keyboard readings report no keys pressed. Keys
-// that were pressed during search stay hidden until released, so the Enter that
-// picks a car (and leaves search) doesn't also reach the game.
+// While search mode is on, keyboard readings report no keys pressed. Keys
+// pressed during search stay hidden until released, so the Enter that picks a
+// car (and leaves search) doesn't also reach the game.
 //
-// How: once the game has loaded GameInput (GameInput.dll or GameInputRedist.dll),
-// create our own GameInput object for every interface version (v0..v4), take a
-// keyboard reading from each, and hook the reading's GetKeyCount/GetKeyState
-// functions. The game's readings are the same classes, so they go through the
-// hooks too. Only GameInput's functions are hooked; the game's code and memory
-// are untouched. Vtable slots and IIDs come from the GameInput NuGet headers.
+// How: once the game has loaded GameInput (GameInputRedist.dll or GameInput.dll),
+// create our own GameInput object for every interface version (v0..v4) and:
+//   * hook its GetCurrentReading/GetNextReading/GetPreviousReading, so any
+//     reading the game asks for gets its GetKeyCount/GetKeyState hooked;
+//   * take a reading ourselves and hook those functions right away (covers
+//     games that get readings through callbacks).
+// Only GameInput's functions are hooked; the game's code and memory are
+// untouched. Vtable slots and IIDs come from the GameInput NuGet headers.
 #include <windows.h>
 #include <unknwn.h>
+#include <tlhelp32.h>
 
 #include <atomic>
 #include <cstdint>
+#include <mutex>
+#include <string>
 #include <vector>
 
 #include "MinHook.h"
@@ -37,7 +42,10 @@ struct KeyState {   // GameInputKeyState, identical in v0..v4
 };
 
 constexpr uint32_t kKindKeyboard = 0x10;   // GameInputKindKeyboard
-constexpr int kGetCurrentReading = 4;      // IGameInput slot, all versions
+constexpr uint32_t kKindMouse = 0x20;      // GameInputKindMouse
+constexpr int kGetCurrentReading = 4;      // IGameInput slots, same in v0..v4
+constexpr int kGetNextReading = 5;
+constexpr int kGetPreviousReading = 6;
 
 struct Version {
     const char* name;
@@ -53,46 +61,52 @@ const Version kVersions[] = {
     {"v3", {0x20EFC1C7, 0x5D9A, 0x43BA, {0xB2, 0x6F, 0xB8, 0x07, 0xFA, 0x48, 0x60, 0x9C}}, 12, 13},
     {"v4", {0xF2DAAE4C, 0x4D21, 0x4250, {0x89, 0x53, 0x4F, 0x79, 0x1E, 0x62, 0x79, 0xAB}}, 12, 13},
 };
+constexpr int kVersionCount = 5;
 
 using GetKeyCountFn = uint32_t(STDMETHODCALLTYPE*)(void*);
 using GetKeyStateFn = uint32_t(STDMETHODCALLTYPE*)(void*, uint32_t, KeyState*);
 using GetCurrentReadingFn = HRESULT(STDMETHODCALLTYPE*)(void*, uint32_t, void*, void**);
+using GetNextReadingFn = HRESULT(STDMETHODCALLTYPE*)(void*, void*, uint32_t, void*, void**);
 using GameInputInitializeFn = HRESULT(WINAPI*)(REFIID, void**);
 using GameInputCreateFn = HRESULT(WINAPI*)(void**);
 
+void** vtable(void* com) { return *reinterpret_cast<void***>(com); }
+
+std::mutex g_mu;   // guards hook creation (detours themselves are lock-free)
+
+// ---------------------------------------------------------- key functions
 // One pair of hooks per distinct (GetKeyCount, GetKeyState) implementation.
-// Versions usually share them, but a separate trampoline per address keeps it
-// right either way.
-constexpr int kMaxSlots = 8;
-struct Slot {
+constexpr int kMaxKeySlots = 8;
+struct KeySlot {
     void* count_target = nullptr;
     void* state_target = nullptr;
     GetKeyCountFn o_count = nullptr;
     GetKeyStateFn o_state = nullptr;
 };
-Slot g_slots[kMaxSlots];
-int g_slot_count = 0;
-std::atomic<bool> g_logged_block{false};
+KeySlot g_key[kMaxKeySlots];
+std::atomic<int> g_key_count{0};
+std::atomic<bool> g_version_hooked[kVersionCount];
+std::atomic<bool> g_logged_hide{false};
 
 bool hide(uint8_t vk) { return g_search_mode.load() || key_is_held_back(vk); }
 
-// All keys the reading reports, minus the hidden ones.
-uint32_t visible_keys(const Slot& s, void* reading, std::vector<KeyState>& out) {
+uint32_t visible_keys(const KeySlot& s, void* reading, std::vector<KeyState>& out) {
     uint32_t total = s.o_count(reading);
     out.resize(total);
     uint32_t n = total ? s.o_state(reading, total, out.data()) : 0;
+    if (n > total) n = total;
     out.resize(n);
     size_t w = 0;
     for (size_t i = 0; i < out.size(); ++i)
         if (!hide(out[i].virtualKey)) out[w++] = out[i];
-    if (w != out.size() && !g_logged_block.exchange(true)) log("GameInput: hiding keys from the game while searching");
+    if (w != out.size() && !g_logged_hide.exchange(true)) log("GameInput: hid keys from a game reading (working)");
     out.resize(w);
     return static_cast<uint32_t>(w);
 }
 
 template <int N>
 uint32_t STDMETHODCALLTYPE hk_count(void* reading) {
-    const Slot& s = g_slots[N];
+    const KeySlot& s = g_key[N];
     if (!g_search_mode.load() && !any_key_held_back()) return s.o_count(reading);
     thread_local std::vector<KeyState> keys;
     return visible_keys(s, reading, keys);
@@ -100,7 +114,7 @@ uint32_t STDMETHODCALLTYPE hk_count(void* reading) {
 
 template <int N>
 uint32_t STDMETHODCALLTYPE hk_state(void* reading, uint32_t count, KeyState* arr) {
-    const Slot& s = g_slots[N];
+    const KeySlot& s = g_key[N];
     if (!g_search_mode.load() && !any_key_held_back()) return s.o_state(reading, count, arr);
     thread_local std::vector<KeyState> keys;
     uint32_t n = visible_keys(s, reading, keys);
@@ -109,71 +123,165 @@ uint32_t STDMETHODCALLTYPE hk_state(void* reading, uint32_t count, KeyState* arr
     return n;
 }
 
-template <int... I>
-struct Detours {
-    static void* count(int i) {
-        static void* const table[] = {reinterpret_cast<void*>(&hk_count<I>)...};
-        return table[i];
-    }
-    static void* state(int i) {
-        static void* const table[] = {reinterpret_cast<void*>(&hk_state<I>)...};
-        return table[i];
-    }
-};
-using AllDetours = Detours<0, 1, 2, 3, 4, 5, 6, 7>;
-
-void** vtable(void* com) { return *reinterpret_cast<void***>(com); }
-
-void hook_reading(void* reading, const Version& v) {
+void hook_reading(void* reading, int ver) {
+    if (g_version_hooked[ver].load()) return;
+    std::lock_guard<std::mutex> lock(g_mu);
+    if (g_version_hooked[ver].load()) return;
+    const Version& v = kVersions[ver];
     void** vt = vtable(reading);
     void* count_target = vt[v.key_count_slot];
     void* state_target = vt[v.key_state_slot];
-    for (int i = 0; i < g_slot_count; ++i)
-        if (g_slots[i].count_target == count_target && g_slots[i].state_target == state_target) return;
-    if (g_slot_count >= kMaxSlots) return;
-    int i = g_slot_count;
-    Slot& s = g_slots[i];
-    if (MH_CreateHook(count_target, AllDetours::count(i), reinterpret_cast<LPVOID*>(&s.o_count)) != MH_OK ||
-        MH_CreateHook(state_target, AllDetours::state(i), reinterpret_cast<LPVOID*>(&s.o_state)) != MH_OK) {
-        log("GameInput %s: hooking key functions failed", v.name);
-        MH_RemoveHook(count_target);
+    int n = g_key_count.load();
+    for (int i = 0; i < n; ++i) {
+        if (g_key[i].count_target == count_target && g_key[i].state_target == state_target) {
+            g_version_hooked[ver] = true;
+            log("GameInput %s: keyboard readings hooked (shared)", v.name);
+            return;
+        }
+    }
+    if (n >= kMaxKeySlots) return;
+    static void* const counts[] = {(void*)&hk_count<0>, (void*)&hk_count<1>, (void*)&hk_count<2>, (void*)&hk_count<3>,
+                                   (void*)&hk_count<4>, (void*)&hk_count<5>, (void*)&hk_count<6>, (void*)&hk_count<7>};
+    static void* const states[] = {(void*)&hk_state<0>, (void*)&hk_state<1>, (void*)&hk_state<2>, (void*)&hk_state<3>,
+                                   (void*)&hk_state<4>, (void*)&hk_state<5>, (void*)&hk_state<6>, (void*)&hk_state<7>};
+    KeySlot& s = g_key[n];
+    MH_STATUS a = MH_CreateHook(count_target, counts[n], reinterpret_cast<LPVOID*>(&s.o_count));
+    MH_STATUS b = a == MH_OK ? MH_CreateHook(state_target, states[n], reinterpret_cast<LPVOID*>(&s.o_state)) : a;
+    if (a != MH_OK || b != MH_OK) {
+        if (a == MH_OK) MH_RemoveHook(count_target);
+        log("GameInput %s: hooking key functions failed (%s / %s)", v.name, MH_StatusToString(a), MH_StatusToString(b));
+        g_version_hooked[ver] = true;   // don't retry on every reading
         return;
     }
     s.count_target = count_target;
     s.state_target = state_target;
-    g_slot_count = i + 1;
+    g_key_count = n + 1;
     MH_EnableHook(count_target);
     MH_EnableHook(state_target);
+    g_version_hooked[ver] = true;
     log("GameInput %s: keyboard readings hooked", v.name);
 }
 
-// Try every interface version on one GameInput module. Returns how many
-// versions gave a keyboard reading (0 = try again later).
-int hook_module(HMODULE mod, const char* mod_name) {
+// ------------------------------------------------------ reading getters
+// Hooks on IGameInput::Get{Current,Next,Previous}Reading, one per distinct
+// function address, remembering which interface version it belongs to.
+constexpr int kMaxGetters = 16;
+struct Getter {
+    void* target = nullptr;
+    void* original = nullptr;
+    int ver = 0;
+};
+Getter g_get[kMaxGetters];
+std::atomic<int> g_get_count{0};
+std::atomic<bool> g_logged_getter{false};
+
+void after_get(HRESULT hr, void** reading, int ver) {
+    if (SUCCEEDED(hr) && reading && *reading && !g_version_hooked[ver].load()) {
+        if (!g_logged_getter.exchange(true)) log("GameInput: the game reads input through %s", kVersions[ver].name);
+        hook_reading(*reading, ver);
+    }
+}
+
+template <int N>
+HRESULT STDMETHODCALLTYPE hk_current(void* self, uint32_t kind, void* device, void** reading) {
+    HRESULT hr = reinterpret_cast<GetCurrentReadingFn>(g_get[N].original)(self, kind, device, reading);
+    after_get(hr, reading, g_get[N].ver);
+    return hr;
+}
+
+template <int N>
+HRESULT STDMETHODCALLTYPE hk_next(void* self, void* ref, uint32_t kind, void* device, void** reading) {
+    HRESULT hr = reinterpret_cast<GetNextReadingFn>(g_get[N].original)(self, ref, kind, device, reading);
+    after_get(hr, reading, g_get[N].ver);
+    return hr;
+}
+
+template <int... I>
+struct GetterDetours {
+    static void* current(int i) {
+        static void* const t[] = {reinterpret_cast<void*>(&hk_current<I>)...};
+        return t[i];
+    }
+    static void* next(int i) {
+        static void* const t[] = {reinterpret_cast<void*>(&hk_next<I>)...};
+        return t[i];
+    }
+};
+using AllGetters = GetterDetours<0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15>;
+
+void hook_getter(void* target, bool is_current, int ver) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    int n = g_get_count.load();
+    for (int i = 0; i < n; ++i)
+        if (g_get[i].target == target) return;   // same function already hooked (shared by versions)
+    if (n >= kMaxGetters) return;
+    Getter& g = g_get[n];
+    g.ver = ver;
+    void* detour = is_current ? AllGetters::current(n) : AllGetters::next(n);
+    MH_STATUS st = MH_CreateHook(target, detour, &g.original);
+    if (st != MH_OK) {
+        log("GameInput %s: hooking a reading getter failed (%s)", kVersions[ver].name, MH_StatusToString(st));
+        return;
+    }
+    g.target = target;
+    g_get_count = n + 1;
+    MH_EnableHook(target);
+}
+
+// ------------------------------------------------------------- set-up
+
+std::string hr_text(HRESULT hr) {
+    char b[16];
+    snprintf(b, sizeof(b), "0x%08lX", static_cast<unsigned long>(hr));
+    return b;
+}
+
+// Try every interface version on one GameInput module. Returns true once the
+// getters are hooked (readings get hooked as soon as the game asks for one).
+bool hook_module(HMODULE mod, const char* mod_name, bool verbose) {
     auto init = reinterpret_cast<GameInputInitializeFn>(reinterpret_cast<void*>(GetProcAddress(mod, "GameInputInitialize")));
     auto create = reinterpret_cast<GameInputCreateFn>(reinterpret_cast<void*>(GetProcAddress(mod, "GameInputCreate")));
+    std::string report = std::string(mod_name) + ": GameInputInitialize " + (init ? "yes" : "no") +
+                         ", GameInputCreate " + (create ? "yes" : "no");
     IUnknown* legacy = nullptr;
-    if (create && FAILED(create(reinterpret_cast<void**>(&legacy)))) legacy = nullptr;
-    int found = 0;
-    for (const auto& v : kVersions) {
+    if (create) {
+        HRESULT hr = create(reinterpret_cast<void**>(&legacy));
+        if (FAILED(hr)) {
+            legacy = nullptr;
+            report += " (create " + hr_text(hr) + ")";
+        }
+    }
+    bool any = false;
+    for (int ver = 0; ver < kVersionCount; ++ver) {
+        const Version& v = kVersions[ver];
         void* gi = nullptr;
-        if (init && SUCCEEDED(init(v.iid, &gi)) && gi) {
-        } else if (legacy && SUCCEEDED(legacy->QueryInterface(v.iid, &gi)) && gi) {
-        } else {
+        HRESULT hr = E_NOINTERFACE;
+        if (init) hr = init(v.iid, &gi);
+        if ((FAILED(hr) || !gi) && legacy) hr = legacy->QueryInterface(v.iid, &gi);
+        if (FAILED(hr) || !gi) {
+            report += std::string("; ") + v.name + " " + hr_text(hr);
             continue;
         }
+        any = true;
+        void** vt = vtable(gi);
+        hook_getter(vt[kGetCurrentReading], true, ver);
+        hook_getter(vt[kGetNextReading], false, ver);
+        hook_getter(vt[kGetPreviousReading], false, ver);
+        // Also hook the key functions now if a reading is available.
         void* reading = nullptr;
-        auto get = reinterpret_cast<GetCurrentReadingFn>(vtable(gi)[kGetCurrentReading]);
-        if (SUCCEEDED(get(gi, kKindKeyboard, nullptr, &reading)) && reading) {
-            hook_reading(reading, v);
+        auto get = reinterpret_cast<GetCurrentReadingFn>(vt[kGetCurrentReading]);
+        HRESULT rk = get(gi, kKindKeyboard, nullptr, &reading);
+        if (FAILED(rk) || !reading) rk = get(gi, kKindMouse, nullptr, &reading);
+        if (SUCCEEDED(rk) && reading) {
+            hook_reading(reading, ver);
             static_cast<IUnknown*>(reading)->Release();
-            ++found;
         }
+        report += std::string("; ") + v.name + " ok" + (SUCCEEDED(rk) ? "" : " (no reading yet " + hr_text(rk) + ")");
         static_cast<IUnknown*>(gi)->Release();
     }
     if (legacy) legacy->Release();
-    if (found) log("GameInput: %s checked, %d version(s) hooked", mod_name, found);
-    return found;
+    if (verbose || any) log("%s", report.c_str());
+    return any;
 }
 
 DWORD WINAPI gameinput_thread(void*) {
@@ -182,27 +290,47 @@ DWORD WINAPI gameinput_thread(void*) {
         {L"GameInput.dll", "GameInput.dll"},
     };
     bool done[2] = {false, false};
-    // The game loads GameInput during start-up; keyboard readings exist once a
-    // key has been seen. Keep looking for a few minutes, cheaply.
-    for (int t = 0; t < 600; ++t) {
+    for (int t = 0; t < 900; ++t) {   // about 15 minutes
         for (int i = 0; i < 2; ++i) {
             if (done[i]) continue;
             HMODULE m = GetModuleHandleW(mods[i].w);
-            if (m && hook_module(m, mods[i].a) > 0) done[i] = true;
+            if (m) done[i] = hook_module(m, mods[i].a, t == 0 || t == 20 || t == 120);
         }
-        if (done[0] || done[1]) {
-            // Give the other module a little longer in case the game uses both.
-            if (t > 30 || (done[0] && done[1])) break;
-        }
-        Sleep(t < 60 ? 500 : 1000);
+        if (t == 20) log_input_modules("20 s after start");
+        if ((done[0] && done[1]) || ((done[0] || done[1]) && t > 60)) break;
+        Sleep(1000);
     }
-    if (!done[0] && !done[1]) log("GameInput: not found or no keyboard reading; keys may reach the game");
+    if (!done[0] && !done[1]) log("GameInput: no GameInput module found in the game");
     return 0;
 }
 
 }  // namespace
 
+void log_input_modules(const char* when) {
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
+    if (snap == INVALID_HANDLE_VALUE) return;
+    MODULEENTRY32W me{};
+    me.dwSize = sizeof(me);
+    std::string found;
+    if (Module32FirstW(snap, &me)) {
+        do {
+            std::wstring name = me.szModule;
+            std::wstring low = name;
+            for (auto& c : low) c = static_cast<wchar_t>(towlower(c));
+            if (low.find(L"input") != std::wstring::npos || low.find(L"hid") != std::wstring::npos ||
+                low.find(L"steam") != std::wstring::npos || low.find(L"sdl") != std::wstring::npos) {
+                char a[MAX_PATH];
+                WideCharToMultiByte(CP_UTF8, 0, name.c_str(), -1, a, sizeof(a), nullptr, nullptr);
+                found += (found.empty() ? "" : ", ") + std::string(a);
+            }
+        } while (Module32NextW(snap, &me));
+    }
+    CloseHandle(snap);
+    log("input modules loaded (%s): %s", when, found.empty() ? "none" : found.c_str());
+}
+
 void start_gameinput_hooks() {
+    for (auto& h : g_version_hooked) h = false;
     HANDLE t = CreateThread(nullptr, 0, gameinput_thread, nullptr, 0, nullptr);
     if (t) CloseHandle(t);
 }

@@ -99,6 +99,7 @@ LRESULT CALLBACK hook_proc(int code, WPARAM wp, LPARAM lp) {
 }
 
 DWORD WINAPI hook_thread(void*) {
+    g_keyboard_hook_thread = GetCurrentThreadId();
     HMODULE self = nullptr;
     GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                        reinterpret_cast<LPCWSTR>(&hook_proc), &self);

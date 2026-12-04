@@ -18,6 +18,10 @@
 
 #include "app.hpp"
 
+#ifndef QS_VERSION
+#define QS_VERSION "dev"
+#endif
+
 namespace qs {
 namespace {
 
@@ -122,7 +126,7 @@ void load_sibling_version_dlls() {
 }
 
 DWORD WINAPI init_thread(void*) {
-    log("---- FH6 Quick Search (in-game) starting, pid %lu", GetCurrentProcessId());
+    log("---- FH6 Quick Search (in-game) %s starting, pid %lu", QS_VERSION, GetCurrentProcessId());
     load_sibling_version_dlls();
     load_config();
     if (!app_load_cars()) {
@@ -131,6 +135,7 @@ DWORD WINAPI init_thread(void*) {
     }
     MH_Initialize();
     start_keyboard_hook();
+    install_win32_key_hooks();
     start_gameinput_hooks();
     if (!install_render_hooks()) {
         log("render hooks failed; overlay disabled");
