@@ -35,7 +35,7 @@ endif()
 FetchContent_MakeAvailable(imgui minhook)
 
 add_library(quicksearch_dll SHARED
-  src/main.cpp src/proxy.cpp src/input.cpp src/app.cpp src/overlay.cpp src/search.cpp
+  src/main.cpp src/proxy.cpp src/input.cpp src/gameinput.cpp src/app.cpp src/overlay.cpp src/search.cpp
   src/version.def
   ${imgui_SOURCE_DIR}/imgui.cpp ${imgui_SOURCE_DIR}/imgui_draw.cpp
   ${imgui_SOURCE_DIR}/imgui_tables.cpp ${imgui_SOURCE_DIR}/imgui_widgets.cpp

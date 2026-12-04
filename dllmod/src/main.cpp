@@ -14,6 +14,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "MinHook.h"
+
 #include "app.hpp"
 
 namespace qs {
@@ -127,7 +129,9 @@ DWORD WINAPI init_thread(void*) {
         log("no car list, search disabled");
         return 0;
     }
+    MH_Initialize();
     start_keyboard_hook();
+    start_gameinput_hooks();
     if (!install_render_hooks()) {
         log("render hooks failed; overlay disabled");
         return 0;

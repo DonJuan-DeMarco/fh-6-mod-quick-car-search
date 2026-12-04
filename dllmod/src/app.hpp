@@ -31,6 +31,13 @@ void log(const char* fmt, ...);
 void start_keyboard_hook();
 bool game_has_focus();
 extern std::atomic<bool> g_search_mode;   // keys go to the search, not the game
+// Keys whose press went to the search and that are still held down: the game
+// must not see them until they are released (e.g. the Enter that picks a car).
+bool key_is_held_back(unsigned vk);
+bool any_key_held_back();
+
+// ---- GameInput (gameinput.cpp): hide keys from the game's keyboard readings.
+void start_gameinput_hooks();
 
 // ---- search state and drawing (app.cpp). Called on the game's render thread.
 bool app_load_cars();

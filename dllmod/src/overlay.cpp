@@ -419,7 +419,8 @@ bool find_and_hook() {
 }  // namespace
 
 bool install_render_hooks() {
-    if (MH_Initialize() != MH_OK) {
+    MH_STATUS init = MH_Initialize();   // normally already done in main.cpp
+    if (init != MH_OK && init != MH_ERROR_ALREADY_INITIALIZED) {
         log("MinHook init failed");
         return false;
     }

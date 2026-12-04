@@ -7,8 +7,9 @@ under big text, like Dota 2's hero search.
 
 READ FIRST - risk
   This loads a DLL into Forza Horizon 6. That is what anti-cheat looks for,
-  and modding is against the game's terms. It only draws on screen and reads
-  your keys: it never reads or changes game memory, game files or game code.
+  and modding is against the game's terms. It only draws on screen and
+  handles your keys (while you search, the game doesn't see them): it never
+  reads or changes game memory, game files or game code.
   Similar mods (Spotify Radio) have no reported bans, but that is no promise.
   Try it in offline mode first. The companion app (FH6QuickSearch.exe) stays
   the no-risk option.

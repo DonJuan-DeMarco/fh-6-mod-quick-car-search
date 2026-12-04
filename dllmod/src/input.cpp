@@ -16,11 +16,19 @@ namespace {
 
 HHOOK g_hook = nullptr;
 std::set<DWORD> g_swallowed;   // keys whose press we hid, so we hide the release too
+std::atomic<bool> g_held[256];  // same set, readable from the game's threads
+std::atomic<int> g_held_count{0};
+
+void mark_held(DWORD vk, bool held) {
+    if (vk >= 256) return;
+    if (g_held[vk].exchange(held) != held) g_held_count += held ? 1 : -1;
+}
 
 bool down(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
 
 bool swallow(DWORD vk) {
     g_swallowed.insert(vk);
+    mark_held(vk, true);
     return true;
 }
 
@@ -56,6 +64,7 @@ bool route(DWORD vk, bool shift) {
 // true = hide this key from the game.
 bool decide(DWORD vk, bool is_down) {
     if (!is_down) {
+        mark_held(vk, false);
         if (g_swallowed.erase(vk)) return true;
         return false;
     }
@@ -109,6 +118,9 @@ DWORD WINAPI hook_thread(void*) {
 }
 
 }  // namespace
+
+bool key_is_held_back(unsigned vk) { return vk < 256 && g_held[vk].load(); }
+bool any_key_held_back() { return g_held_count.load() > 0; }
 
 bool game_has_focus() {
     HWND fg = GetForegroundWindow();

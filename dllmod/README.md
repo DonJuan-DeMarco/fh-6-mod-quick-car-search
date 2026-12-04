@@ -11,11 +11,12 @@ User instructions and the risk note: [INSTALL.txt](INSTALL.txt).
 | Loading | `src/proxy.cpp`, `src/version.def` | Exports everything the real `version.dll` does and forwards each call to the one in System32. Only starts the search inside `forzahorizon6.exe`; also loads other mods' `*-version.dll` files (multiverse convention). |
 | Start-up | `src/main.cpp` | `DllMain` only starts a thread. It reads `quicksearch/config.json` and `quicksearch/cars.json` next to the DLL and writes `quicksearch/quicksearch.log`. |
 | Drawing | `src/overlay.cpp` | MinHook on DXGI `Present`/`Present1`/`ResizeBuffers(1)` (addresses found with a throwaway device and swap chain). Dear ImGui draws into the back buffer on the game's command queue, found by hooking swap chain creation (fallback: the first direct queue seen). When nothing is on screen it does no GPU work at all. |
-| Keys | `src/input.cpp` | Low-level keyboard hook on its own thread, as in the companion app (`keys.py`): Caps Lock toggles search mode, and only then are typing keys hidden from the game. |
+| Keys | `src/input.cpp` | Low-level keyboard hook on its own thread, as in the companion app (`keys.py`): Caps Lock toggles search mode and the typed keys go to the search. |
+| Hiding keys from the game | `src/gameinput.cpp` | FH6 reads the keyboard through GameInput, which a keyboard hook can't block. While searching, GameInput keyboard readings report no keys; keys pressed during search stay hidden until released (so the Enter that picks a car doesn't open it). Done by hooking `IGameInputReading::GetKeyCount/GetKeyState` for interface versions v0 to v4 (slots and IIDs from the GameInput NuGet headers). |
 | Search | `src/search.cpp` | Port of `quicksearch/search.py`. `tests/search_test.cpp` checks it against rankings from the Python app (`tests/make_expected.py` regenerates them). |
 | UI | `src/app.cpp` | Same look as the companion overlay: big typed text, class/PI badges, toast. |
 
-It hooks only graphics API functions (outside the game's own code). It does not read or write game memory or patch game code.
+It hooks only graphics and input API functions (DXGI, D3D12, GameInput), all outside the game's own code. It does not read or write game memory or patch game code.
 
 ## Build
 
