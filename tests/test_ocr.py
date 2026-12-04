@@ -35,6 +35,7 @@ class RealOcrTests(unittest.TestCase):
         cls.cards = find_cards(cls.lines, cls.w, cls.h)
         print("\nOCR cards:", [(c.title, c.year, c.brand) for c in cls.cards])
         print("OCR tabs:", [t.text for t in find_tabs(cls.lines, cls.w, cls.h)])
+        print("OCR lines:", [(ln.text, ln.x, ln.y, ln.w, ln.h) for ln in cls.lines])
 
     def test_reads_cards(self):
         self.assertGreaterEqual(len(self.cards), 8)
