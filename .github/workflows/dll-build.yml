@@ -25,7 +25,7 @@ jobs:
       - name: Build
         run: cmake --build dllmod/build --config Release
       - name: Test (search matches the Python app; DLL smoke test)
-        run: ctest --test-dir dllmod/build -C Release --output-on-failure
+        run: ctest --test-dir dllmod/build -C Release --output-on-failure -V   # -V shows whether the D3D12 part of the smoke test ran
       - name: Package
         shell: pwsh
         run: |
