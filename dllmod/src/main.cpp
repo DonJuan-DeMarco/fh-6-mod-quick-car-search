@@ -136,6 +136,7 @@ DWORD WINAPI init_thread(void*) {
     MH_Initialize();
     start_keyboard_hook();
     install_win32_key_hooks();
+    install_dinput_hooks();
     start_gameinput_hooks();
     if (!install_render_hooks()) {
         log("render hooks failed; overlay disabled");

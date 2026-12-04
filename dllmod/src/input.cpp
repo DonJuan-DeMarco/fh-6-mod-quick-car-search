@@ -32,8 +32,15 @@ bool swallow(DWORD vk) {
     return true;
 }
 
+DWORD g_thread_id = 0;
+constexpr UINT kRehook = WM_APP + 1;
+
 void set_mode(bool on) {
     if (g_search_mode.exchange(on) != on) post_key_event(on ? KeyEvent::ModeOn : KeyEvent::ModeOff);
+    // Low-level hooks run newest first. Anything the game hooked after us
+    // (DirectInput, overlays) would see keys before we can hide them, so put
+    // ours back at the front whenever search starts.
+    if (on) PostThreadMessageW(g_thread_id, kRehook, 0, 0);
 }
 
 // Map a key to a search event. Virtual-key codes don't depend on the
@@ -100,6 +107,7 @@ LRESULT CALLBACK hook_proc(int code, WPARAM wp, LPARAM lp) {
 
 DWORD WINAPI hook_thread(void*) {
     g_keyboard_hook_thread = GetCurrentThreadId();
+    g_thread_id = GetCurrentThreadId();
     HMODULE self = nullptr;
     GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                        reinterpret_cast<LPCWSTR>(&hook_proc), &self);
@@ -111,6 +119,15 @@ DWORD WINAPI hook_thread(void*) {
     log("keyboard hook on");
     MSG msg;
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
+        if (msg.message == kRehook && msg.hwnd == nullptr) {
+            HHOOK fresh = SetWindowsHookExW(WH_KEYBOARD_LL, hook_proc, self, 0);
+            if (fresh) {
+                HHOOK old = g_hook;
+                g_hook = fresh;
+                UnhookWindowsHookEx(old);
+            }
+            continue;
+        }
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }
