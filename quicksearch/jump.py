@@ -190,19 +190,54 @@ def _sort_key(name: str) -> str:
     return clean(name)[0].replace(" ", "")
 
 
-def tab_action(tabs: list[Tab], make: str, w: int, h: int):
-    """('click', x, y) on the brand's tab, ('page', x, y) on an arrow, or None."""
+def _index_in(order: list[str], text: str) -> int | None:
+    """Position of an OCR'd tab name in the brand order (handles 'AMG TRANSPORT...')."""
+    t, _ = clean(text)
+    best, best_r = None, 0.0
+    for i, name in enumerate(order):
+        if _same(text, name, 0.8):
+            r = difflib.SequenceMatcher(None, t, normalize(name)).ratio()
+            if r > best_r:
+                best, best_r = i, r
+    return best
+
+
+def tab_action(tabs: list[Tab], make: str, w: int, h: int, order: list[str] | None = None):
+    """('click', x, y) on the brand's tab, ('page', x, y) to move the tab row
+    towards it, or None if the brand can't be in this list.
+
+    The tab row wraps around (after the last brand comes the first). Clicking
+    a tab makes it the selected one, shown second from the left, so clicking
+    the right-most visible tab moves ~4 brands at once while moving left only
+    goes one brand per click. `order` (all brands, in the game's A-Z order)
+    lets us pick the cheaper direction."""
     if not tabs:
         return None
     for t in tabs:
         if _same(t.text, make, 0.8):
             return ("click", t.x, t.y)
+    left = ("page", tabs[0].x, tabs[0].y)
+    right = ("page", tabs[-1].x, tabs[-1].y)
+    if len(tabs) < 3:     # too little read to aim at a tab; use the arrows
+        left = ("page", int(LEFT_ARROW[0] * w), int(LEFT_ARROW[1] * h))
+        right = ("page", int(RIGHT_ARROW[0] * w), int(RIGHT_ARROW[1] * h))
+    if order:
+        target = _index_in(order, make)
+        seen = [i for i in (_index_in(order, t.text) for t in tabs) if i is not None]
+        if target is not None and seen:
+            n = len(order)
+            first, last = seen[0], seen[-1]
+            d_right = (target - last) % n
+            d_left = (first - target) % n
+            step_right = max(1, len(tabs) - 2)
+            clicks_right = -(-d_right // step_right)
+            return right if clicks_right <= d_left else left
     target = _sort_key(make)
     first, last = _sort_key(tabs[0].text), _sort_key(tabs[-1].text)
     if target < first:
-        return ("page", int(LEFT_ARROW[0] * w), int(LEFT_ARROW[1] * h))
+        return left
     if target > last[:len(target)] or target > last:
-        return ("page", int(RIGHT_ARROW[0] * w), int(RIGHT_ARROW[1] * h))
+        return right
     return None   # should be between visible tabs but isn't: brand not in this list
 
 
@@ -221,51 +256,74 @@ def scroll_direction(cards: list[Card], car: Car) -> str | None:
 
 class Screen(Protocol):
     def grab(self): ...
-    def read(self, img) -> list[Line]: ...
+    def read(self, img, box: tuple[int, int, int, int] | None = None) -> list[Line]: ...
     def click(self, x: int, y: int) -> None: ...
     def point(self, x: int, y: int) -> None: ...
     def key(self, name: str, times: int = 1) -> None: ...
     def wait(self, seconds: float) -> None: ...
 
 
-def jump_to(car: Car, io: Screen, click_card: bool = True, max_steps: int = 24,
-            log: Callable[[str], None] = lambda s: None) -> tuple[bool, str]:
-    """Drive the car list to `car`. Returns (found, message for the user)."""
-    pages = 0
+def tab_box(w: int, h: int) -> tuple[int, int, int, int]:
+    return (0, int(TAB_Y_RANGE[0] * h), w, int(TAB_Y_RANGE[1] * h))
+
+
+def jump_to(car: Car, io: Screen, click_card: bool = True, order: list[str] | None = None,
+            max_steps: int = 80, log: Callable[[str], None] = lambda s: None) -> tuple[bool, str]:
+    """Drive the car list to `car`. Returns (found, message for the user).
+
+    Phase 1 reads the whole screen: maybe the car is already visible.
+    Phase 2 reads only the tab row (much faster) while moving it to the brand.
+    Phase 3 reads the whole screen again and scrolls within the brand."""
+    phase = "look"
     last_scroll = None
+    last_tabs: list[str] = []
+    stalls = 0
     for step in range(max_steps):
         img = io.grab()
         w, h = img.size
-        lines = io.read(img)
-        cards = find_cards(lines, w, h)
-        log(f"step {step}: {len(cards)} cards, {[c.title + ' / ' + str(c.year) for c in cards]}")
-        hits = sorted((c for c in cards if card_matches(c, car)), key=lambda c: c.year is None)
-        if hits:      # prefer cards whose year was read too
-            c = hits[0]
-            (io.click if click_card else io.point)(c.x, c.y)
-            return True, f"✓ {car.title}"
-        if any(brand_matches(c, car) for c in cards):
-            d = scroll_direction(cards, car)
-            if d is None or (last_scroll and d != last_scroll):
+        if phase == "tabs":
+            lines = io.read(img, tab_box(w, h))
+            cards = []
+        else:
+            lines = io.read(img)
+            cards = find_cards(lines, w, h)
+            log(f"step {step}: {[c.title + ' / ' + str(c.year) for c in cards]}")
+            hits = sorted((c for c in cards if card_matches(c, car)), key=lambda c: c.year is None)
+            if hits:      # prefer cards whose year was read too
+                c = hits[0]
+                (io.click if click_card else io.point)(c.x, c.y)
+                return True, f"✓ {car.title}"
+            if any(brand_matches(c, car) for c in cards):
+                d = scroll_direction(cards, car)
+                if d is None or (last_scroll and d != last_scroll):
+                    return False, f"{car.title} isn't in this list"
+                last_scroll = d
+                io.key(d, 4)
+                io.wait(0.25)
+                continue
+            if last_scroll:   # scrolled out of the brand without finding it
                 return False, f"{car.title} isn't in this list"
-            last_scroll = d
-            io.key(d, 3)
-            io.wait(0.35)
-            continue
-        if last_scroll:   # scrolled out of the brand without finding it
-            return False, f"{car.title} isn't in this list"
         tabs = find_tabs(lines, w, h)
-        log(f"  tabs: {[t.text for t in tabs]}")
-        act = tab_action(tabs, car.make, w, h)
+        names = [t.text for t in tabs]
+        log(f"  tabs: {names}")
+        if names and names == last_tabs:
+            stalls += 1
+            if stalls >= 3:
+                return False, f"The brand tabs stopped moving; couldn't reach {car.make}"
+        else:
+            stalls = 0
+        last_tabs = names
+        act = tab_action(tabs, car.make, w, h, order)
         if act is None:
             if not tabs and not cards:
                 return False, "Couldn't read the car list here"
             return False, f"No {car.make} cars in this list"
         kind, x, y = act
-        if kind == "page":
-            pages += 1
-            if pages > 15:
-                return False, f"Couldn't find the {car.make} tab"
         io.click(x, y)
-        io.wait(0.45)
+        if kind == "click":
+            phase = "cards"
+            io.wait(0.35)    # let the grid slide over
+        else:
+            phase = "tabs"
+            io.wait(0.2)
     return False, f"Gave up looking for {car.title}"

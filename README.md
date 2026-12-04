@@ -15,7 +15,7 @@ This is a **companion app**, not a game mod. It never touches the game:
 
 So it should carry little anti-cheat risk, but that is our reasoning, not a statement from Playground Games.
 
-**Jump to car:** pressing Enter on a result finds that car in the game's car list. The app takes a screenshot, reads the car cards and brand tabs with Windows' built-in text recognition, and then clicks for you: the brand's tab (using the ◀ ▶ arrows to reach it), the arrow keys to scroll through that brand, and finally the car's card. This is simulated mouse and keyboard input in a menu, like a macro; it never touches the game's memory. If the car isn't in the list (e.g. you don't own it) the app says so. The car's name is also copied to the clipboard. Turn it off with `"jump_on_enter": false`, or set `"jump_click": false` to only move the mouse over the card.
+**Jump to car:** pressing Enter on a result finds that car in the game's car list. The app takes a screenshot, reads the car cards and brand tabs with Windows' built-in text recognition, and then clicks for you: the brand's tab (going around the wrap-around tab row whichever way is shorter; clicking the right-most tab moves about 4 brands at a time), the arrow keys to scroll through that brand, and finally the car's card. This is simulated mouse and keyboard input in a menu, like a macro; it never touches the game's memory. If the car isn't in the list (e.g. you don't own it) the app says so. The car's name is also copied to the clipboard. Turn it off with `"jump_on_enter": false`, or set `"jump_click": false` to only move the mouse over the card.
 
 It can't grey out the other cars like Dota does: that would need code inside the game (ban risk).
 

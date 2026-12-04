@@ -208,8 +208,11 @@ class InGameOverlay:
     def _jump_worker(self, car: Car) -> None:
         from .jump import jump_to
         try:
+            order = sorted({c.make.upper() for c in self.cars})
+            t = time.perf_counter()
             ok, msg = jump_to(car, LiveScreen(self.cfg), click_card=self.cfg["jump_click"],
-                              log=log.info)
+                              order=order, log=log.info)
+            log.info("jump took %.1f s", time.perf_counter() - t)
         except Exception as e:  # OCR missing, etc.
             log.exception("jump failed")
             ok, msg = False, f"Jump failed: {e}"
@@ -364,9 +367,19 @@ class LiveScreen:
             img.save(folder / f"jump-{int(time.time())}-{self.n}.png")
         return img
 
-    def read(self, img):
+    def read(self, img, box=None):
         from .ocr import read_lines
-        return read_lines(img)
+        t = time.perf_counter()
+        if box is None:
+            lines = read_lines(img)
+        else:
+            x0, y0 = box[0], box[1]
+            lines = read_lines(img.crop(box))
+            for ln in lines:
+                ln.x += x0
+                ln.y += y0
+        log.info("ocr %s: %.0f ms", "tabs" if box else "full", (time.perf_counter() - t) * 1000)
+        return lines
 
     def click(self, x, y):
         win32.mouse_click(x, y)

@@ -55,7 +55,7 @@ class ScreenshotTests(unittest.TestCase):
         self.assertEqual(tab_action(self.tabs, "Acura", self.w, self.h)[0], "click")
         kind, x, _ = tab_action(self.tabs, "BMW", self.w, self.h)
         self.assertEqual(kind, "page")
-        self.assertGreater(x, self.w * 0.9)        # right arrow
+        self.assertGreater(x, self.w * 0.75)       # right-most visible tab
         self.assertEqual(tab_action(self.tabs, "Abarth", self.w, self.h)[0], "click")
 
 
@@ -95,16 +95,20 @@ class WindowsOcrFixtureTests(unittest.TestCase):
 
 
 class FakeGame:
-    """A tiny car list: brands in tabs (4 visible), cards 3 per column, 4 columns visible."""
+    """A tiny FH6 car list. Brands wrap around; the selected brand's tab is
+    shown second of 6; clicking a tab selects it; the grid shows 4 columns of
+    3 cards starting at the selected brand, newest first."""
     W, H = 2560, 1440
 
-    def __init__(self, owned):
+    def __init__(self, owned, start=0):
         self.owned = sorted(owned, key=lambda c: (c.make.upper(), -c.year))
         self.brands = sorted({c.make.upper() for c in owned})
-        self.tab0 = 0
-        self.col0 = 0
+        self.sel = start
+        self.col0 = None
         self.clicked = None
         self.keys = []
+        self.tab_clicks = 0
+        self.reads = []
 
     class Img:
         size = (2560, 1440)
@@ -112,12 +116,12 @@ class FakeGame:
     def grab(self):
         return self.Img()
 
-    def read(self, img):
-        lines = []
-        for i, b in enumerate(self.brands[self.tab0:self.tab0 + 4]):
-            lines.append(Line(b, 400 + i * 450, 225, 150, 25))
-        # column-major layout, brands start on a new column
-        cols, col, row, last = [], [], 0, None
+    def visible_tabs(self):
+        n = len(self.brands)
+        return [self.brands[(self.sel - 1 + i) % n] for i in range(6)]
+
+    def _cols(self):
+        cols, col, last = [], [], None
         for c in self.owned:
             if (last and c.make != last) or len(col) == 3:
                 cols.append(col)
@@ -125,24 +129,31 @@ class FakeGame:
             col.append(c)
             last = c.make
         cols.append(col)
+        return cols
+
+    def read(self, img, box=None):
+        self.reads.append("tabs" if box else "full")
+        lines = [Line(b, 330 + i * 350, 225, 150, 25) for i, b in enumerate(self.visible_tabs())]
+        cols = self._cols()
+        if self.col0 is None:
+            self.col0 = next(i for i, col in enumerate(cols) if col[0].make.upper() == self.brands[self.sel])
         for ci, colcars in enumerate(cols[self.col0:self.col0 + 4]):
             for ri, c in enumerate(colcars):
                 x = 640 + ci * 450
                 y = 300 + ri * 335
                 lines.append(Line(c.model.upper(), x - 100, y, 200, 29))
                 lines.append(Line(f"{c.year} {c.make.upper()}", x - 100, y + 35, 200, 24))
-        self._cols = cols
+        if box:
+            lines = [ln for ln in lines if box[1] <= ln.cy <= box[3]]
         return lines
 
     def click(self, x, y):
         if y < 260:
-            if x < 300:
-                self.tab0 = max(0, self.tab0 - 1)
-            elif x > 2300:
-                self.tab0 = min(len(self.brands) - 1, self.tab0 + 1)
-            else:
-                b = self.brands[self.tab0 + round((x - 475) / 450)]
-                self.col0 = next(i for i, col in enumerate(self._cols) if col[0].make.upper() == b)
+            self.tab_clicks += 1
+            i = round((x - 405) / 350)
+            self.sel = (self.sel - 1 + i) % len(self.brands)
+            cols = self._cols()
+            self.col0 = next(j for j, col in enumerate(cols) if col[0].make.upper() == self.brands[self.sel])
         else:
             self.clicked = (x, y)
 
@@ -159,7 +170,9 @@ class FakeGame:
 class JumpSimulationTests(unittest.TestCase):
     def setUp(self):
         mk = [("Abarth", 3), ("Acura", 2), ("Alfa Romeo", 9), ("Audi", 2), ("BMW", 20),
-              ("Ford", 4), ("Nissan", 5), ("Toyota", 4)]
+              ("Cadillac", 2), ("Dodge", 3), ("Ferrari", 4), ("Ford", 4), ("Honda", 3),
+              ("Jaguar", 2), ("Lexus", 2), ("Mazda", 3), ("Nissan", 5), ("Porsche", 4),
+              ("Subaru", 2), ("Toyota", 4)]
         self.cars = [car(2020 - i, m, f"Model {i}") for m, n in mk for i in range(n)]
         self.game = FakeGame(self.cars)
 
@@ -183,6 +196,32 @@ class JumpSimulationTests(unittest.TestCase):
         ok, msg = jump_to(car(1999, "BMW", "Z9"), self.game)
         self.assertFalse(ok)
         self.assertIn("isn't in this list", msg)
+
+    def order(self):
+        return sorted({c.make.upper() for c in self.cars})
+
+    def test_wraps_around_from_the_end(self):
+        brands = self.order()
+        self.game = FakeGame(self.cars, start=brands.index("TOYOTA"))
+        ok, msg = jump_to(self.cars[0], self.game, order=brands)     # an Abarth
+        self.assertTrue(ok, msg)
+        self.assertLessEqual(self.game.tab_clicks, 2)
+
+    def test_reads_only_tab_row_while_paging(self):
+        brands = self.order()
+        self.game = FakeGame(self.cars, start=brands.index("ALFA ROMEO"))
+        target = next(c for c in self.cars if c.make == "Nissan")
+        ok, msg = jump_to(target, self.game, order=brands)
+        self.assertTrue(ok, msg)
+        self.assertIn("tabs", self.game.reads)
+
+    def test_short_way_left(self):
+        brands = self.order()
+        self.game = FakeGame(self.cars, start=brands.index("BMW"))
+        target = next(c for c in self.cars if c.make == "Acura")
+        ok, msg = jump_to(target, self.game, order=brands)
+        self.assertTrue(ok, msg)
+        self.assertLessEqual(self.game.tab_clicks, 3)     # two steps left, then the tab
 
     def test_brand_missing(self):
         ok, msg = jump_to(car(2000, "Ferrari", "F50"), self.game)
