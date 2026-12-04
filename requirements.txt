@@ -1,0 +1,2 @@
+# Runtime: only needed for the optional auto search on the car list screen.
+pillow>=10

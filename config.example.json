@@ -1,0 +1,21 @@
+{
+  "hotkey": "ctrl+shift+space",
+  "opacity": 0.94,
+  "max_results": 40,
+  "width": 640,
+  "rows": 12,
+  "top_offset": 80,
+  "hide_after_copy": true,
+  "start_hidden": false,
+  "data_file": null,
+  "toggle_key": "capslock",
+  "game_window_titles": [
+    "Forza Horizon 6"
+  ],
+  "clear_after_seconds": 4.0,
+  "overlay_rows": 6,
+  "overlay_results": 30,
+  "exit_search_after_pick": true,
+  "auto_search_on_car_list": false,
+  "screen_match_threshold": 18.0
+}
