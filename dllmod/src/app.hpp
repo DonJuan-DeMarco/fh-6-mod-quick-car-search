@@ -1,0 +1,58 @@
+// Shared pieces of the in-game search: config, log, the search state and the
+// hooks' entry points.
+#pragma once
+
+#include <windows.h>
+
+#include <atomic>
+#include <string>
+
+struct ImDrawList;
+struct ImFont;
+
+namespace qs {
+
+struct Config {
+    std::string toggle_key = "capslock";
+    int toggle_vk = VK_CAPITAL;
+    double clear_after_seconds = 4.0;
+    int overlay_rows = 6;
+    int overlay_results = 30;
+    bool exit_search_after_pick = true;
+    double scale = 1.0;           // UI size on top of the automatic 1440p-based scale
+};
+
+// Folder next to the DLL that holds cars.json, config.json and the log.
+const std::wstring& data_dir();
+const Config& config();
+void log(const char* fmt, ...);
+
+// ---- keyboard (input.cpp): a low-level keyboard hook on its own thread.
+void start_keyboard_hook();
+bool game_has_focus();
+extern std::atomic<bool> g_search_mode;   // keys go to the search, not the game
+
+// ---- search state and drawing (app.cpp). Called on the game's render thread.
+bool app_load_cars();
+void app_tick();                    // apply queued keys, timeouts
+bool app_wants_draw();              // anything on screen? (else skip all GPU work)
+struct Fonts {
+    ImFont* query = nullptr;
+    ImFont* row = nullptr;
+    ImFont* badge = nullptr;
+    ImFont* text_small = nullptr;
+    ImFont* pill = nullptr;
+    float s = 1.0f;                 // UI scale these were built for
+};
+Fonts build_fonts(float screen_height);
+void app_draw(ImDrawList* dl, float width, float height, const Fonts& fonts);
+void app_toast(const std::string& text, double seconds);
+
+// Key events from the hook thread to the render thread.
+enum class KeyEvent { Char, Back, Enter, Esc, Move, ModeOn, ModeOff };
+void post_key_event(KeyEvent kind, char ch = 0, int move = 0);
+
+// ---- D3D12 overlay (overlay.cpp).
+bool install_render_hooks();
+
+}  // namespace qs

@@ -1,0 +1,38 @@
+# FH6 Quick Search: in-game version (stage 1 prototype)
+
+A `version.dll` that FH6 loads by itself and that draws the quick search inside the game's frame, so it feels in-game and works in exclusive fullscreen. It is a separate release line (`dll-v*` tags) next to the companion app, which stays as it is.
+
+User instructions and the risk note: [INSTALL.txt](INSTALL.txt).
+
+## How it works
+
+| Part | File | What it does |
+|---|---|---|
+| Loading | `src/proxy.cpp`, `src/version.def` | Exports everything the real `version.dll` does and forwards each call to the one in System32. Only starts the search inside `forzahorizon6.exe`; also loads other mods' `*-version.dll` files (multiverse convention). |
+| Start-up | `src/main.cpp` | `DllMain` only starts a thread. It reads `quicksearch/config.json` and `quicksearch/cars.json` next to the DLL and writes `quicksearch/quicksearch.log`. |
+| Drawing | `src/overlay.cpp` | MinHook on DXGI `Present`/`Present1`/`ResizeBuffers(1)` (addresses found with a throwaway device and swap chain). Dear ImGui draws into the back buffer on the game's command queue, found by hooking swap chain creation (fallback: the first direct queue seen). When nothing is on screen it does no GPU work at all. |
+| Keys | `src/input.cpp` | Low-level keyboard hook on its own thread, as in the companion app (`keys.py`): Caps Lock toggles search mode, and only then are typing keys hidden from the game. |
+| Search | `src/search.cpp` | Port of `quicksearch/search.py`. `tests/search_test.cpp` checks it against rankings from the Python app (`tests/make_expected.py` regenerates them). |
+| UI | `src/app.cpp` | Same look as the companion overlay: big typed text, class/PI badges, toast. |
+
+It hooks only graphics API functions (outside the game's own code). It does not read or write game memory or patch game code.
+
+## Build
+
+Windows, Visual Studio 2022 and CMake 3.24+:
+
+```
+cmake -S dllmod -B dllmod/build -A x64
+cmake --build dllmod/build --config Release
+ctest --test-dir dllmod/build -C Release --output-on-failure
+```
+
+Dependencies (Dear ImGui 1.91.9, MinHook 1.3.4, nlohmann/json 3.11.3) are fetched by CMake at pinned versions. `dll-build.yml` does all this in GitHub Actions and, for a release tagged `dll-vX.Y.Z`, attaches `FH6QuickSearch-InGame-<tag>.zip`.
+
+The search test also builds on Linux/macOS (`cmake -S dllmod -B build && cmake --build build && ctest --test-dir build`).
+
+## Not done yet
+
+- Enter copies the car's name; it does not jump to the car yet. Next: port the companion app's jump (OCR of the car list + key presses), reading the frame straight from the back buffer.
+- Stage 2 (selecting the car through the game itself) needs reverse engineering, see the plan doc.
+- Controller input.

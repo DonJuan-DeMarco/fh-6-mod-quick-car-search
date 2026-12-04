@@ -1,0 +1,51 @@
+name: dll-build
+
+# The in-game (DLL) version, a separate release line from the companion app.
+# Every push / PR builds it and runs its tests (download it from the run's
+# "Artifacts"). Publishing a GitHub Release whose tag starts with "dll-v"
+# (e.g. dll-v0.1.0) attaches FH6QuickSearch-InGame-<tag>.zip to that release.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+jobs:
+  windows-dll:
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'dll-v')
+    runs-on: windows-latest
+    permissions:
+      contents: write   # only used to attach the zip to a release
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S dllmod -B dllmod/build -A x64
+      - name: Build
+        run: cmake --build dllmod/build --config Release
+      - name: Test (search matches the Python app; DLL smoke test)
+        run: ctest --test-dir dllmod/build -C Release --output-on-failure
+      - name: Package
+        shell: pwsh
+        run: |
+          $out = "package/FH6QuickSearch-InGame"
+          New-Item -ItemType Directory -Force "$out/quicksearch" | Out-Null
+          Copy-Item dllmod/build/Release/version.dll $out/
+          Copy-Item data/cars.json "$out/quicksearch/"
+          Copy-Item dllmod/config.example.json "$out/quicksearch/"
+          Copy-Item dllmod/INSTALL.txt $out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FH6QuickSearch-InGame
+          path: package/FH6QuickSearch-InGame/
+      - name: Attach to release
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $zip = "FH6QuickSearch-InGame-$env:TAG.zip"
+          Compress-Archive -Path package/FH6QuickSearch-InGame/* -DestinationPath $zip
+          gh release upload $env:TAG $zip --clobber --repo $env:GITHUB_REPOSITORY

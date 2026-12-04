@@ -21,6 +21,10 @@ It can't grey out the other cars like Dota does: that would need code inside the
 
 Jump to car is built from FH6 "My Cars" screenshots at 2560x1440 (16:9). Other screens (Autoshow, Car Collection), sort orders or aspect ratios may need tuning; set `"save_debug_screens": true` and share the `debug` folder plus `quicksearch.log` if it misses.
 
+## In-game version (prototype)
+
+There is also an experimental **in-game** build: a `version.dll` you drop next to `forzahorizon6.exe` that draws the same search inside the game's frame (works in exclusive fullscreen). It loads code into the game, so it carries more ban risk than this app; read [dllmod/INSTALL.txt](dllmod/INSTALL.txt) first. Its releases are tagged `dll-v*`. Details: [dllmod/README.md](dllmod/README.md).
+
 ## Use it
 
 1. Set FH6 to **Borderless** or **Windowed** display mode (Windows can't draw anything over exclusive Fullscreen).

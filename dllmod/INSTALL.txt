@@ -1,0 +1,39 @@
+FH6 Quick Search - in-game version (prototype)
+==============================================
+
+The search is drawn inside the game's own picture, so it works in exclusive
+fullscreen too. Tap CAPS LOCK in a car list, type, and the matching cars show
+under big text, like Dota 2's hero search.
+
+READ FIRST - risk
+  This loads a DLL into Forza Horizon 6. That is what anti-cheat looks for,
+  and modding is against the game's terms. It only draws on screen and reads
+  your keys: it never reads or changes game memory, game files or game code.
+  Similar mods (Spotify Radio) have no reported bans, but that is no promise.
+  Try it in offline mode first. The companion app (FH6QuickSearch.exe) stays
+  the no-risk option.
+
+Install
+  1. Open the game folder, the one with forzahorizon6.exe.
+     Steam: right-click the game > Manage > Browse local files.
+     Xbox app / Game Pass: usually C:\XboxGames\Forza Horizon 6\Content.
+  2. Copy version.dll and the quicksearch folder from this zip into it.
+     - Already have a version.dll from another mod (e.g. Spotify Radio)?
+       Rename THAT one to something like spotify-version.dll. Ours loads every
+       *-version.dll next to it, like the multiverse loader.
+     - Using multiverse or CZT Mod Manager? Rename ours to
+       quicksearch-version.dll instead and let the loader load it.
+  3. Start the game. After a few seconds a note at the bottom says
+     "FH6 Quick Search loaded".
+
+Keys (while search is on)
+  letters, digits, space, -     type
+  Shift+; Shift+. Shift+, =     : > < = for filters (c:s1, pi>800, y<1990)
+  Up/Down, PgUp/PgDn            move the highlight
+  Enter                         copy the car's name (jump-to-car comes next)
+  Backspace / Esc               delete / clear, Esc again leaves search
+  CAPS LOCK                     leave search, keys go back to the game
+
+Settings: copy quicksearch\config.example.json to quicksearch\config.json.
+Problems: quicksearch\quicksearch.log says what happened at start-up.
+Uninstall: delete version.dll and the quicksearch folder.
