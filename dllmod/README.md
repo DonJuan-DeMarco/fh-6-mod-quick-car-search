@@ -17,8 +17,9 @@ User instructions and the risk note: [INSTALL.txt](INSTALL.txt).
 | Hiding keys from GameInput | `src/gameinput.cpp` | FH6 reads the keyboard through GameInput, which a keyboard hook can't block. While searching, GameInput keyboard readings report no keys; keys pressed during search stay hidden until released (so the Enter that picks a car doesn't open it). Done by hooking `IGameInputReading::GetKeyCount/GetKeyState` for interface versions v0 to v4 (slots and IIDs from the GameInput NuGet headers). |
 | Search | `src/search.cpp` | Port of `quicksearch/search.py`. `tests/search_test.cpp` checks it against rankings from the Python app (`tests/make_expected.py` regenerates them). |
 | UI | `src/app.cpp` | Same look as the companion overlay: big typed text, class/PI badges, toast. |
+| Jump to car | `src/jump.cpp`, `src/live_jump.cpp`, `src/ocr.cpp` | Enter finds the car in the game's list, like the companion app: `jump.cpp` is a port of `quicksearch/jump.py` (find cards and brand tabs in OCR text, plan the next click) and `tests/jump_test.cpp` checks it against the Python app on the same screenshots and simulated lists (`tests/make_jump_expected.py`). In the game, `overlay.cpp` copies the finished frame out of the back buffer in `Present` before the overlay draws, `ocr.cpp` reads it with Windows' built-in OCR (C++/WinRT, MSVC builds only), and `live_jump.cpp` clicks and presses arrow keys with `SendInput`, on a worker thread. |
 
-It hooks only graphics and input API functions (DXGI, D3D12, GameInput), all outside the game's own code. It does not read or write game memory or patch game code.
+It hooks only graphics and input API functions (DXGI, D3D12, DirectInput, GameInput), all outside the game's own code. It does not read or write game memory or patch game code.
 
 ## Build
 
@@ -36,6 +37,6 @@ The search test also builds on Linux/macOS (`cmake -S dllmod -B build && cmake -
 
 ## Not done yet
 
-- Enter copies the car's name; it does not jump to the car yet. Next: port the companion app's jump (OCR of the car list + key presses), reading the frame straight from the back buffer.
+- Jump to car is untested in the live game yet. Its layout numbers come from 2560x1440 "My Cars" screenshots; set `"save_debug_screens": true` to keep the frames it reads in `quicksearch\debug`.
 - Stage 2 (selecting the car through the game itself) needs reverse engineering, see the plan doc.
 - Controller input.

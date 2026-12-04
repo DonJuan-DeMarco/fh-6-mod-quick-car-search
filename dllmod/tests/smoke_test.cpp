@@ -2,7 +2,8 @@
 //   1. load it the way the game would and check a forwarded export works;
 //   2. wait for its start-up (car list, keyboard hook, render hooks);
 //   3. if D3D12 is available, present a few frames on our own swap chain and
-//      check the overlay initialised and drew its "loaded" toast.
+//      check the overlay initialised and drew its "loaded" toast, and that a
+//      frame can be copied out for "jump to car".
 // Usage: smoke_test <folder holding version.dll and quicksearch\cars.json>
 #include <windows.h>
 #include <d3d12.h>
@@ -42,6 +43,7 @@ int wmain(int argc, wchar_t** argv) {
     std::wstring dir = argv[1];
     DeleteFileW((dir + L"\\quicksearch\\quicksearch.log").c_str());
     SetEnvironmentVariableW(L"FH6QS_ANY_PROCESS", L"1");   // act as if this were the game
+    SetEnvironmentVariableW(L"FH6QS_SELF_TEST", L"1");     // and grab a frame for "jump to car"
 
     HMODULE m = LoadLibraryW((dir + L"\\version.dll").c_str());
     if (!m) return fail(dir, "LoadLibrary(version.dll) failed");
@@ -106,6 +108,19 @@ int wmain(int argc, wchar_t** argv) {
         sc->Present(1, 0);
     }
     if (!wait_for(dir, "overlay ready", 3000)) return fail(dir, "overlay never initialised on Present");
+    // Jump to car copies the game's frame out of the back buffer.
+    // (Captures happen inside Present, so keep presenting while waiting.)
+    auto present_until = [&](const char* text, int frames) {
+        for (int i = 0; i < frames; ++i) {
+            if (read_log(dir).find(text) != std::string::npos) return true;
+            sc->Present(1, 0);
+            Sleep(10);
+        }
+        return read_log(dir).find(text) != std::string::npos;
+    };
+    if (!present_until("self-test capture: ok 1280x720", 300)) return fail(dir, "frame capture failed");
+    // OCR may be missing on a server image; only report it.
+    present_until("self-test ocr", 300);
     // Resizing must not crash or leak a back buffer reference (ResizeBuffers fails if we hold one).
     HRESULT hr = sc->ResizeBuffers(0, 1600, 900, DXGI_FORMAT_UNKNOWN, 0);
     if (FAILED(hr)) return fail(dir, "ResizeBuffers failed with the overlay active");

@@ -17,6 +17,7 @@
 #include "MinHook.h"
 
 #include "app.hpp"
+#include "ocr.hpp"
 
 #ifndef QS_VERSION
 #define QS_VERSION "dev"
@@ -82,6 +83,9 @@ void load_config() {
         c.overlay_results = j.value("overlay_results", c.overlay_results);
         c.exit_search_after_pick = j.value("exit_search_after_pick", c.exit_search_after_pick);
         c.scale = j.value("scale", c.scale);
+        c.jump_on_enter = j.value("jump_on_enter", c.jump_on_enter);
+        c.jump_click = j.value("jump_click", c.jump_click);
+        c.save_debug_screens = j.value("save_debug_screens", c.save_debug_screens);
         bool found = false;
         for (const auto& k : kToggleKeys) {
             if (c.toggle_key == k.name) {
@@ -98,7 +102,8 @@ void load_config() {
         if (c.overlay_results < c.overlay_rows) c.overlay_results = c.overlay_rows;
         if (c.scale < 0.3 || c.scale > 4.0) c.scale = 1.0;
         g_config = c;
-        log("config: toggle=%s rows=%d scale=%.2f", c.toggle_key.c_str(), c.overlay_rows, c.scale);
+        log("config: toggle=%s rows=%d scale=%.2f jump=%d click=%d debug_screens=%d", c.toggle_key.c_str(),
+            c.overlay_rows, c.scale, c.jump_on_enter, c.jump_click, c.save_debug_screens);
     } catch (const std::exception& e) {
         log("config.json ignored: %s", e.what());
     }
@@ -125,6 +130,25 @@ void load_sibling_version_dlls() {
     FindClose(h);
 }
 
+// FH6QS_SELF_TEST=1 (smoke test only): grab one frame and try Windows OCR on it.
+DWORD WINAPI self_test_thread(void*) {
+    Frame f;
+    if (capture_frame(f, 15000)) log("self-test capture: ok %dx%d", f.w, f.h);
+    else log("self-test capture: FAILED");
+    std::string err;
+    if (ocr_thread_begin(err)) {
+        try {
+            log("self-test ocr: %zu words", ocr_words(f, nullptr).size());
+        } catch (const std::exception& e) {
+            log("self-test ocr: %s", e.what());
+        }
+        ocr_thread_end();
+    } else {
+        log("self-test ocr unavailable: %s", err.c_str());
+    }
+    return 0;
+}
+
 DWORD WINAPI init_thread(void*) {
     log("---- FH6 Quick Search (in-game) %s starting, pid %lu", QS_VERSION, GetCurrentProcessId());
     load_sibling_version_dlls();
@@ -147,6 +171,11 @@ DWORD WINAPI init_thread(void*) {
         for (auto& c : k) c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
         return k == "CAPSLOCK" ? std::string("CAPS LOCK") : k;
     }() + " in a car list", 8.0);
+    wchar_t env[8];
+    if (GetEnvironmentVariableW(L"FH6QS_SELF_TEST", env, 8) > 0) {
+        HANDLE t = CreateThread(nullptr, 0, self_test_thread, nullptr, 0, nullptr);
+        if (t) CloseHandle(t);
+    }
     return 0;
 }
 

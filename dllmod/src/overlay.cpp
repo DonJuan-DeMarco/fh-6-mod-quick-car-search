@@ -4,13 +4,18 @@
 // search visible in exclusive fullscreen.
 //
 // Only graphics API calls are hooked (DXGI / D3D12 functions outside the game's
-// own code). Nothing in the game's memory is read or written.
+// own code). Nothing in the game's memory is read or written. For "jump to
+// car" the finished picture is copied out of the back buffer (like a
+// screenshot) just before the overlay draws on it.
 #include <windows.h>
 #include <d3d12.h>
 #include <dxgi1_4.h>
 
 #include <atomic>
 #include <chrono>
+#include <cmath>
+#include <condition_variable>
+#include <cstring>
 #include <mutex>
 #include <unordered_map>
 #include <vector>
@@ -92,6 +97,129 @@ ID3D12CommandQueue* queue_for(IDXGISwapChain* sc) {
     return g_last_direct_queue.load();
 }
 
+// ---------------------------------------------------------------- frame capture
+
+float half_to_float(std::uint16_t h) {
+    std::uint32_t sign = (h & 0x8000u) << 16, exp = (h >> 10) & 0x1F, man = h & 0x3FFu, bits;
+    if (exp == 0) {
+        if (man == 0) {
+            bits = sign;
+        } else {   // subnormal
+            int e = -1;
+            do {
+                ++e;
+                man <<= 1;
+            } while (!(man & 0x400u));
+            bits = sign | (static_cast<std::uint32_t>(127 - 15 - e) << 23) | ((man & 0x3FFu) << 13);
+        }
+    } else if (exp == 31) {
+        bits = sign | 0x7F800000u | (man << 13);
+    } else {
+        bits = sign | ((exp + 127 - 15) << 23) | (man << 13);
+    }
+    float f;
+    std::memcpy(&f, &bits, 4);
+    return f;
+}
+
+// Back buffer rows -> BGRA8. Covers the formats games present in, SDR and HDR.
+bool to_bgra(const std::uint8_t* src, UINT pitch, int w, int h, DXGI_FORMAT fmt, qs::Frame& out) {
+    out.w = w;
+    out.h = h;
+    out.bgra.resize(static_cast<size_t>(w) * h * 4);
+    std::uint8_t* d = out.bgra.data();
+    switch (fmt) {
+        case DXGI_FORMAT_B8G8R8A8_UNORM:
+        case DXGI_FORMAT_B8G8R8A8_UNORM_SRGB:
+        case DXGI_FORMAT_B8G8R8A8_TYPELESS:
+        case DXGI_FORMAT_B8G8R8X8_UNORM:
+        case DXGI_FORMAT_B8G8R8X8_UNORM_SRGB:
+        case DXGI_FORMAT_B8G8R8X8_TYPELESS:
+            for (int y = 0; y < h; ++y) {
+                std::memcpy(d + static_cast<size_t>(y) * w * 4, src + static_cast<size_t>(y) * pitch,
+                            static_cast<size_t>(w) * 4);
+                for (int x = 0; x < w; ++x) d[(static_cast<size_t>(y) * w + x) * 4 + 3] = 255;
+            }
+            return true;
+        case DXGI_FORMAT_R8G8B8A8_UNORM:
+        case DXGI_FORMAT_R8G8B8A8_UNORM_SRGB:
+        case DXGI_FORMAT_R8G8B8A8_TYPELESS:
+            for (int y = 0; y < h; ++y) {
+                const std::uint8_t* s = src + static_cast<size_t>(y) * pitch;
+                for (int x = 0; x < w; ++x, s += 4, d += 4) {
+                    d[0] = s[2];
+                    d[1] = s[1];
+                    d[2] = s[0];
+                    d[3] = 255;
+                }
+            }
+            return true;
+        case DXGI_FORMAT_R10G10B10A2_UNORM:
+        case DXGI_FORMAT_R10G10B10A2_TYPELESS:
+            // HDR10 is PQ-encoded here; the top 8 bits keep text readable, which is all OCR needs.
+            for (int y = 0; y < h; ++y) {
+                const std::uint8_t* row = src + static_cast<size_t>(y) * pitch;
+                for (int x = 0; x < w; ++x, d += 4) {
+                    std::uint32_t v;
+                    std::memcpy(&v, row + x * 4, 4);
+                    d[2] = static_cast<std::uint8_t>((v & 0x3FF) >> 2);
+                    d[1] = static_cast<std::uint8_t>(((v >> 10) & 0x3FF) >> 2);
+                    d[0] = static_cast<std::uint8_t>(((v >> 20) & 0x3FF) >> 2);
+                    d[3] = 255;
+                }
+            }
+            return true;
+        case DXGI_FORMAT_R16G16B16A16_FLOAT:
+        case DXGI_FORMAT_R16G16B16A16_TYPELESS: {
+            // scRGB (linear, 1.0 = SDR white): clamp and gamma-encode through a table.
+            static std::uint8_t lut[4096];
+            static bool lut_ready = false;
+            if (!lut_ready) {
+                for (int i = 0; i < 4096; ++i)
+                    lut[i] = static_cast<std::uint8_t>(std::lround(255.0 * std::pow(i / 4095.0, 1 / 2.2)));
+                lut_ready = true;
+            }
+            auto enc = [](std::uint16_t hv) {
+                float f = half_to_float(hv);
+                if (!(f > 0)) return lut[0];
+                if (f >= 1) return lut[4095];
+                return lut[static_cast<int>(f * 4095)];
+            };
+            for (int y = 0; y < h; ++y) {
+                const std::uint8_t* row = src + static_cast<size_t>(y) * pitch;
+                for (int x = 0; x < w; ++x, d += 4) {
+                    std::uint16_t c[4];
+                    std::memcpy(c, row + x * 8, 8);
+                    d[2] = enc(c[0]);
+                    d[1] = enc(c[1]);
+                    d[0] = enc(c[2]);
+                    d[3] = 255;
+                }
+            }
+            return true;
+        }
+        default:
+            qs::log("capture: back buffer format %d not supported", static_cast<int>(fmt));
+            return false;
+    }
+}
+
+std::mutex g_cap_mu;
+std::condition_variable g_cap_cv;
+std::atomic<bool> g_cap_want{false};
+bool g_cap_done = false;
+bool g_cap_ok = false;
+qs::Frame g_cap_frame;
+
+void finish_capture(bool ok) {
+    std::lock_guard<std::mutex> lock(g_cap_mu);
+    if (!g_cap_want.load()) return;   // the caller gave up waiting
+    g_cap_ok = ok;
+    g_cap_done = true;
+    g_cap_want = false;
+    g_cap_cv.notify_all();
+}
+
 // ---------------------------------------------------------------- renderer
 
 struct Renderer {
@@ -110,6 +238,10 @@ struct Renderer {
         UINT64 fence_value = 0;
     };
     std::vector<Frame> frames;
+    ID3D12CommandAllocator* cap_alloc = nullptr;   // frame capture for "jump to car"
+    ID3D12Resource* readback = nullptr;
+    UINT64 readback_size = 0;
+    HWND hwnd = nullptr;
     UINT rtv_step = 0;
     UINT width = 0, height = 0;
     DXGI_FORMAT format = DXGI_FORMAT_UNKNOWN;
@@ -137,6 +269,9 @@ struct Renderer {
         }
         for (auto& f : frames) release(f.alloc);
         frames.clear();
+        release(cap_alloc);
+        release(readback);
+        readback_size = 0;
         release(list);
         release(rtv_heap);
         release(srv_heap);
@@ -170,6 +305,7 @@ struct Renderer {
         height = desc.BufferDesc.Height;
         format = desc.BufferDesc.Format;
         UINT count = desc.BufferCount;
+        hwnd = desc.OutputWindow;
         if (width == 0 || height == 0) {
             RECT r{};
             GetClientRect(desc.OutputWindow, &r);
@@ -218,6 +354,74 @@ struct Renderer {
         last_frame = std::chrono::steady_clock::now();
         log("overlay ready: %ux%u, %u buffers, format %d", width, height, count, static_cast<int>(format));
         return true;
+    }
+
+    // Copy the current back buffer (the game's finished frame) to `out` as BGRA8.
+    bool capture(qs::Frame& out) {
+        if (!cap_alloc && FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT,
+                                                                IID_PPV_ARGS(&cap_alloc))))
+            return false;
+        UINT idx = sc3->GetCurrentBackBufferIndex();
+        ID3D12Resource* back = nullptr;
+        if (FAILED(sc3->GetBuffer(idx, IID_PPV_ARGS(&back)))) return false;
+        D3D12_RESOURCE_DESC rd = back->GetDesc();
+        D3D12_PLACED_SUBRESOURCE_FOOTPRINT fp{};
+        UINT64 total = 0;
+        device->GetCopyableFootprints(&rd, 0, 1, 0, &fp, nullptr, nullptr, &total);
+        if (!readback || readback_size < total) {
+            release(readback);
+            D3D12_HEAP_PROPERTIES hp{};
+            hp.Type = D3D12_HEAP_TYPE_READBACK;
+            D3D12_RESOURCE_DESC bd{};
+            bd.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+            bd.Width = total;
+            bd.Height = 1;
+            bd.DepthOrArraySize = 1;
+            bd.MipLevels = 1;
+            bd.SampleDesc.Count = 1;
+            bd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+            if (FAILED(device->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_COPY_DEST,
+                                                       nullptr, IID_PPV_ARGS(&readback)))) {
+                back->Release();
+                return false;
+            }
+            readback_size = total;
+        }
+        cap_alloc->Reset();
+        list->Reset(cap_alloc, nullptr);
+        D3D12_RESOURCE_BARRIER b{};
+        b.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+        b.Transition.pResource = back;
+        b.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+        b.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
+        b.Transition.StateAfter = D3D12_RESOURCE_STATE_COPY_SOURCE;
+        list->ResourceBarrier(1, &b);
+        D3D12_TEXTURE_COPY_LOCATION dst{};
+        dst.pResource = readback;
+        dst.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+        dst.PlacedFootprint = fp;
+        D3D12_TEXTURE_COPY_LOCATION src{};
+        src.pResource = back;
+        src.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+        src.SubresourceIndex = 0;
+        list->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
+        std::swap(b.Transition.StateBefore, b.Transition.StateAfter);
+        list->ResourceBarrier(1, &b);
+        list->Close();
+        ID3D12CommandList* lists[] = {list};
+        queue->ExecuteCommandLists(1, lists);
+        back->Release();
+        wait_gpu();
+        if (fence->GetCompletedValue() < fence_value) return false;
+        void* p = nullptr;
+        D3D12_RANGE r{0, static_cast<SIZE_T>(total)};
+        if (FAILED(readback->Map(0, &r, &p))) return false;
+        bool ok = to_bgra(static_cast<const std::uint8_t*>(p) + fp.Offset, fp.Footprint.RowPitch,
+                          static_cast<int>(rd.Width), static_cast<int>(rd.Height), rd.Format, out);
+        D3D12_RANGE none{0, 0};
+        readback->Unmap(0, &none);
+        out.hwnd = hwnd;
+        return ok;
     }
 
     void draw() {
@@ -282,7 +486,9 @@ void on_present(IDXGISwapChain* sc) {
     if (!g_logged_first_present.exchange(true)) log("first Present seen");
     auto now = std::chrono::steady_clock::now();
     app_tick();
-    if (!app_wants_draw()) {
+    bool draw = app_wants_draw();
+    bool capture = g_cap_want.load();
+    if (!draw && !capture) {
         if (sc == g_r.sc) g_r.last_present = now;
         return;
     }
@@ -295,7 +501,17 @@ void on_present(IDXGISwapChain* sc) {
         }
     }
     g_r.last_present = now;
-    if (g_r.ready) g_r.draw();
+    if (!g_r.ready) return;
+    if (capture) {   // before the overlay draws, so the picture is the game's alone
+        qs::Frame f;
+        bool ok = g_r.capture(f);
+        {
+            std::lock_guard<std::mutex> lock(g_cap_mu);
+            g_cap_frame = std::move(f);
+        }
+        finish_capture(ok);
+    }
+    if (draw) g_r.draw();
 }
 
 HRESULT STDMETHODCALLTYPE hk_present(IDXGISwapChain* sc, UINT sync, UINT flags) {
@@ -417,6 +633,19 @@ bool find_and_hook() {
 }
 
 }  // namespace
+
+bool capture_frame(Frame& out, int timeout_ms) {
+    std::unique_lock<std::mutex> lock(g_cap_mu);
+    g_cap_done = false;
+    g_cap_want = true;
+    if (!g_cap_cv.wait_for(lock, std::chrono::milliseconds(timeout_ms), [] { return g_cap_done; })) {
+        g_cap_want = false;
+        return false;
+    }
+    out = std::move(g_cap_frame);
+    g_cap_frame = Frame{};
+    return g_cap_ok;
+}
 
 bool install_render_hooks() {
     MH_STATUS init = MH_Initialize();   // normally already done in main.cpp

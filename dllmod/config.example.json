@@ -4,5 +4,8 @@
   "overlay_rows": 6,
   "overlay_results": 30,
   "exit_search_after_pick": true,
-  "scale": 1.0
+  "scale": 1.0,
+  "jump_on_enter": true,
+  "jump_click": true,
+  "save_debug_screens": false
 }

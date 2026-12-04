@@ -33,6 +33,7 @@ std::mutex g_ev_mu;
 std::deque<Event> g_events;
 
 std::vector<Car> g_cars;
+std::vector<std::string> g_brand_order;   // all makes, upper case, A-Z: the game's brand tab order
 std::string g_query;
 std::vector<const Car*> g_results;
 int g_sel = 0;
@@ -124,16 +125,20 @@ std::string title(const Car& c) {
 
 void pick() {
     if (g_results.empty()) return;
+    if (jump_running()) {
+        app_toast("Still finding the last car\xE2\x80\xA6", 2.0);
+        return;
+    }
     const Car& car = *g_results[static_cast<size_t>(g_sel)];
     std::string t = title(car);
     copy_to_clipboard(t);
     log("picked %s", car.id.c_str());
-    // Stage 1 prototype: jumping to the car in the game's list comes next.
-    app_toast(t + "  \xC2\xB7  copied", 3.0);
-    if (config().exit_search_after_pick) {
-        g_search_mode = false;
+    bool jump = config().jump_on_enter;
+    if (config().exit_search_after_pick || jump) {
+        g_search_mode = false;   // the game needs its keys (and our clicks) back
         clear_query();
     }
+    if (!jump || !start_jump(car, g_brand_order)) app_toast(t + "  \xC2\xB7  copied", 3.0);
 }
 
 void apply(const Event& e) {
@@ -287,6 +292,9 @@ bool app_load_cars() {
         log("cars.json: %s", e.what());
         return false;
     }
+    for (const auto& c : g_cars) g_brand_order.push_back(upper(c.make));
+    std::sort(g_brand_order.begin(), g_brand_order.end());
+    g_brand_order.erase(std::unique(g_brand_order.begin(), g_brand_order.end()), g_brand_order.end());
     log("loaded %zu cars", g_cars.size());
     return true;
 }

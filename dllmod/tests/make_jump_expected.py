@@ -1,0 +1,79 @@
+"""Expected results from the Python jump logic, for the C++ port's test.
+
+Run from the repo root:  python dllmod/tests/make_jump_expected.py
+Covers the two OCR fixtures (cards, tabs, tab actions) and the simulated car
+list from tests/test_jump.py (FakeGame).
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from quicksearch.jump import find_cards, find_tabs, jump_to, tab_action  # noqa: E402
+from quicksearch.ocr import Line, Word, group_lines  # noqa: E402
+from tests.test_jump import FakeGame, car  # noqa: E402
+
+MAKES = ["Acura", "Alfa Romeo", "Abarth", "BMW", "AMG Transport Dynamics", "Aston Martin",
+         "Zenvo", "Audi", "Ford", "Toyota", "Lamborghini"]
+
+
+def fixture(lines, w, h):
+    cards = find_cards(lines, w, h)
+    tabs = find_tabs(lines, w, h)
+    order = sorted({m.upper() for m in MAKES})
+    acts = {}
+    for m in MAKES:
+        a = tab_action(tabs, m, w, h)
+        b = tab_action(tabs, m, w, h, order)
+        acts[m] = [list(a) if a else None, list(b) if b else None]
+    return {
+        "lines": [[ln.text, ln.x, ln.y, ln.w, ln.h] for ln in lines],
+        "cards": [[c.title, c.year, c.brand, c.x, c.y] for c in cards],
+        "tabs": [[t.text, t.x, t.y] for t in tabs],
+        "order": order,
+        "actions": acts,
+    }
+
+
+def sims():
+    mk = [("Abarth", 3), ("Acura", 2), ("Alfa Romeo", 9), ("Audi", 2), ("BMW", 20),
+          ("Cadillac", 2), ("Dodge", 3), ("Ferrari", 4), ("Ford", 4), ("Honda", 3),
+          ("Jaguar", 2), ("Lexus", 2), ("Mazda", 3), ("Nissan", 5), ("Porsche", 4),
+          ("Subaru", 2), ("Toyota", 4)]
+    cars = [car(2020 - i, m, f"Model {i}") for m, n in mk for i in range(n)]
+    brands = sorted({c.make.upper() for c in cars})
+    cases = []
+    targets = [(2020, "Abarth", "Model 0"), (2001, "BMW", "Model 19"), (2017, "Toyota", "Model 3"),
+               (1999, "BMW", "Z9"), (2000, "Ferrari", "F50"), (2016, "Nissan", "Model 4"),
+               (2019, "Acura", "Model 1"), (2012, "Alfa Romeo", "Model 8")]
+    for start in [0, brands.index("TOYOTA"), brands.index("BMW"), brands.index("ALFA ROMEO")]:
+        for use_order in (False, True):
+            for y, m, mo in targets:
+                g = FakeGame(cars, start=start)
+                ok, msg = jump_to(car(y, m, mo), g, order=brands if use_order else None)
+                cases.append({"start": start, "order": use_order, "target": [y, m, mo], "ok": ok, "msg": msg,
+                              "clicked": list(g.clicked) if g.clicked else None, "keys": [list(k) for k in g.keys],
+                              "tab_clicks": g.tab_clicks, "reads": g.reads})
+    return {"makes": mk, "cases": cases}
+
+
+def main():
+    fix = ROOT / "tests"
+    d = json.loads((fix / "fixtures_mycars_words.json").read_text())
+    words_lines = group_lines([Word(*x) for x in d["words"]])
+    w1, h1 = d["size"]
+    d2 = json.loads((fix / "fixtures_mycars_winocr_lines.json").read_text())
+    w2, h2 = d2["size"]
+    out = {
+        "words_fixture": {"size": [w1, h1], "words": d["words"], **fixture(words_lines, w1, h1)},
+        "winocr_fixture": {"size": [w2, h2], **fixture([Line(*x) for x in d2["lines"]], w2, h2)},
+        "simulation": sims(),
+    }
+    path = Path(__file__).with_name("expected_jump.json")
+    path.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {path}")
+
+
+if __name__ == "__main__":
+    main()

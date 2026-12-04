@@ -28,6 +28,11 @@ add_test(NAME search_matches_python
          COMMAND search_test ${CMAKE_CURRENT_SOURCE_DIR}/../data/cars.json
                              ${CMAKE_CURRENT_SOURCE_DIR}/tests/expected_rankings.json)
 
+# ---- jump-to-car test (any platform): same fixtures and simulations as quicksearch/jump.py
+add_executable(jump_test tests/jump_test.cpp src/jump.cpp src/search.cpp)
+target_include_directories(jump_test PRIVATE ${json_SOURCE_DIR}/include)
+add_test(NAME jump_matches_python COMMAND jump_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/expected_jump.json)
+
 if(NOT WIN32)
   return()
 endif()
@@ -35,7 +40,8 @@ endif()
 FetchContent_MakeAvailable(imgui minhook)
 
 add_library(quicksearch_dll SHARED
-  src/main.cpp src/proxy.cpp src/input.cpp src/gameinput.cpp src/winkeys.cpp src/dinput.cpp src/app.cpp src/overlay.cpp src/search.cpp
+  src/main.cpp src/proxy.cpp src/input.cpp src/gameinput.cpp src/winkeys.cpp src/dinput.cpp src/app.cpp src/overlay.cpp src/search.cpp src/jump.cpp
+  src/live_jump.cpp src/ocr.cpp
   src/version.def
   ${imgui_SOURCE_DIR}/imgui.cpp ${imgui_SOURCE_DIR}/imgui_draw.cpp
   ${imgui_SOURCE_DIR}/imgui_tables.cpp ${imgui_SOURCE_DIR}/imgui_widgets.cpp
@@ -43,6 +49,8 @@ add_library(quicksearch_dll SHARED
   ${minhook_SOURCE_DIR}/src/buffer.c ${minhook_SOURCE_DIR}/src/hook.c
   ${minhook_SOURCE_DIR}/src/trampoline.c ${minhook_SOURCE_DIR}/src/hde/hde64.c)
 set_target_properties(quicksearch_dll PROPERTIES OUTPUT_NAME version PREFIX "")
+# C++/WinRT (Windows OCR in ocr.cpp) needs C++20 coroutines.
+set_target_properties(quicksearch_dll PROPERTIES CXX_STANDARD 20)
 # Build id in the log's first line, so we can tell which build a log came from.
 set(QS_VERSION_BASE "0.1.0")
 execute_process(COMMAND git rev-parse --short HEAD WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
@@ -61,6 +69,7 @@ target_compile_definitions(quicksearch_dll PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX 
 target_link_libraries(quicksearch_dll PRIVATE d3dcompiler dxguid)
 if(MSVC)
   target_compile_options(quicksearch_dll PRIVATE /W3 /utf-8)
+  target_link_libraries(quicksearch_dll PRIVATE windowsapp)   # WinRT activation for Windows.Media.Ocr
 else()
   target_link_options(quicksearch_dll PRIVATE -static -static-libgcc -static-libstdc++)
   set_source_files_properties(${imgui_SOURCE_DIR}/backends/imgui_impl_dx12.cpp PROPERTIES

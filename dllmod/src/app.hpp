@@ -5,12 +5,16 @@
 #include <windows.h>
 
 #include <atomic>
+#include <cstdint>
 #include <string>
+#include <vector>
 
 struct ImDrawList;
 struct ImFont;
 
 namespace qs {
+
+struct Car;
 
 struct Config {
     std::string toggle_key = "capslock";
@@ -20,6 +24,9 @@ struct Config {
     int overlay_results = 30;
     bool exit_search_after_pick = true;
     double scale = 1.0;           // UI size on top of the automatic 1440p-based scale
+    bool jump_on_enter = true;    // Enter finds the car in the game's list (reads the screen, clicks for you)
+    bool jump_click = true;       // click the car's card; false = only move the mouse over it
+    bool save_debug_screens = false;  // keep the pictures the jump reads, in quicksearch\debug
 };
 
 // Folder next to the DLL that holds cars.json, config.json and the log.
@@ -67,5 +74,18 @@ void post_key_event(KeyEvent kind, char ch = 0, int move = 0);
 
 // ---- D3D12 overlay (overlay.cpp).
 bool install_render_hooks();
+
+// A copy of the game's picture, taken in Present before the overlay draws.
+struct Frame {
+    int w = 0, h = 0;
+    std::vector<std::uint8_t> bgra;   // w * h * 4, top-down
+    HWND hwnd = nullptr;              // the window it is shown in
+};
+// Ask the render thread for the next frame; blocks up to timeout_ms.
+bool capture_frame(Frame& out, int timeout_ms);
+
+// ---- jump to car (live_jump.cpp): read the game's list and click the car, on a worker thread.
+bool start_jump(const Car& car, const std::vector<std::string>& brand_order);   // false = one is running
+bool jump_running();
 
 }  // namespace qs
