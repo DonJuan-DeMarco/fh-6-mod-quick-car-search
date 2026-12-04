@@ -5,6 +5,7 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <cstdlib>
 #include <chrono>
 #include <cstdio>
 #include <ctime>
@@ -61,6 +62,20 @@ void send_mouse(DWORD flags, LONG dx = 0, LONG dy = 0) {
     SendInput(1, &in, sizeof(in));
 }
 
+// Mean per-channel difference over the tabs and card grid, sampled sparsely.
+double difference(const Frame& a, const Frame& b) {
+    if (a.w != b.w || a.h != b.h || a.bgra.size() != b.bgra.size() || a.w < 16 || a.h < 16) return 255;
+    long long sum = 0, n = 0;
+    for (int y = a.h * 8 / 100; y < a.h * 88 / 100; y += 6) {
+        for (int x = a.w * 5 / 100; x < a.w * 95 / 100; x += 6) {
+            size_t i = (static_cast<size_t>(y) * a.w + x) * 4;
+            for (int c = 0; c < 3; ++c) sum += std::abs(static_cast<int>(a.bgra[i + c]) - static_cast<int>(b.bgra[i + c]));
+            n += 3;
+        }
+    }
+    return n ? static_cast<double>(sum) / n : 0;
+}
+
 struct LiveScreen : jump::Screen {
     Frame frame;
     bool lost_focus = false;
@@ -74,6 +89,18 @@ struct LiveScreen : jump::Screen {
         if (!capture_frame(frame, 3000)) {
             log("jump: no frame from the game");
             return false;
+        }
+        // The game slides the tab row and the card grid after a click; a read
+        // taken mid-slide puts the next click on the wrong brand. Wait until
+        // two frames in a row look the same (up to about a second).
+        for (int i = 0; i < 12; ++i) {
+            Sleep(60);
+            Frame next;
+            if (!capture_frame(next, 3000)) break;
+            double d = difference(frame, next);
+            frame = std::move(next);
+            if (d < 2.0) break;
+            if (i == 11) log("jump: picture kept moving (%.1f), reading anyway", d);
         }
         if (config().save_debug_screens) save_bmp(frame);
         w = frame.w;

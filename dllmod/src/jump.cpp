@@ -64,13 +64,13 @@ std::string no_spaces(std::string s) {
     return s;
 }
 
-// Cyrillic letters OCR sometimes returns for look-alike Latin ones.
+// Cyrillic letters OCR sometimes returns for look-alike Latin ones and digits.
 const std::map<std::string, std::string> kCyrillic = {
     {"\xD0\x90", "A"}, {"\xD0\x92", "B"}, {"\xD0\xA1", "C"}, {"\xD0\x95", "E"}, {"\xD0\x9D", "H"},
     {"\xD0\x86", "I"}, {"\xD0\x9A", "K"}, {"\xD0\x9C", "M"}, {"\xD0\x9E", "O"}, {"\xD0\xA0", "P"},
     {"\xD0\xA2", "T"}, {"\xD0\xA5", "X"}, {"\xD0\xA3", "Y"}, {"\xD0\xB0", "a"}, {"\xD0\xB5", "e"},
     {"\xD0\xBE", "o"}, {"\xD1\x80", "p"}, {"\xD1\x81", "c"}, {"\xD1\x83", "y"}, {"\xD1\x85", "x"},
-    {"\xD1\x96", "i"},
+    {"\xD1\x96", "i"}, {"\xD0\x97", "3"}, {"\xD0\xB7", "3"},   // З з read for 3 (M3 -> МЗ)
 };
 
 struct Cleaned {

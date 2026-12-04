@@ -35,7 +35,7 @@ ROW_PITCH = 0.233               # distance between card rows
 CLICK_BELOW_SUBTITLE = 0.09     # click the car picture, this far under the "<year> <brand>" line
 
 _SUB_RE = re.compile(r"^\s*([12]\d{3})\s+(.+?)\s*$")
-_CYRILLIC = str.maketrans("АВСЕНІКМОРТХУаеорсухі", "ABCEHIKMOPTXYaeopcyxi")
+_CYRILLIC = str.maketrans("АВСЕНІКМОРТХУаеорсухіЗз", "ABCEHIKMOPTXYaeopcyxi33")
 
 
 def clean(text: str) -> tuple[str, bool]:
