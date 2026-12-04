@@ -80,6 +80,19 @@ ALIASES = {
     "2004-subaru-impreza-wrx-sti": ["blobeye", "gd"],
     "2005-subaru-impreza-wrx-sti": ["hawkeye", "gd"],
     "1987-ferrari-f40": ["f40"],
+    "1992-ferrari-512-tr": ["testarossa"],
+    "1984-ferrari-288-gto": ["gto"],
+    "1962-ferrari-250-gto": ["gto"],
+    "2005-ferrari-fxx": ["fxx"],
+    "2014-ferrari-fxx-k": ["fxxk"],
+    "2018-ferrari-fxx-k-evo": ["fxxk evo"],
+    "2018-ferrari-fxx-k-evo-welcome-pack": ["fxxk evo"],
+    "2013-lamborghini-veneno": ["veneno"],
+    "1966-ford-2-gt40-mk-ii": ["gt40", "le mans"],
+    "1993-jaguar-xj220": ["xj220"],
+    "1997-mclaren-f1-gt": ["longtail"],
+    "2021-mclaren-765lt-coupe": ["longtail", "lt"],
+    "1991-mazda-55-mazda-787b": ["787b", "le mans", "rotary"],
     "2002-ferrari-enzo-ferrari": ["enzo"],
     "2013-ferrari-laferrari": ["laf"],
     "1993-mclaren-f1": ["f1"],
@@ -117,7 +130,8 @@ ALIASES = {
 }
 
 
-# Short names people type for a make. Added to every car of that make.
+# Short names people type for a make. NOT written per car: the overlay applies
+# make nicknames itself. Kept here as a reference list for the overlay.
 MAKE_ALIASES = {
     "Volkswagen": ["vw", "dub"],
     "Mercedes-Benz": ["merc", "benz", "mb", "mercedes"],
@@ -170,12 +184,12 @@ MODEL_ALIASES = {
     "welcome pack": ["wp"],
     "wtac": ["time attack", "world time attack"],
     "time attack": ["ta"],
-    "skyline": ["skyline"],
+    "skyline gt-r": ["godzilla"],
     "fairlady z": ["z"],
     "land cruiser": ["lc", "landcruiser"],
     "range rover": ["rr", "rangie"],
-    "huracán": ["huracan", "hura"],
-    "murciélago": ["murcielago", "murci"],
+    "huracán": ["hura"],
+    "murciélago": ["murci"],
     "aventador": ["avent", "svj"],
     "countach": ["countach"],
     "sesto elemento": ["sesto"],
@@ -191,14 +205,13 @@ MODEL_ALIASES = {
     "veloster": ["veloster"],
     "rs e-tron gt": ["etron"],
     "s-cargo": ["snail"],
-    "be-1": ["be1"],
     "ioniq 5 n": ["ioniq"],
     "mx-5": ["miata", "roadster"],
     "warthog": ["warthog", "halo"],
     "giulia quadrifoglio": ["qv"],
     "quadrifoglio": ["qv"],
     "ariel atom": ["atom"],
-    "f-150": ["f150", "ford truck"],
+    "f-150": ["ford truck"],
     "raptor": ["raptor"],
     "cosworth": ["cossie"],
     "escort": ["escort"],
@@ -217,7 +230,6 @@ MODEL_ALIASES = {
     "carrera gt": ["cgt"],
     "venom": ["venom"],
     "sprinter trueno": ["trueno", "ae86"],
-    "type r": ["typer"],
     "nismo": ["nismo"],
     "prius": ["prius"],
 }
@@ -228,25 +240,16 @@ def deaccent(s: str) -> str:
 
 
 def derived_aliases(make: str, model: str) -> list:
-    """Generated aliases: make nicknames, model nicknames, punctuation-free and accent-free forms."""
-    out = list(MAKE_ALIASES.get(make, []))
+    """Hand-picked model nicknames that apply to every car whose model contains a phrase.
+
+    Make nicknames (lambo, vw, chevy...), initials, punctuation-free and accent-free
+    forms are handled by the overlay at search time, so they are not stored per car.
+    """
+    out = []
     low = model.lower()
     for key, vals in MODEL_ALIASES.items():
         if key in low:
             out += vals
-    # "RX-7" -> "rx7", "GT-R" -> "gtr", "F-150" -> "f150", "Z/28" -> "z28"
-    for tok in model.split():
-        t = deaccent(tok).lower().strip("()'\"")
-        if re.search(r"[a-z]", t) and re.search(r"[-/.:]", t):
-            out.append(re.sub(r"[^a-z0-9]", "", t))
-    # "RS 4" -> "rs4", "Class 1" -> "class1", "LC 500" -> "lc500"
-    toks = deaccent(model).lower().split()
-    for a, b in zip(toks, toks[1:]):
-        if re.fullmatch(r"[a-z]{1,5}", a) and re.fullmatch(r"\d{1,4}", b):
-            out.append(a + b)
-    plain = deaccent(model).lower()
-    if plain != low:
-        out.append(plain)
     return out
 
 
