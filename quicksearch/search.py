@@ -5,7 +5,7 @@ Pure Python with no UI imports, so it can be unit-tested anywhere.
 Query rules
 -----------
 * The query is split on spaces. Every word must match the car somewhere
-  (make, model, year, aliases, type); results are ranked by how well.
+  (make, model, year, aliases, built-in nicknames); results are ranked by how well.
 * Per word, a match is ranked: exact word > word prefix > substring >
   initials ("gtr" -> "GT-R", "amg" -> "Mercedes-AMG") > loose subsequence.
 * Punctuation and accents are ignored, so "gtr", "gt-r" and "GT R" all work.
@@ -64,20 +64,77 @@ class Car:
         return f"{self.make} {self.model}"
 
 
+# Community nicknames that apply to every car of a make, so the data file
+# only needs per-car ones (chassis codes, "godzilla", ...). Keys are
+# normalized make names.
+MAKE_NICKNAMES: dict[str, list[str]] = {
+    "lamborghini": ["lambo"],
+    "mercedes amg": ["merc", "mercedes", "benz"],
+    "mercedes benz": ["merc", "benz"],
+    "volkswagen": ["vw", "vdub"],
+    "chevrolet": ["chevy"],
+    "bmw": ["beemer", "bimmer"],
+    "alfa romeo": ["alfa"],
+    "aston martin": ["aston", "am"],
+    "rolls royce": ["rr", "rolls"],
+    "land rover": ["landie", "lr"],
+    "mclaren": ["macca"],
+    "porsche": ["porker"],
+    "koenigsegg": ["kegg"],
+    "volvo": ["swedish brick"],
+    "mitsubishi": ["mitsu", "mitsi"],
+    "nissan": ["nis"],
+    "toyota": ["yota"],
+    "gordon murray automotive": ["gma"],
+    "hennessey": ["hpe"],
+    "de tomaso": ["detomaso"],
+    "mini": ["cooper"],
+    "fiat": ["fix it again tony"],
+    "datsun": ["nissan"],
+    "eunos": ["mazda"],
+    "autozam": ["mazda"],
+    "gr": ["toyota", "gazoo"],
+    "srt": ["dodge"],
+}
+
+# Nicknames tied to a word in the model name.
+MODEL_WORD_NICKNAMES: dict[str, list[str]] = {
+    "corvette": ["vette"],
+    "mustang": ["stang"],
+    "beetle": ["bug"],
+    "camaro": ["maro"],
+    "lancer": ["evo"],
+    "impreza": ["scooby"],
+    "sprinter": ["hachiroku"],
+    "civic": ["ctr"] ,
+    "huracan": ["hura"],
+    "aventador": ["aventa"],
+}
+
+
 def build_index(car: Car) -> Car:
-    parts = [car.make, car.model, *car.aliases]
+    """Precompute the words a query is matched against."""
+    make = normalize(car.make)
+    model = normalize(car.model)
+    words: list[str] = make.split() + model.split()
+    # Joined neighbours, so "gtr" is an exact hit on "GT-R" and "rx7" on "RX-7".
+    mw = model.split()
+    words += [a + b for a, b in zip(mw, mw[1:]) if len(a) + len(b) <= 8]
+    # Nicknames and other extras come after, so name words win ties.
+    extras: list[str] = list(car.aliases)
+    extras += MAKE_NICKNAMES.get(make, [])
+    for w in model.split():
+        extras += MODEL_WORD_NICKNAMES.get(w, [])
     if car.year:
-        parts.append(str(car.year))
-    if car.type:
-        parts.append(car.type)
-    words: list[str] = []
-    for p in parts:
-        words.extend(normalize(p).split())
+        extras.append(str(car.year))
+    for p in extras:
+        for w in normalize(p).split():
+            if w not in words:
+                words.append(w)
     car._words = words
-    car._compact = "".join(normalize(f"{car.make} {car.model}").split())
-    # Initials of make+model words, plus initials of hyphenated chunks inside
-    # words (so "GT-R" gives "gtr" via the compact form anyway).
-    car._initials = "".join(w[0] for w in words if w)
+    car._compact = make.replace(" ", "") + model.replace(" ", "")
+    # Initials of make + model only: "fgt" -> Ford GT, "ams" -> Aston Martin S...
+    car._initials = "".join(w[0] for w in (make + " " + model).split())
     return car
 
 

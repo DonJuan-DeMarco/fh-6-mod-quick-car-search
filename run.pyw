@@ -1,4 +1,7 @@
 # Double-click on Windows to start without a console window.
-from quicksearch.app import main
+# Add --window for the stand-alone search window, --demo to try the overlay without the game.
+import sys
 
-raise SystemExit(main())
+from quicksearch.__main__ import run
+
+raise SystemExit(run(sys.argv[1:]))
