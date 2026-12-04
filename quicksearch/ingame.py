@@ -19,6 +19,7 @@ from __future__ import annotations
 import logging
 import queue
 import sys
+import threading
 import time
 import tkinter as tk
 from tkinter import font as tkfont
@@ -58,6 +59,7 @@ class InGameOverlay:
         self.toast_until = 0.0
         self.toast = ""
         self._game_focused = demo
+        self.jumping = False
         self.matcher = None
 
         titles = [t.lower() for t in cfg["game_window_titles"]]
@@ -158,10 +160,18 @@ class InGameOverlay:
         elif kind == "enter":
             self.pick()
         elif kind == "mode":
-            on = val.startswith("1")
+            on, why = val.split(":", 1)
+            on = on == "1"
             if not on:
                 self.set_query("")
-            self.show_toast("Search on" if on else "Search off", 1.0)
+            if why not in ("pick",):   # keep the "picked" message visible
+                self.show_toast("Search on" if on else "Search off", 1.0)
+        elif kind == "jumped":
+            ok, msg = val.split("|", 1)
+            self.jumping = False
+            self.root.deiconify()
+            win32.make_click_through(self.root)
+            self.show_toast(msg if ok == "1" else f"{msg}  (name copied)", 3.0)
         elif kind == "calibrate":
             self.calibrate()
         elif kind == "quit":
@@ -173,16 +183,38 @@ class InGameOverlay:
         self.results = search(self.cars, q, limit=self.cfg["overlay_results"]) if q.strip() else []
 
     def pick(self) -> None:
-        if not self.results:
+        if not self.results or self.jumping:
             return
         car = self.results[self.sel]
         self.root.clipboard_clear()
         self.root.clipboard_append(car.name)
-        self.show_toast(f"✓ {car.title}  (copied)", 2.5)
         log.info("picked %s", car.id)
         self.set_query("")
-        if self.cfg["exit_search_after_pick"]:
-            self.router.set_mode(False, "pick")
+        jump = self.cfg["jump_on_enter"] and not self.demo and sys.platform == "win32"
+        if self.cfg["exit_search_after_pick"] or jump:
+            self.router.set_mode(False, "pick")   # the game needs its keys back
+        if not jump:
+            self.show_toast(f"✓ {car.title}  (name copied)", 2.5)
+            return
+        # Hide the overlay so it isn't in the screenshots, then search the
+        # game's list on a worker thread.
+        self.jumping = True
+        self.toast = ""
+        self.render()
+        self.root.withdraw()
+        self.root.after(120, lambda: threading.Thread(
+            target=self._jump_worker, args=(car,), daemon=True, name="jump").start())
+
+    def _jump_worker(self, car: Car) -> None:
+        from .jump import jump_to
+        try:
+            ok, msg = jump_to(car, LiveScreen(self.cfg), click_card=self.cfg["jump_click"],
+                              log=log.info)
+        except Exception as e:  # OCR missing, etc.
+            log.exception("jump failed")
+            ok, msg = False, f"Jump failed: {e}"
+        log.info("jump %s: %s", "ok" if ok else "failed", msg)
+        self.events.put(("jumped", f"{int(ok)}|{msg}"))
 
     def show_toast(self, text: str, seconds: float) -> None:
         self.toast = text
@@ -313,6 +345,40 @@ class InGameOverlay:
         if self.hook:
             self.hook.stop()
         self.root.destroy()
+
+
+class LiveScreen:
+    """The real screen, mouse and keyboard, for jump.jump_to()."""
+
+    def __init__(self, cfg: dict):
+        self.cfg = cfg
+        self.n = 0
+
+    def grab(self):
+        from PIL import ImageGrab
+        img = ImageGrab.grab()
+        if self.cfg.get("save_debug_screens"):
+            self.n += 1
+            folder = app_dir() / "debug"
+            folder.mkdir(exist_ok=True)
+            img.save(folder / f"jump-{int(time.time())}-{self.n}.png")
+        return img
+
+    def read(self, img):
+        from .ocr import read_lines
+        return read_lines(img)
+
+    def click(self, x, y):
+        win32.mouse_click(x, y)
+
+    def point(self, x, y):
+        win32.mouse_move(x, y)
+
+    def key(self, name, times=1):
+        win32.press_key(name, times)
+
+    def wait(self, seconds):
+        time.sleep(seconds)
 
 
 def setup_logging() -> None:

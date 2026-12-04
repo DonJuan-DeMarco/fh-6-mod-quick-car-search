@@ -17,5 +17,8 @@
   "overlay_results": 30,
   "exit_search_after_pick": true,
   "auto_search_on_car_list": false,
-  "screen_match_threshold": 18.0
+  "screen_match_threshold": 18.0,
+  "jump_on_enter": true,
+  "jump_click": true,
+  "save_debug_screens": false
 }

@@ -161,3 +161,88 @@ class KeyboardHook:
     def stop(self) -> None:
         if IS_WINDOWS and self._thread_id:
             user32.PostThreadMessageW(self._thread_id, WM_QUIT, 0, 0)
+
+
+# ---------------------------------------------------------------- input
+# Synthetic mouse/keyboard input (SendInput), used only by "jump to car".
+
+INPUT_MOUSE, INPUT_KEYBOARD = 0, 1
+MOUSEEVENTF_MOVE, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP = 0x0001, 0x0002, 0x0004
+MOUSEEVENTF_ABSOLUTE = 0x8000
+KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x0001, 0x0002, 0x0008
+
+# name -> (scan code, extended)
+SCANCODES = {"left": (0x4B, True), "right": (0x4D, True), "up": (0x48, True),
+             "down": (0x50, True), "enter": (0x1C, False)}
+
+if IS_WINDOWS:
+    class MOUSEINPUT(ctypes.Structure):
+        _fields_ = [("dx", wintypes.LONG), ("dy", wintypes.LONG), ("mouseData", wintypes.DWORD),
+                    ("dwFlags", wintypes.DWORD), ("time", wintypes.DWORD),
+                    ("dwExtraInfo", ctypes.c_size_t)]
+
+    class KEYBDINPUT(ctypes.Structure):
+        _fields_ = [("wVk", wintypes.WORD), ("wScan", wintypes.WORD), ("dwFlags", wintypes.DWORD),
+                    ("time", wintypes.DWORD), ("dwExtraInfo", ctypes.c_size_t)]
+
+    class HARDWAREINPUT(ctypes.Structure):
+        _fields_ = [("uMsg", wintypes.DWORD), ("wParamL", wintypes.WORD), ("wParamH", wintypes.WORD)]
+
+    class _INPUTUNION(ctypes.Union):
+        _fields_ = [("mi", MOUSEINPUT), ("ki", KEYBDINPUT), ("hi", HARDWAREINPUT)]
+
+    class INPUT(ctypes.Structure):
+        _fields_ = [("type", wintypes.DWORD), ("u", _INPUTUNION)]
+
+    user32.SendInput.argtypes = [wintypes.UINT, ctypes.POINTER(INPUT), ctypes.c_int]
+    user32.SendInput.restype = wintypes.UINT
+
+
+def _send(*inputs) -> None:
+    arr = (INPUT * len(inputs))(*inputs)
+    user32.SendInput(len(inputs), arr, ctypes.sizeof(INPUT))
+
+
+def _mouse(flags: int, dx: int = 0, dy: int = 0):
+    i = INPUT(type=INPUT_MOUSE)
+    i.u.mi = MOUSEINPUT(dx, dy, 0, flags, 0, 0)
+    return i
+
+
+def mouse_move(x: int, y: int) -> None:
+    """Move the cursor to screen pixel (x, y) on the primary monitor."""
+    if not IS_WINDOWS:
+        return
+    sw = user32.GetSystemMetrics(0)
+    sh = user32.GetSystemMetrics(1)
+    user32.SetCursorPos(int(x), int(y))
+    _send(_mouse(MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE,
+                 int(x * 65535 / max(1, sw - 1)), int(y * 65535 / max(1, sh - 1))))
+
+
+def mouse_click(x: int, y: int, pause: float = 0.06) -> None:
+    import time
+    if not IS_WINDOWS:
+        return
+    mouse_move(x, y)
+    time.sleep(pause)        # let the game register the hover first
+    _send(_mouse(MOUSEEVENTF_LEFTDOWN))
+    time.sleep(0.03)
+    _send(_mouse(MOUSEEVENTF_LEFTUP))
+
+
+def press_key(name: str, times: int = 1, pause: float = 0.08) -> None:
+    import time
+    if not IS_WINDOWS:
+        return
+    scan, ext = SCANCODES[name]
+    flags = KEYEVENTF_SCANCODE | (KEYEVENTF_EXTENDEDKEY if ext else 0)
+    for _ in range(times):
+        down = INPUT(type=INPUT_KEYBOARD)
+        down.u.ki = KEYBDINPUT(0, scan, flags, 0, 0)
+        up = INPUT(type=INPUT_KEYBOARD)
+        up.u.ki = KEYBDINPUT(0, scan, flags | KEYEVENTF_KEYUP, 0, 0)
+        _send(down)
+        time.sleep(0.03)
+        _send(up)
+        time.sleep(pause)
