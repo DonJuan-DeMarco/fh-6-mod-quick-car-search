@@ -38,7 +38,9 @@
    "model": "Fiat 131",
    "class": "D",
    "pi": 399,
-   "aliases": [],
+   "aliases": [
+    "fiat131"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Rally",
@@ -99,7 +101,11 @@
    "model": "Integra Type R",
    "class": "C",
    "pi": 471,
-   "aliases": [],
+   "aliases": [
+    "itr",
+    "dc2",
+    "typer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Hot Hatch",
@@ -161,7 +167,9 @@
    "model": "Integra A-Spec",
    "class": "C",
    "pi": 484,
-   "aliases": [],
+   "aliases": [
+    "aspec"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hot Hatch",
@@ -245,7 +253,10 @@
    "model": "Autodelta Tipo 33/2 Daytona",
    "class": "A",
    "pi": 696,
-   "aliases": [],
+   "aliases": [
+    "delta",
+    "deltona"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Racers",
@@ -326,7 +337,9 @@
    "model": "Giulietta Quadrifoglio Verde",
    "class": "C",
    "pi": 498,
-   "aliases": [],
+   "aliases": [
+    "qv"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hot Hatch",
@@ -366,7 +379,9 @@
    "model": "Giulia Quadrifoglio",
    "class": "A",
    "pi": 667,
-   "aliases": [],
+   "aliases": [
+    "qv"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -407,7 +422,9 @@
    "model": "Class 10 Race Car",
    "class": "B",
    "pi": 532,
-   "aliases": [],
+   "aliases": [
+    "class10"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Buggies",
@@ -428,7 +445,9 @@
    "model": "#122 Class 1 Buggy",
    "class": "B",
    "pi": 571,
-   "aliases": [],
+   "aliases": [
+    "class1"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Buggies",
@@ -471,8 +490,8 @@
    "class": "A",
    "pi": 663,
    "aliases": [
-    "warthog",
-    "halo"
+    "halo",
+    "unsc"
    ],
    "verified": true,
    "source": "forza-official",
@@ -515,7 +534,9 @@
    "model": "Atom 500 V8",
    "class": "S2",
    "pi": 825,
-   "aliases": [],
+   "aliases": [
+    "atom500"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -829,7 +850,9 @@
    "model": "RS 4 Avant",
    "class": "B",
    "pi": 544,
-   "aliases": [],
+   "aliases": [
+    "rs4"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Super Saloons",
@@ -850,7 +873,9 @@
    "model": "RS 6",
    "class": "B",
    "pi": 556,
-   "aliases": [],
+   "aliases": [
+    "rs6"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Super Saloons",
@@ -871,7 +896,9 @@
    "model": "RS 4",
    "class": "B",
    "pi": 593,
-   "aliases": [],
+   "aliases": [
+    "rs4"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -913,7 +940,9 @@
    "model": "RS 6",
    "class": "B",
    "pi": 598,
-   "aliases": [],
+   "aliases": [
+    "rs6"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -934,7 +963,9 @@
    "model": "TT RS Coupé",
    "class": "B",
    "pi": 593,
-   "aliases": [],
+   "aliases": [
+    "tt rs coupe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Sports Cars",
@@ -955,7 +986,9 @@
    "model": "RS 3 Sportback",
    "class": "B",
    "pi": 565,
-   "aliases": [],
+   "aliases": [
+    "rs3"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Super Hot Hatch",
@@ -976,7 +1009,10 @@
    "model": "RS 5 Coupé",
    "class": "A",
    "pi": 613,
-   "aliases": [],
+   "aliases": [
+    "rs5",
+    "rs 5 coupe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -997,7 +1033,9 @@
    "model": "R8 Coupé V10 plus 5.2 FSI quattro",
    "class": "A",
    "pi": 694,
-   "aliases": [],
+   "aliases": [
+    "r8 coupe v10 plus 5.2 fsi quattro"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -1018,7 +1056,9 @@
    "model": "RS 4 Avant",
    "class": "A",
    "pi": 607,
-   "aliases": [],
+   "aliases": [
+    "rs4"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -1039,7 +1079,9 @@
    "model": "RS 7 Sportback",
    "class": "A",
    "pi": 619,
-   "aliases": [],
+   "aliases": [
+    "rs7"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -1060,7 +1102,9 @@
    "model": "RS 6 Avant",
    "class": "A",
    "pi": 640,
-   "aliases": [],
+   "aliases": [
+    "rs6"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -1123,7 +1167,9 @@
    "model": "RS 4 Avant",
    "class": "A",
    "pi": 637,
-   "aliases": [],
+   "aliases": [
+    "rs4"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -1165,7 +1211,9 @@
    "model": "RS 3 Sedan",
    "class": "A",
    "pi": 617,
-   "aliases": [],
+   "aliases": [
+    "rs3"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -1186,7 +1234,9 @@
    "model": "RS 6 Avant",
    "class": "A",
    "pi": 650,
-   "aliases": [],
+   "aliases": [
+    "rs6"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -1207,7 +1257,9 @@
    "model": "RS 7 Sportback",
    "class": "A",
    "pi": 655,
-   "aliases": [],
+   "aliases": [
+    "rs7"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -1228,7 +1280,9 @@
    "model": "RS e-tron GT",
    "class": "A",
    "pi": 677,
-   "aliases": [],
+   "aliases": [
+    "etron"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -1249,7 +1303,9 @@
    "model": "R8 Coupé V10 GT RWD",
    "class": "S1",
    "pi": 769,
-   "aliases": [],
+   "aliases": [
+    "r8 coupe v10 gt rwd"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -1269,7 +1325,9 @@
    "model": "3000 MkIII",
    "class": "D",
    "pi": 352,
-   "aliases": [],
+   "aliases": [
+    "healey"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Sports Cars",
@@ -1290,7 +1348,9 @@
    "model": "AZ-1",
    "class": "D",
    "pi": 342,
-   "aliases": [],
+   "aliases": [
+    "az1"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Eclectic Domestics",
@@ -1395,7 +1455,10 @@
    "model": "Isetta 300 Export",
    "class": "D",
    "pi": 100,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Cult Cars",
@@ -1416,7 +1479,10 @@
    "model": "2002 Turbo",
    "class": "C",
    "pi": 424,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Sports Cars",
@@ -1437,7 +1503,10 @@
    "model": "M1",
    "class": "B",
    "pi": 510,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Supercars",
@@ -1458,7 +1527,9 @@
    "class": "C",
    "pi": 474,
    "aliases": [
-    "e30"
+    "e30",
+    "bimmer",
+    "beemer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1480,7 +1551,10 @@
    "model": "M5",
    "class": "C",
    "pi": 470,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Super Saloons",
@@ -1501,7 +1575,10 @@
    "model": "850CSi",
    "class": "C",
    "pi": 493,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -1523,7 +1600,9 @@
    "class": "B",
    "pi": 516,
    "aliases": [
-    "e34"
+    "e34",
+    "bimmer",
+    "beemer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1546,7 +1625,9 @@
    "class": "B",
    "pi": 549,
    "aliases": [
-    "e36"
+    "e36",
+    "bimmer",
+    "beemer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1569,7 +1650,9 @@
    "class": "B",
    "pi": 580,
    "aliases": [
-    "e39"
+    "e39",
+    "bimmer",
+    "beemer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1592,7 +1675,9 @@
    "class": "B",
    "pi": 554,
    "aliases": [
-    "e46"
+    "e46",
+    "bimmer",
+    "beemer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1615,7 +1700,9 @@
    "class": "A",
    "pi": 608,
    "aliases": [
-    "e92"
+    "e92",
+    "bimmer",
+    "beemer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1637,7 +1724,11 @@
    "model": "Z4 M Coupé",
    "class": "B",
    "pi": 579,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer",
+    "z4 m coupe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Sports Cars",
@@ -1659,7 +1750,9 @@
    "class": "B",
    "pi": 595,
    "aliases": [
-    "e60"
+    "e60",
+    "bimmer",
+    "beemer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1681,7 +1774,10 @@
    "model": "M3 GTS",
    "class": "A",
    "pi": 678,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -1702,7 +1798,10 @@
    "model": "X5 M",
    "class": "B",
    "pi": 546,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Sports Utility Heroes",
@@ -1724,7 +1823,9 @@
    "class": "A",
    "pi": 652,
    "aliases": [
-    "f10"
+    "f10",
+    "bimmer",
+    "beemer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1747,7 +1848,10 @@
    "class": "A",
    "pi": 679,
    "aliases": [
-    "f82"
+    "f82",
+    "bimmer",
+    "beemer",
+    "m4 coupe"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1769,7 +1873,10 @@
    "model": "i8",
    "class": "A",
    "pi": 665,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Sports Cars",
@@ -1790,7 +1897,10 @@
    "model": "M4 GTS",
    "class": "S1",
    "pi": 711,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -1811,7 +1921,10 @@
    "model": "Z4 Roadster",
    "class": "A",
    "pi": 634,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Sports Cars",
@@ -1834,7 +1947,10 @@
    "class": "A",
    "pi": 656,
    "aliases": [
-    "f87"
+    "f87",
+    "bimmer",
+    "beemer",
+    "m2 competition coupe"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1856,7 +1972,11 @@
    "model": "M8 Competition Coupé",
    "class": "A",
    "pi": 684,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer",
+    "m8 competition coupe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "GT Cars",
@@ -1878,7 +1998,10 @@
    "class": "A",
    "pi": 666,
    "aliases": [
-    "g82"
+    "g82",
+    "bimmer",
+    "beemer",
+    "m4 competition coupe"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1900,7 +2023,12 @@
    "model": "M4 Competition Coupé Welcome Pack",
    "class": "S1",
    "pi": 800,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer",
+    "wp",
+    "m4 competition coupe welcome pack"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -1920,7 +2048,10 @@
    "model": "iX xDrive50",
    "class": "B",
    "pi": 595,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Sports Utility Heroes",
@@ -1942,7 +2073,9 @@
    "class": "S1",
    "pi": 731,
    "aliases": [
-    "f90"
+    "f90",
+    "bimmer",
+    "beemer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1965,7 +2098,9 @@
    "class": "A",
    "pi": 647,
    "aliases": [
-    "g87"
+    "g87",
+    "bimmer",
+    "beemer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -1987,7 +2122,11 @@
    "model": "M2 Forza Edition",
    "class": "A",
    "pi": 700,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer",
+    "fe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -2008,7 +2147,10 @@
    "model": "X6 M Competition",
    "class": "A",
    "pi": 672,
-   "aliases": [],
+   "aliases": [
+    "bimmer",
+    "beemer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Sports Utility Heroes",
@@ -2030,7 +2172,9 @@
    "class": "S1",
    "pi": 733,
    "aliases": [
-    "g82"
+    "g82",
+    "bimmer",
+    "beemer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -2071,7 +2215,9 @@
    "model": "XTS Limousine",
    "class": "D",
    "pi": 381,
-   "aliases": [],
+   "aliases": [
+    "caddy"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -2092,7 +2238,10 @@
    "model": "ATS-V",
    "class": "A",
    "pi": 601,
-   "aliases": [],
+   "aliases": [
+    "caddy",
+    "atsv"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -2113,7 +2262,10 @@
    "model": "CTS-V Sedan",
    "class": "A",
    "pi": 648,
-   "aliases": [],
+   "aliases": [
+    "caddy",
+    "ctsv"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -2134,7 +2286,10 @@
    "model": "CT4-V Blackwing",
    "class": "A",
    "pi": 650,
-   "aliases": [],
+   "aliases": [
+    "caddy",
+    "ct4v"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -2155,7 +2310,10 @@
    "model": "CT5-V Blackwing",
    "class": "S1",
    "pi": 701,
-   "aliases": [],
+   "aliases": [
+    "caddy",
+    "ct5v"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -2197,7 +2355,10 @@
    "model": "#4402 Ultra 4 'Trophy Jeep'",
    "class": "A",
    "pi": 641,
-   "aliases": [],
+   "aliases": [
+    "ccm",
+    "ultra4"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Offroad",
@@ -2218,7 +2379,10 @@
    "model": "Corvette",
    "class": "D",
    "pi": 270,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "vette"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Sports Cars",
@@ -2239,7 +2403,9 @@
    "model": "150 Utility Sedan",
    "class": "D",
    "pi": 221,
-   "aliases": [],
+   "aliases": [
+    "chevy"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rods and Customs",
@@ -2260,7 +2426,9 @@
    "model": "Bel Air",
    "class": "D",
    "pi": 320,
-   "aliases": [],
+   "aliases": [
+    "chevy"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rods and Customs",
@@ -2281,7 +2449,10 @@
    "model": "Corvette",
    "class": "C",
    "pi": 428,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "vette"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Sports Cars",
@@ -2302,7 +2473,10 @@
    "model": "Impala Super Sport 409",
    "class": "C",
    "pi": 427,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "sport409"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rods and Customs",
@@ -2323,7 +2497,10 @@
    "model": "Corvette Stingray 427",
    "class": "B",
    "pi": 510,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "vette"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -2344,7 +2521,10 @@
    "model": "Camaro Super Sport Coupe",
    "class": "C",
    "pi": 471,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "maro"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -2365,7 +2545,10 @@
    "model": "Nova Super Sport 396",
    "class": "C",
    "pi": 431,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "sport396"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -2386,7 +2569,10 @@
    "model": "Camaro Z28",
    "class": "C",
    "pi": 430,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "maro"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -2407,7 +2593,11 @@
    "model": "Chevelle Super Sport 454",
    "class": "C",
    "pi": 424,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "ss454",
+    "sport454"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -2428,7 +2618,11 @@
    "model": "Corvette ZR-1",
    "class": "C",
    "pi": 497,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "vette",
+    "zr1"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -2449,7 +2643,10 @@
    "model": "El Camino Super Sport 454",
    "class": "C",
    "pi": 430,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "sport454"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Utility Heroes",
@@ -2470,7 +2667,10 @@
    "model": "K-10 Custom",
    "class": "D",
    "pi": 268,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "k10"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -2491,7 +2691,10 @@
    "model": "Camaro Z28",
    "class": "D",
    "pi": 364,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "maro"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -2512,7 +2715,9 @@
    "model": "Monte Carlo Super Sport",
    "class": "D",
    "pi": 282,
-   "aliases": [],
+   "aliases": [
+    "chevy"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Muscle",
@@ -2533,7 +2738,11 @@
    "model": "Corvette ZR-1",
    "class": "B",
    "pi": 576,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "vette",
+    "zr1"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Muscle",
@@ -2554,7 +2763,9 @@
    "model": "Impala Super Sport",
    "class": "C",
    "pi": 407,
-   "aliases": [],
+   "aliases": [
+    "chevy"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Muscle",
@@ -2575,7 +2786,10 @@
    "model": "Corvette Z06",
    "class": "A",
    "pi": 602,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "vette"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Muscle",
@@ -2596,7 +2810,10 @@
    "model": "Corvette ZR1",
    "class": "S1",
    "pi": 712,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "vette"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -2617,7 +2834,11 @@
    "model": "Camaro Z/28",
    "class": "A",
    "pi": 695,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "maro",
+    "z28"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -2638,7 +2859,10 @@
    "model": "Corvette Z06",
    "class": "S1",
    "pi": 755,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "vette"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -2659,7 +2883,10 @@
    "model": "Camaro ZL1",
    "class": "S1",
    "pi": 727,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "maro"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -2680,7 +2907,10 @@
    "model": "Camaro ZL1 1LE",
    "class": "S1",
    "pi": 728,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "maro"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -2701,7 +2931,10 @@
    "model": "Corvette ZR1",
    "class": "S1",
    "pi": 778,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "vette"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -2722,7 +2955,10 @@
    "model": "Corvette Stingray Coupe",
    "class": "A",
    "pi": 700,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "vette"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -2743,7 +2979,9 @@
    "model": "Silverado LT Trail Boss",
    "class": "C",
    "pi": 449,
-   "aliases": [],
+   "aliases": [
+    "chevy"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -2764,7 +3002,10 @@
    "model": "Corvette Z06",
    "class": "S1",
    "pi": 763,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "vette"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -2785,7 +3026,11 @@
    "model": "Corvette E-Ray",
    "class": "S1",
    "pi": 737,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "vette",
+    "eray"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -2807,7 +3052,10 @@
    "model": "Camaro ZL1",
    "class": "S1",
    "pi": 718,
-   "aliases": [],
+   "aliases": [
+    "chevy",
+    "maro"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -2928,7 +3176,11 @@
    "model": "#46 V-Sport 1600 WTAC",
    "class": "S2",
    "pi": 835,
-   "aliases": [],
+   "aliases": [
+    "time attack",
+    "world time attack",
+    "vsport"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -2988,7 +3240,9 @@
    "model": "Pantera GT5",
    "class": "B",
    "pi": 562,
-   "aliases": [],
+   "aliases": [
+    "detomaso"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Supercars",
@@ -3050,7 +3304,10 @@
    "model": "Ford Mustang GT",
    "class": "S1",
    "pi": 733,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -3070,7 +3327,9 @@
    "model": "Ford Super Duty F-250 Lariat 'Transformer'",
    "class": "B",
    "pi": 548,
-   "aliases": [],
+   "aliases": [
+    "f250"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Offroad",
@@ -3091,7 +3350,9 @@
    "model": "Toyota Tacoma TRD ‘The Performance Truck’",
    "class": "S1",
    "pi": 717,
-   "aliases": [],
+   "aliases": [
+    "toyota tacoma trd the performance truck"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -3114,7 +3375,8 @@
    "pi": 357,
    "aliases": [
     "back to the future",
-    "bttf"
+    "bttf",
+    "dmc12"
    ],
    "verified": true,
    "source": "forza-official",
@@ -3179,7 +3441,9 @@
    "model": "Charger R/T",
    "class": "C",
    "pi": 417,
-   "aliases": [],
+   "aliases": [
+    "rt"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -3199,7 +3463,10 @@
    "model": "Challenger R/T",
    "class": "C",
    "pi": 443,
-   "aliases": [],
+   "aliases": [
+    "chally",
+    "rt"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -3241,7 +3508,9 @@
    "model": "Viper GTS ACR",
    "class": "B",
    "pi": 598,
-   "aliases": [],
+   "aliases": [
+    "snake"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Muscle",
@@ -3261,7 +3530,10 @@
    "model": "Viper GTS ACR Forza Edition",
    "class": "A",
    "pi": 700,
-   "aliases": [],
+   "aliases": [
+    "fe",
+    "snake"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Offroad",
@@ -3281,7 +3553,9 @@
    "model": "Ram SRT-10",
    "class": "B",
    "pi": 547,
-   "aliases": [],
+   "aliases": [
+    "srt10"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -3301,7 +3575,10 @@
    "model": "Viper SRT-10 ACR",
    "class": "S1",
    "pi": 735,
-   "aliases": [],
+   "aliases": [
+    "snake",
+    "srt10"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -3323,7 +3600,7 @@
    "class": "A",
    "pi": 631,
    "aliases": [
-    "hellcat"
+    "chally"
    ],
    "verified": true,
    "source": "forza-official",
@@ -3345,9 +3622,7 @@
    "model": "Charger SRT Hellcat",
    "class": "A",
    "pi": 637,
-   "aliases": [
-    "hellcat"
-   ],
+   "aliases": [],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -3368,7 +3643,9 @@
    "model": "Viper ACR",
    "class": "S1",
    "pi": 786,
-   "aliases": [],
+   "aliases": [
+    "snake"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -3390,7 +3667,7 @@
    "class": "A",
    "pi": 678,
    "aliases": [
-    "demon"
+    "chally"
    ],
    "verified": true,
    "source": "forza-official",
@@ -3434,7 +3711,9 @@
    "model": "Challenger SRT Super Stock",
    "class": "A",
    "pi": 695,
-   "aliases": [],
+   "aliases": [
+    "chally"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -3456,7 +3735,8 @@
    "class": "A",
    "pi": 683,
    "aliases": [
-    "demon"
+    "chally",
+    "demon170"
    ],
    "verified": true,
    "source": "forza-official",
@@ -3497,7 +3777,9 @@
    "model": "Exocet Sport V8 XP-5",
    "class": "S2",
    "pi": 841,
-   "aliases": [],
+   "aliases": [
+    "xp5"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -3559,7 +3841,9 @@
    "model": "#24 Ferrari Spa 330 P4",
    "class": "A",
    "pi": 684,
-   "aliases": [],
+   "aliases": [
+    "spa330"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Racers",
@@ -3600,7 +3884,9 @@
    "model": "Dino 246 GT",
    "class": "C",
    "pi": 428,
-   "aliases": [],
+   "aliases": [
+    "dino246"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rare Classics",
@@ -3663,9 +3949,7 @@
    "model": "F40",
    "class": "A",
    "pi": 678,
-   "aliases": [
-    "f40"
-   ],
+   "aliases": [],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Supercars",
@@ -3791,9 +4075,7 @@
    "model": "Enzo Ferrari",
    "class": "S1",
    "pi": 755,
-   "aliases": [
-    "enzo"
-   ],
+   "aliases": [],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Supercars",
@@ -4087,7 +4369,9 @@
    "model": "FXX-K Evo",
    "class": "R",
    "pi": 957,
-   "aliases": [],
+   "aliases": [
+    "fxxk"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -4108,7 +4392,10 @@
    "model": "FXX-K Evo Welcome Pack",
    "class": "R",
    "pi": 998,
-   "aliases": [],
+   "aliases": [
+    "wp",
+    "fxxk"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -4333,7 +4620,9 @@
    "model": "De Luxe Five-Window Coupe",
    "class": "D",
    "pi": 100,
-   "aliases": [],
+   "aliases": [
+    "fivewindow"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rods and Customs",
@@ -4374,7 +4663,10 @@
    "model": "Mustang GT Coupe",
    "class": "D",
    "pi": 388,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -4415,7 +4707,10 @@
    "model": "Mustang GT 2+2 Fastback",
    "class": "D",
    "pi": 394,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -4436,7 +4731,11 @@
    "model": "Mustang GT 2+2 Fastback Forza Edition",
    "class": "A",
    "pi": 700,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony",
+    "fe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -4457,7 +4756,11 @@
    "model": "Mustang Boss 302",
    "class": "C",
    "pi": 468,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony",
+    "boss302"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -4561,7 +4864,10 @@
    "model": "F-150 XLT Lariat",
    "class": "D",
    "pi": 263,
-   "aliases": [],
+   "aliases": [
+    "f150",
+    "ford truck"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -4582,7 +4888,11 @@
    "model": "F-150 XLT Lariat Forza Edition",
    "class": "S2",
    "pi": 850,
-   "aliases": [],
+   "aliases": [
+    "fe",
+    "f150",
+    "ford truck"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -4603,7 +4913,9 @@
    "model": "Sierra Cosworth RS500",
    "class": "C",
    "pi": 484,
-   "aliases": [],
+   "aliases": [
+    "cossie"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Super Saloons",
@@ -4623,7 +4935,9 @@
    "model": "Escort RS Cosworth",
    "class": "C",
    "pi": 456,
-   "aliases": [],
+   "aliases": [
+    "cossie"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Rally",
@@ -4644,7 +4958,10 @@
    "model": "Mustang SVT Cobra R",
    "class": "C",
    "pi": 432,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Muscle",
@@ -4665,9 +4982,7 @@
    "model": "Supervan 3",
    "class": "S1",
    "pi": 740,
-   "aliases": [
-    "supervan"
-   ],
+   "aliases": [],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -4709,7 +5024,10 @@
    "model": "Mustang SVT Cobra R",
    "class": "B",
    "pi": 528,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Muscle",
@@ -4751,7 +5069,10 @@
    "model": "F-150 SVT Lightning",
    "class": "C",
    "pi": 474,
-   "aliases": [],
+   "aliases": [
+    "f150",
+    "ford truck"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -4853,7 +5174,10 @@
    "model": "F-150 SVT Raptor",
    "class": "C",
    "pi": 480,
-   "aliases": [],
+   "aliases": [
+    "f150",
+    "ford truck"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -4894,7 +5218,10 @@
    "model": "Mustang Shelby GT500",
    "class": "A",
    "pi": 647,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -4915,7 +5242,11 @@
    "model": "#11 Rockstar F-150 Trophy Truck",
    "class": "A",
    "pi": 613,
-   "aliases": [],
+   "aliases": [
+    "tt",
+    "f150",
+    "ford truck"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Offroad",
@@ -4978,7 +5309,10 @@
    "model": "Mustang Shelby GT350R",
    "class": "S1",
    "pi": 721,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -5083,7 +5417,9 @@
    "model": "M-Sport Fiesta RS",
    "class": "S1",
    "pi": 707,
-   "aliases": [],
+   "aliases": [
+    "msport"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rally Monsters",
@@ -5104,7 +5440,11 @@
    "model": "Mustang RTR Spec 5",
    "class": "A",
    "pi": 648,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony",
+    "spec5"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -5146,7 +5486,10 @@
    "model": "Mustang Shelby GT500",
    "class": "S1",
    "pi": 734,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -5167,7 +5510,9 @@
    "model": "Super Duty F-450 DRW PLATINUM",
    "class": "D",
    "pi": 379,
-   "aliases": [],
+   "aliases": [
+    "f450"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -5188,7 +5533,10 @@
    "model": "Super Duty F-450 DRW PLATINUM Forza Edition",
    "class": "A",
    "pi": 700,
-   "aliases": [],
+   "aliases": [
+    "fe",
+    "f450"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -5230,7 +5578,10 @@
    "model": "F-150 Lightning",
    "class": "C",
    "pi": 500,
-   "aliases": [],
+   "aliases": [
+    "f150",
+    "ford truck"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -5272,9 +5623,7 @@
    "model": "Supervan 4",
    "class": "R",
    "pi": 919,
-   "aliases": [
-    "supervan"
-   ],
+   "aliases": [],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -5295,7 +5644,10 @@
    "model": "F-150 Raptor R",
    "class": "B",
    "pi": 536,
-   "aliases": [],
+   "aliases": [
+    "f150",
+    "ford truck"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -5316,7 +5668,11 @@
    "model": "F-150 Raptor R Welcome Pack",
    "class": "B",
    "pi": 600,
-   "aliases": [],
+   "aliases": [
+    "wp",
+    "f150",
+    "ford truck"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -5357,7 +5713,10 @@
    "model": "Mustang Dark Horse",
    "class": "A",
    "pi": 669,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -5378,7 +5737,10 @@
    "model": "Mustang GT",
    "class": "A",
    "pi": 628,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -5399,7 +5761,10 @@
    "model": "Mustang GTD",
    "class": "S1",
    "pi": 781,
-   "aliases": [],
+   "aliases": [
+    "stang",
+    "pony"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -5419,7 +5784,10 @@
    "model": "#98 BMW 325i",
    "class": "S1",
    "pi": 726,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5440,7 +5808,10 @@
    "model": "#34 Toyota Supra MkIV",
    "class": "S1",
    "pi": 759,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5461,7 +5832,10 @@
    "model": "#777 Nissan 240SX",
    "class": "S1",
    "pi": 748,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5482,7 +5856,12 @@
    "model": "#43 Dodge Viper SRT-10 ACR",
    "class": "S1",
    "pi": 748,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d",
+    "snake",
+    "srt10"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5503,7 +5882,10 @@
    "model": "#117 599 GTB Fiorano",
    "class": "S1",
    "pi": 767,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5524,7 +5906,11 @@
    "model": "#99 Mazda RX-8",
    "class": "S1",
    "pi": 737,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d",
+    "rx8"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5545,7 +5931,11 @@
    "model": "#777 Chevrolet Corvette",
    "class": "S1",
    "pi": 760,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d",
+    "vette"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5566,7 +5956,12 @@
    "model": "#13 Ford Mustang",
    "class": "S1",
    "pi": 739,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d",
+    "stang",
+    "pony"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5587,7 +5982,11 @@
    "model": "#530 HSV Maloo GEN-F",
    "class": "S1",
    "pi": 710,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d",
+    "genf"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5608,7 +6007,10 @@
    "model": "#411 Toyota Corolla Hatchback",
    "class": "S1",
    "pi": 754,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5629,7 +6031,10 @@
    "model": "#151 Toyota GR Supra",
    "class": "S1",
    "pi": 779,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5650,7 +6055,10 @@
    "model": "#91 BMW M2",
    "class": "S1",
    "pi": 748,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5671,7 +6079,10 @@
    "model": "#64 Forsberg Racing Nissan Z",
    "class": "S1",
    "pi": 783,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "formula d"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -5816,7 +6227,11 @@
    "model": "T.50",
    "class": "S2",
    "pi": 871,
-   "aliases": [],
+   "aliases": [
+    "gma",
+    "gordon murray",
+    "t50"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -5837,7 +6252,10 @@
    "model": "GT (Prototype)",
    "class": "S1",
    "pi": 771,
-   "aliases": [],
+   "aliases": [
+    "toyota",
+    "gazoo racing"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Super GT",
@@ -5858,7 +6276,9 @@
    "model": "Venom GT",
    "class": "S2",
    "pi": 845,
-   "aliases": [],
+   "aliases": [
+    "hpe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -5879,7 +6299,12 @@
    "model": "Ford F-150 VelociRaptor 6X6",
    "class": "B",
    "pi": 520,
-   "aliases": [],
+   "aliases": [
+    "hpe",
+    "f150",
+    "ford truck",
+    "raptor"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -5900,7 +6325,9 @@
    "model": "Venom F5",
    "class": "S2",
    "pi": 870,
-   "aliases": [],
+   "aliases": [
+    "hpe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -5941,7 +6368,10 @@
    "model": "Monaro GTS 327",
    "class": "D",
    "pi": 366,
-   "aliases": [],
+   "aliases": [
+    "hsv",
+    "gts327"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -5961,7 +6391,9 @@
    "model": "Torana A9X",
    "class": "C",
    "pi": 413,
-   "aliases": [],
+   "aliases": [
+    "hsv"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -6128,7 +6560,10 @@
    "model": "#19 101 Motorsport CRX WTAC",
    "class": "S2",
    "pi": 877,
-   "aliases": [],
+   "aliases": [
+    "time attack",
+    "world time attack"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -6170,7 +6605,9 @@
    "model": "CR-X SiR",
    "class": "C",
    "pi": 465,
-   "aliases": [],
+   "aliases": [
+    "crx"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Hot Hatch",
@@ -6190,7 +6627,11 @@
    "model": "#21 Hardrace/JDMYard Civic WTAC",
    "class": "R",
    "pi": 913,
-   "aliases": [],
+   "aliases": [
+    "time attack",
+    "world time attack",
+    "hardracejdmyard"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -6212,7 +6653,8 @@
    "pi": 572,
    "aliases": [
     "na1",
-    "nsx"
+    "nsx",
+    "nsxr"
    ],
    "verified": true,
    "source": "forza-official",
@@ -6279,7 +6721,9 @@
    "class": "C",
    "pi": 430,
    "aliases": [
-    "ek9"
+    "ek9",
+    "ctr",
+    "typer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -6301,7 +6745,10 @@
    "model": "#33 Integra WTAC",
    "class": "S2",
    "pi": 860,
-   "aliases": [],
+   "aliases": [
+    "time attack",
+    "world time attack"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -6345,7 +6792,10 @@
    "model": "#52 Evasive Motorsports S2000 WTAC",
    "class": "S2",
    "pi": 888,
-   "aliases": [],
+   "aliases": [
+    "time attack",
+    "world time attack"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -6366,7 +6816,9 @@
    "class": "C",
    "pi": 480,
    "aliases": [
-    "ep3"
+    "ep3",
+    "ctr",
+    "typer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -6390,7 +6842,8 @@
    "pi": 570,
    "aliases": [
     "na2",
-    "nsx"
+    "nsx",
+    "nsxr"
    ],
    "verified": true,
    "source": "forza-official",
@@ -6412,7 +6865,9 @@
    "model": "NSX-R GT",
    "class": "A",
    "pi": 608,
-   "aliases": [],
+   "aliases": [
+    "nsxr"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -6432,7 +6887,10 @@
    "model": "Civic Type R",
    "class": "C",
    "pi": 454,
-   "aliases": [],
+   "aliases": [
+    "ctr",
+    "typer"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hot Hatch",
@@ -6454,7 +6912,9 @@
    "class": "B",
    "pi": 514,
    "aliases": [
-    "fd2"
+    "fd2",
+    "ctr",
+    "typer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -6476,7 +6936,9 @@
    "class": "B",
    "pi": 585,
    "aliases": [
-    "fk2"
+    "fk2",
+    "ctr",
+    "typer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -6498,7 +6960,9 @@
    "model": "Ridgeline Baja Trophy Truck",
    "class": "B",
    "pi": 580,
-   "aliases": [],
+   "aliases": [
+    "tt"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Offroad",
@@ -6540,7 +7004,9 @@
    "class": "A",
    "pi": 608,
    "aliases": [
-    "fk8"
+    "fk8",
+    "ctr",
+    "typer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -6604,7 +7070,9 @@
    "class": "A",
    "pi": 620,
    "aliases": [
-    "fl5"
+    "fl5",
+    "ctr",
+    "typer"
    ],
    "verified": true,
    "source": "forza-official",
@@ -6627,7 +7095,10 @@
    "model": "GEN-F GTS",
    "class": "A",
    "pi": 601,
-   "aliases": [],
+   "aliases": [
+    "holden",
+    "genf"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -6648,7 +7119,10 @@
    "model": "Limited Edition GEN-F GTS Maloo",
    "class": "A",
    "pi": 629,
-   "aliases": [],
+   "aliases": [
+    "holden",
+    "genf"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Utility Heroes",
@@ -6753,7 +7227,9 @@
    "model": "IONIQ 5 N",
    "class": "A",
    "pi": 657,
-   "aliases": [],
+   "aliases": [
+    "ioniq5"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Sports Utility Heroes",
@@ -6774,7 +7250,9 @@
    "model": "D-Type",
    "class": "B",
    "pi": 506,
-   "aliases": [],
+   "aliases": [
+    "dtype"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Racers",
@@ -6795,7 +7273,9 @@
    "model": "E-type",
    "class": "C",
    "pi": 414,
-   "aliases": [],
+   "aliases": [
+    "etype"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rare Classics",
@@ -6816,7 +7296,9 @@
    "model": "Lightweight E-Type",
    "class": "B",
    "pi": 568,
-   "aliases": [],
+   "aliases": [
+    "etype"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Racers",
@@ -6837,7 +7319,9 @@
    "model": "XJ-S",
    "class": "C",
    "pi": 491,
-   "aliases": [],
+   "aliases": [
+    "xjs"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Cult Cars",
@@ -6857,7 +7341,10 @@
    "model": "XJ-S Forza Edition",
    "class": "S1",
    "pi": 750,
-   "aliases": [],
+   "aliases": [
+    "fe",
+    "xjs"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -6877,7 +7364,9 @@
    "model": "Sport XJR-15",
    "class": "S1",
    "pi": 716,
-   "aliases": [],
+   "aliases": [
+    "xjr15"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Supercars",
@@ -6940,7 +7429,9 @@
    "model": "C-X75",
    "class": "S2",
    "pi": 810,
-   "aliases": [],
+   "aliases": [
+    "cx75"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -6961,7 +7452,9 @@
    "model": "XKR-S GT",
    "class": "A",
    "pi": 671,
-   "aliases": [],
+   "aliases": [
+    "xkrs"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -7065,7 +7558,10 @@
    "model": "#240 Fastball Racing Class 6100 Spec Trophy Truck",
    "class": "B",
    "pi": 511,
-   "aliases": [],
+   "aliases": [
+    "tt",
+    "class6100"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Offroad",
@@ -7086,7 +7582,9 @@
    "model": "#179 Hammerhead Class 1",
    "class": "A",
    "pi": 652,
-   "aliases": [],
+   "aliases": [
+    "class1"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Buggies",
@@ -7107,7 +7605,10 @@
    "model": "CCGT",
    "class": "S2",
    "pi": 900,
-   "aliases": [],
+   "aliases": [
+    "koni",
+    "egg"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -7128,7 +7629,10 @@
    "model": "Agera",
    "class": "S2",
    "pi": 810,
-   "aliases": [],
+   "aliases": [
+    "koni",
+    "egg"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7149,7 +7653,11 @@
    "model": "One:1",
    "class": "S2",
    "pi": 890,
-   "aliases": [],
+   "aliases": [
+    "koni",
+    "egg",
+    "one1"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7170,7 +7678,10 @@
    "model": "Regera",
    "class": "S2",
    "pi": 886,
-   "aliases": [],
+   "aliases": [
+    "koni",
+    "egg"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7190,7 +7701,10 @@
    "model": "Agera RS",
    "class": "S2",
    "pi": 890,
-   "aliases": [],
+   "aliases": [
+    "koni",
+    "egg"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7211,7 +7725,10 @@
    "model": "Jesko",
    "class": "S2",
    "pi": 899,
-   "aliases": [],
+   "aliases": [
+    "koni",
+    "egg"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7232,7 +7749,10 @@
    "model": "Gemera",
    "class": "S2",
    "pi": 900,
-   "aliases": [],
+   "aliases": [
+    "koni",
+    "egg"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7252,7 +7772,9 @@
    "model": "X-Bow GT4",
    "class": "S1",
    "pi": 749,
-   "aliases": [],
+   "aliases": [
+    "xbow"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -7273,7 +7795,9 @@
    "model": "Miura P400",
    "class": "B",
    "pi": 505,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rare Classics",
@@ -7294,7 +7818,9 @@
    "model": "Espada 400 GT",
    "class": "C",
    "pi": 477,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Supercars",
@@ -7314,7 +7840,9 @@
    "model": "Countach LP5000 QV",
    "class": "A",
    "pi": 622,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Supercars",
@@ -7334,7 +7862,9 @@
    "model": "Diablo SV",
    "class": "A",
    "pi": 649,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Supercars",
@@ -7354,7 +7884,9 @@
    "model": "Diablo GTR",
    "class": "S2",
    "pi": 823,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -7375,7 +7907,11 @@
    "model": "Murciélago LP 670-4 SV",
    "class": "S1",
    "pi": 707,
-   "aliases": [],
+   "aliases": [
+    "lambo",
+    "murci",
+    "murcielago lp 670-4 sv"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -7396,7 +7932,9 @@
    "model": "Sesto Elemento",
    "class": "S2",
    "pi": 871,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -7417,7 +7955,12 @@
    "model": "Aventador LP700-4",
    "class": "S1",
    "pi": 753,
-   "aliases": [],
+   "aliases": [
+    "lambo",
+    "avent",
+    "svj",
+    "lp7004"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7438,7 +7981,10 @@
    "model": "Gallardo LP570-4 Spyder Performante",
    "class": "A",
    "pi": 685,
-   "aliases": [],
+   "aliases": [
+    "lambo",
+    "lp5704"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -7459,7 +8005,9 @@
    "model": "Veneno",
    "class": "S2",
    "pi": 834,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7480,7 +8028,11 @@
    "model": "Huracán LP 610-4",
    "class": "S1",
    "pi": 738,
-   "aliases": [],
+   "aliases": [
+    "lambo",
+    "hura",
+    "huracan lp 610-4"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -7502,7 +8054,9 @@
    "model": "Centenario LP 770-4",
    "class": "S1",
    "pi": 792,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7524,7 +8078,10 @@
    "model": "Aventador SVJ",
    "class": "S1",
    "pi": 794,
-   "aliases": [],
+   "aliases": [
+    "lambo",
+    "avent"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7545,7 +8102,9 @@
    "model": "Urus",
    "class": "A",
    "pi": 659,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Sports Utility Heroes",
@@ -7566,7 +8125,9 @@
    "model": "Essenza SCV12",
    "class": "R",
    "pi": 911,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -7587,7 +8148,11 @@
    "model": "Huracán EVO",
    "class": "S1",
    "pi": 761,
-   "aliases": [],
+   "aliases": [
+    "lambo",
+    "hura",
+    "huracan evo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -7607,7 +8172,11 @@
    "model": "Huracán STO",
    "class": "S1",
    "pi": 783,
-   "aliases": [],
+   "aliases": [
+    "lambo",
+    "hura",
+    "huracan sto"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -7628,7 +8197,10 @@
    "model": "Sián Roadster",
    "class": "S1",
    "pi": 797,
-   "aliases": [],
+   "aliases": [
+    "lambo",
+    "sian roadster"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7649,7 +8221,9 @@
    "model": "Countach LPI 800-4",
    "class": "S1",
    "pi": 773,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7670,7 +8244,11 @@
    "model": "Aventador LP 780-4 Ultimae",
    "class": "S1",
    "pi": 794,
-   "aliases": [],
+   "aliases": [
+    "lambo",
+    "avent",
+    "svj"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7690,7 +8268,11 @@
    "model": "Huracán EVO Spyder",
    "class": "S1",
    "pi": 757,
-   "aliases": [],
+   "aliases": [
+    "lambo",
+    "hura",
+    "huracan evo spyder"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -7710,7 +8292,11 @@
    "model": "Huracán Sterrato",
    "class": "S1",
    "pi": 738,
-   "aliases": [],
+   "aliases": [
+    "lambo",
+    "hura",
+    "huracan sterrato"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rally Monsters",
@@ -7731,7 +8317,11 @@
    "model": "Huracán Tecnica",
    "class": "S1",
    "pi": 747,
-   "aliases": [],
+   "aliases": [
+    "lambo",
+    "hura",
+    "huracan tecnica"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -7752,7 +8342,9 @@
    "model": "Temerario",
    "class": "S2",
    "pi": 801,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7772,7 +8364,9 @@
    "model": "Revuelto",
    "class": "S2",
    "pi": 829,
-   "aliases": [],
+   "aliases": [
+    "lambo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -7833,7 +8427,9 @@
    "model": "Delta S4",
    "class": "B",
    "pi": 564,
-   "aliases": [],
+   "aliases": [
+    "deltona"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Rally",
@@ -7854,7 +8450,9 @@
    "model": "Delta HF Integrale EVO",
    "class": "C",
    "pi": 489,
-   "aliases": [],
+   "aliases": [
+    "deltona"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Rally",
@@ -7875,7 +8473,12 @@
    "model": "Range Rover",
    "class": "D",
    "pi": 177,
-   "aliases": [],
+   "aliases": [
+    "range rover",
+    "landie",
+    "rr",
+    "rangie"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -7895,7 +8498,12 @@
    "model": "Range Rover Sport SVR",
    "class": "A",
    "pi": 604,
-   "aliases": [],
+   "aliases": [
+    "range rover",
+    "landie",
+    "rr",
+    "rangie"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Sports Utility Heroes",
@@ -7916,7 +8524,10 @@
    "model": "Defender 110 X",
    "class": "C",
    "pi": 427,
-   "aliases": [],
+   "aliases": [
+    "range rover",
+    "landie"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Sports Utility Heroes",
@@ -7956,7 +8567,9 @@
    "model": "LFA Forza Edition",
    "class": "S2",
    "pi": 900,
-   "aliases": [],
+   "aliases": [
+    "fe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -7998,7 +8611,9 @@
    "model": "LC 500",
    "class": "B",
    "pi": 592,
-   "aliases": [],
+   "aliases": [
+    "lc500"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "GT Cars",
@@ -8019,7 +8634,9 @@
    "model": "GX 550 Overtrail",
    "class": "C",
    "pi": 435,
-   "aliases": [],
+   "aliases": [
+    "gx550"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Sports Utility Heroes",
@@ -8080,7 +8697,9 @@
    "model": "Elise Series 1 Sport 190",
    "class": "B",
    "pi": 589,
-   "aliases": [],
+   "aliases": [
+    "sport190"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -8121,7 +8740,9 @@
    "model": "Exige Cup 430",
    "class": "S1",
    "pi": 732,
-   "aliases": [],
+   "aliases": [
+    "cup430"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -8141,7 +8762,10 @@
    "model": "Scura Motorsports Exige WTAC",
    "class": "R",
    "pi": 998,
-   "aliases": [],
+   "aliases": [
+    "time attack",
+    "world time attack"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -8183,7 +8807,9 @@
    "model": "Evija Forza Edition",
    "class": "S2",
    "pi": 900,
-   "aliases": [],
+   "aliases": [
+    "fe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -8347,7 +8973,9 @@
    "model": "RX-3",
    "class": "D",
    "pi": 328,
-   "aliases": [],
+   "aliases": [
+    "rx3"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Sports Cars",
@@ -8368,7 +8996,10 @@
    "model": "RX-3 Forza Edition",
    "class": "B",
    "pi": 600,
-   "aliases": [],
+   "aliases": [
+    "fe",
+    "rx3"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Sports Cars",
@@ -8388,7 +9019,9 @@
    "model": "#123 Mad Mike 808 Wagon 'FURSTY'",
    "class": "S1",
    "pi": 702,
-   "aliases": [],
+   "aliases": [
+    "mike808"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -8409,7 +9042,9 @@
    "class": "D",
    "pi": 357,
    "aliases": [
-    "fb"
+    "fb",
+    "rx7",
+    "gslse"
    ],
    "verified": true,
    "source": "forza-official",
@@ -8430,7 +9065,9 @@
    "model": "TRMNL Racing RX-7",
    "class": "D",
    "pi": 624,
-   "aliases": [],
+   "aliases": [
+    "rx7"
+   ],
    "verified": false,
    "source": "forza-official",
    "type": "Track Toys",
@@ -8453,7 +9090,8 @@
    "pi": 451,
    "aliases": [
     "fc",
-    "fc3s"
+    "fc3s",
+    "rx7"
    ],
    "verified": true,
    "source": "forza-official",
@@ -8497,7 +9135,9 @@
    "pi": 548,
    "aliases": [
     "fd",
-    "fd3s"
+    "fd3s",
+    "typer",
+    "rx7"
    ],
    "verified": true,
    "source": "forza-official",
@@ -8519,7 +9159,9 @@
    "model": "TRMNL Racing RX-7",
    "class": "S1",
    "pi": 795,
-   "aliases": [],
+   "aliases": [
+    "rx7"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -8541,8 +9183,8 @@
    "pi": 329,
    "aliases": [
     "na",
-    "miata",
-    "roadster"
+    "roadster",
+    "mx5"
    ],
    "verified": true,
    "source": "forza-official",
@@ -8564,7 +9206,11 @@
    "model": "MX-5 Miata Forza Edition",
    "class": "S2",
    "pi": 850,
-   "aliases": [],
+   "aliases": [
+    "fe",
+    "roadster",
+    "mx5"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -8584,7 +9230,11 @@
    "model": "Mazdaspeed MX-5",
    "class": "C",
    "pi": 469,
-   "aliases": [],
+   "aliases": [
+    "miata",
+    "roadster",
+    "mx5"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -8646,7 +9296,9 @@
    "model": "RX-8 R3",
    "class": "B",
    "pi": 508,
-   "aliases": [],
+   "aliases": [
+    "rx8"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Sports Cars",
@@ -8667,7 +9319,11 @@
    "model": "MX-5",
    "class": "C",
    "pi": 432,
-   "aliases": [],
+   "aliases": [
+    "miata",
+    "roadster",
+    "mx5"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Sports Cars",
@@ -8688,7 +9344,11 @@
    "model": "MX-5",
    "class": "C",
    "pi": 499,
-   "aliases": [],
+   "aliases": [
+    "miata",
+    "roadster",
+    "mx5"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Sports Cars",
@@ -8708,7 +9368,11 @@
    "model": "MX-5 Cup",
    "class": "B",
    "pi": 586,
-   "aliases": [],
+   "aliases": [
+    "miata",
+    "roadster",
+    "mx5"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -8729,7 +9393,10 @@
    "model": "MX-5 Miata RF",
    "class": "B",
    "pi": 509,
-   "aliases": [],
+   "aliases": [
+    "roadster",
+    "mx5"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Sports Cars",
@@ -8751,7 +9418,7 @@
    "class": "S1",
    "pi": 713,
    "aliases": [
-    "f1"
+    "macca"
    ],
    "verified": true,
    "source": "forza-official",
@@ -8773,7 +9440,9 @@
    "model": "F1 GT",
    "class": "S1",
    "pi": 769,
-   "aliases": [],
+   "aliases": [
+    "macca"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Supercars",
@@ -8794,7 +9463,10 @@
    "model": "12C Coupé",
    "class": "S1",
    "pi": 727,
-   "aliases": [],
+   "aliases": [
+    "macca",
+    "12c coupe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -8815,7 +9487,9 @@
    "model": "P1",
    "class": "S2",
    "pi": 848,
-   "aliases": [],
+   "aliases": [
+    "macca"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -8836,7 +9510,9 @@
    "model": "650S Spider",
    "class": "S1",
    "pi": 765,
-   "aliases": [],
+   "aliases": [
+    "macca"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -8857,7 +9533,10 @@
    "model": "570S Coupé",
    "class": "S1",
    "pi": 721,
-   "aliases": [],
+   "aliases": [
+    "macca",
+    "570s coupe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -8878,7 +9557,10 @@
    "model": "600LT Coupé",
    "class": "S1",
    "pi": 780,
-   "aliases": [],
+   "aliases": [
+    "macca",
+    "600lt coupe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -8898,7 +9580,9 @@
    "model": "Speedtail",
    "class": "S2",
    "pi": 835,
-   "aliases": [],
+   "aliases": [
+    "macca"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -8919,7 +9603,9 @@
    "model": "620R",
    "class": "S1",
    "pi": 773,
-   "aliases": [],
+   "aliases": [
+    "macca"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -8940,7 +9626,10 @@
    "model": "765LT Coupé",
    "class": "S2",
    "pi": 829,
-   "aliases": [],
+   "aliases": [
+    "macca",
+    "765lt coupe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -8961,7 +9650,9 @@
    "model": "Sabre",
    "class": "S1",
    "pi": 787,
-   "aliases": [],
+   "aliases": [
+    "macca"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -8981,7 +9672,9 @@
    "model": "Artura",
    "class": "S1",
    "pi": 766,
-   "aliases": [],
+   "aliases": [
+    "macca"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Supercars",
@@ -9002,7 +9695,9 @@
    "model": "W1",
    "class": "R",
    "pi": 918,
-   "aliases": [],
+   "aliases": [
+    "macca"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -9022,7 +9717,12 @@
    "model": "GT S",
    "class": "A",
    "pi": 691,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "amg",
+    "mercedes"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Super GT",
@@ -9043,7 +9743,14 @@
    "model": "C 63 S Coupé",
    "class": "A",
    "pi": 645,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "amg",
+    "mercedes",
+    "c63",
+    "c 63 s coupe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -9064,7 +9771,12 @@
    "model": "GT R",
    "class": "S1",
    "pi": 764,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "amg",
+    "mercedes"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Super GT",
@@ -9084,7 +9796,13 @@
    "model": "E 63 S",
    "class": "A",
    "pi": 674,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "amg",
+    "mercedes",
+    "e63"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -9105,7 +9823,14 @@
    "model": "GT 4-Door Coupé",
    "class": "A",
    "pi": 664,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "amg",
+    "mercedes",
+    "4door",
+    "gt 4-door coupe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -9126,7 +9851,14 @@
    "model": "GT Black Series",
    "class": "S1",
    "pi": 782,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "amg",
+    "mercedes",
+    "gtbs",
+    "black series"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -9147,7 +9879,15 @@
    "model": "GT Black Series Welcome Pack",
    "class": "S2",
    "pi": 900,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "amg",
+    "mercedes",
+    "wp",
+    "gtbs",
+    "black series"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -9167,7 +9907,13 @@
    "model": "SLC 43 Final Edition",
    "class": "A",
    "pi": 620,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "amg",
+    "mercedes",
+    "slc43"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Sports Cars",
@@ -9190,7 +9936,12 @@
    "pi": 900,
    "aliases": [
     "amg one",
-    "project one"
+    "project one",
+    "merc",
+    "benz",
+    "amg",
+    "mercedes",
+    "mercedesamg"
    ],
    "verified": true,
    "source": "forza-official",
@@ -9212,7 +9963,13 @@
    "model": "SL 63",
    "class": "A",
    "pi": 690,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "amg",
+    "mercedes",
+    "sl63"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "GT Cars",
@@ -9233,7 +9990,13 @@
    "model": "GT 63 4Matic+",
    "class": "S1",
    "pi": 742,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "amg",
+    "mercedes",
+    "gt63"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Super GT",
@@ -9253,7 +10016,13 @@
    "model": "300 SL Coupé",
    "class": "D",
    "pi": 388,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes",
+    "300 sl coupe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rare Classics",
@@ -9274,7 +10043,12 @@
    "model": "300 SLR",
    "class": "B",
    "pi": 599,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Racers",
@@ -9295,7 +10069,12 @@
    "model": "AMG Hammer Coupe",
    "class": "B",
    "pi": 565,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Super Saloons",
@@ -9316,7 +10095,12 @@
    "model": "190 E 2.5-16 Evolution II",
    "class": "C",
    "pi": 460,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Super Saloons",
@@ -9336,7 +10120,13 @@
    "model": "190 E 2.5-16 Evolution II Forza Edition",
    "class": "A",
    "pi": 700,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes",
+    "fe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -9357,7 +10147,12 @@
    "model": "AMG CLK GTR",
    "class": "S1",
    "pi": 713,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Supercars",
@@ -9378,7 +10173,13 @@
    "model": "SL 65 AMG Black Series",
    "class": "A",
    "pi": 699,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes",
+    "sl65"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Super GT",
@@ -9399,7 +10200,14 @@
    "model": "C 63 AMG Coupé Black Series",
    "class": "A",
    "pi": 654,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes",
+    "c63",
+    "c 63 amg coupe black series"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -9419,7 +10227,13 @@
    "model": "A 45 AMG",
    "class": "B",
    "pi": 582,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes",
+    "a45"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Super Hot Hatch",
@@ -9440,7 +10254,13 @@
    "model": "G 65 AMG",
    "class": "B",
    "pi": 530,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes",
+    "g65"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -9461,7 +10281,13 @@
    "model": "G 63 AMG 6x6",
    "class": "C",
    "pi": 489,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes",
+    "g63"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -9482,7 +10308,12 @@
    "model": "Unimog U5023",
    "class": "D",
    "pi": 100,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Offroad",
@@ -9503,7 +10334,13 @@
    "model": "X-Class",
    "class": "D",
    "pi": 258,
-   "aliases": [],
+   "aliases": [
+    "merc",
+    "benz",
+    "mb",
+    "mercedes",
+    "xclass"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -9630,7 +10467,9 @@
    "model": "X-Raid All4 Racing Countryman",
    "class": "B",
    "pi": 523,
-   "aliases": [],
+   "aliases": [
+    "xraid"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Offroad",
@@ -9651,7 +10490,9 @@
    "model": "X-Raid John Cooper Works Buggy",
    "class": "B",
    "pi": 514,
-   "aliases": [],
+   "aliases": [
+    "xraid"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Offroad",
@@ -9692,7 +10533,10 @@
    "model": "Starion ESI-R",
    "class": "C",
    "pi": 446,
-   "aliases": [],
+   "aliases": [
+    "mitsu",
+    "esir"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -9712,7 +10556,10 @@
    "model": "#269 Attacking the Clock Racing Minicab Time Attack",
    "class": "D",
    "pi": 166,
-   "aliases": [],
+   "aliases": [
+    "mitsu",
+    "ta"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -9732,7 +10579,10 @@
    "model": "Galant VR-4",
    "class": "C",
    "pi": 431,
-   "aliases": [],
+   "aliases": [
+    "mitsu",
+    "vr4"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Rally",
@@ -9753,7 +10603,9 @@
    "model": "Eclipse GSX",
    "class": "C",
    "pi": 436,
-   "aliases": [],
+   "aliases": [
+    "mitsu"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -9776,7 +10628,10 @@
    "pi": 518,
    "aliases": [
     "evo 3",
-    "evo iii"
+    "evo iii",
+    "mitsu",
+    "evo",
+    "lancer evo"
    ],
    "verified": true,
    "source": "forza-official",
@@ -9797,7 +10652,9 @@
    "model": "Montero Exceed 2800 TD",
    "class": "D",
    "pi": 190,
-   "aliases": [],
+   "aliases": [
+    "mitsu"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -9818,7 +10675,9 @@
    "model": "GTO",
    "class": "C",
    "pi": 495,
-   "aliases": [],
+   "aliases": [
+    "mitsu"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -9839,7 +10698,9 @@
    "model": "Montero Evolution",
    "class": "D",
    "pi": 346,
-   "aliases": [],
+   "aliases": [
+    "mitsu"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -9861,7 +10722,10 @@
    "pi": 574,
    "aliases": [
     "evo 6",
-    "tommi makinen"
+    "tommi makinen",
+    "mitsu",
+    "evo",
+    "lancer evo"
    ],
    "verified": true,
    "source": "forza-official",
@@ -9883,7 +10747,10 @@
    "class": "B",
    "pi": 555,
    "aliases": [
-    "evo 8"
+    "evo 8",
+    "mitsu",
+    "evo",
+    "lancer evo"
    ],
    "verified": true,
    "source": "forza-official",
@@ -9906,7 +10773,11 @@
    "class": "A",
    "pi": 700,
    "aliases": [
-    "evo 8"
+    "evo 8",
+    "mitsu",
+    "evo",
+    "lancer evo",
+    "wp"
    ],
    "verified": true,
    "source": "forza-official",
@@ -9927,7 +10798,12 @@
    "model": "#1 Sierra Sierra Enterprises Lancer Evolution Time Attack",
    "class": "R",
    "pi": 962,
-   "aliases": [],
+   "aliases": [
+    "mitsu",
+    "evo",
+    "lancer evo",
+    "ta"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -9948,7 +10824,10 @@
    "class": "B",
    "pi": 521,
    "aliases": [
-    "evo 9"
+    "evo 9",
+    "mitsu",
+    "evo",
+    "lancer evo"
    ],
    "verified": true,
    "source": "forza-official",
@@ -9971,7 +10850,10 @@
    "pi": 534,
    "aliases": [
     "evo 10",
-    "evo x"
+    "evo x",
+    "mitsu",
+    "evo",
+    "lancer evo"
    ],
    "verified": true,
    "source": "forza-official",
@@ -9994,7 +10876,8 @@
    "class": "D",
    "pi": 369,
    "aliases": [
-    "s30"
+    "s30",
+    "z432"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10017,7 +10900,8 @@
    "class": "D",
    "pi": 380,
    "aliases": [
-    "hakosuka"
+    "hakosuka",
+    "2000gtr"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10059,7 +10943,9 @@
    "class": "C",
    "pi": 407,
    "aliases": [
-    "kenmeri"
+    "kenmeri",
+    "ht",
+    "2000gtr"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10161,7 +11047,9 @@
    "model": "Be-1",
    "class": "D",
    "pi": 175,
-   "aliases": [],
+   "aliases": [
+    "be1"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Eclectic Domestics",
@@ -10181,7 +11069,9 @@
    "model": "Skyline GTS-R",
    "class": "C",
    "pi": 432,
-   "aliases": [],
+   "aliases": [
+    "gtsr"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -10221,7 +11111,10 @@
    "model": "S-Cargo",
    "class": "D",
    "pi": 131,
-   "aliases": [],
+   "aliases": [
+    "snail",
+    "scargo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Eclectic Domestics",
@@ -10242,7 +11135,11 @@
    "model": "S-Cargo Forza Edition",
    "class": "S1",
    "pi": 800,
-   "aliases": [],
+   "aliases": [
+    "fe",
+    "snail",
+    "scargo"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -10287,7 +11184,9 @@
    "pi": 858,
    "aliases": [
     "r32",
-    "bnr32"
+    "bnr32",
+    "gtr",
+    "gra"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10308,7 +11207,9 @@
    "model": "Pulsar GTI-R",
    "class": "C",
    "pi": 486,
-   "aliases": [],
+   "aliases": [
+    "gtir"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Rally",
@@ -10351,7 +11252,8 @@
    "pi": 541,
    "aliases": [
     "r32",
-    "godzilla"
+    "godzilla",
+    "gtr"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10373,7 +11275,10 @@
    "model": "#32 Skyline WTAC 'Xtreme GTR'",
    "class": "R",
    "pi": 923,
-   "aliases": [],
+   "aliases": [
+    "time attack",
+    "world time attack"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -10484,7 +11389,9 @@
    "model": "NISMO GT-R LM",
    "class": "B",
    "pi": 545,
-   "aliases": [],
+   "aliases": [
+    "gtr"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -10526,7 +11433,9 @@
    "class": "B",
    "pi": 555,
    "aliases": [
-    "r33"
+    "r33",
+    "gtr",
+    "vspec"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10568,7 +11477,9 @@
    "model": "#23 Pennzoil NISMO Skyline GT-R",
    "class": "S2",
    "pi": 848,
-   "aliases": [],
+   "aliases": [
+    "gtr"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Racers",
@@ -10633,7 +11544,8 @@
    "class": "B",
    "pi": 547,
    "aliases": [
-    "r33"
+    "r33",
+    "gtr"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10654,7 +11566,10 @@
    "model": "#36 Dream Project S15 Silvia WTAC",
    "class": "R",
    "pi": 996,
-   "aliases": [],
+   "aliases": [
+    "time attack",
+    "world time attack"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -10675,7 +11590,8 @@
    "class": "B",
    "pi": 590,
    "aliases": [
-    "r34"
+    "r34",
+    "gtr"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10698,7 +11614,8 @@
    "class": "B",
    "pi": 551,
    "aliases": [
-    "s15"
+    "s15",
+    "specr"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10766,7 +11683,8 @@
    "pi": 703,
    "aliases": [
     "r35",
-    "godzilla"
+    "godzilla",
+    "gtr"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10788,7 +11706,10 @@
    "model": "GT-R Black Edition (R35) Forza Edition",
    "class": "S2",
    "pi": 850,
-   "aliases": [],
+   "aliases": [
+    "fe",
+    "gtr"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -10811,7 +11732,8 @@
    "pi": 709,
    "aliases": [
     "r35",
-    "godzilla"
+    "godzilla",
+    "gtr"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10856,7 +11778,8 @@
    "pi": 736,
    "aliases": [
     "r35",
-    "godzilla"
+    "godzilla",
+    "gtr"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10880,7 +11803,8 @@
    "pi": 741,
    "aliases": [
     "r35",
-    "godzilla"
+    "godzilla",
+    "gtr"
    ],
    "verified": true,
    "source": "forza-official",
@@ -10944,7 +11868,9 @@
    "model": "Manta 400",
    "class": "B",
    "pi": 576,
-   "aliases": [],
+   "aliases": [
+    "manta400"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rally Monsters",
@@ -11109,7 +12035,10 @@
    "model": "205 Turbo 16",
    "class": "C",
    "pi": 500,
-   "aliases": [],
+   "aliases": [
+    "t16",
+    "turbo16"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Rally",
@@ -11150,7 +12079,9 @@
    "model": "207 Super 2000",
    "class": "A",
    "pi": 632,
-   "aliases": [],
+   "aliases": [
+    "super2000"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rally Monsters",
@@ -11191,7 +12122,9 @@
    "model": "Barracuda Formula S",
    "class": "C",
    "pi": 445,
-   "aliases": [],
+   "aliases": [
+    "cuda"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -11212,7 +12145,9 @@
    "model": "Cuda 426 HEMI",
    "class": "C",
    "pi": 441,
-   "aliases": [],
+   "aliases": [
+    "cuda426"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Muscle",
@@ -11338,7 +12273,9 @@
    "model": "#3 917 LH Forza Edition",
    "class": "R",
    "pi": 998,
-   "aliases": [],
+   "aliases": [
+    "fe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -11461,7 +12398,9 @@
    "model": "#203 Porsche AG 961",
    "class": "S2",
    "pi": 840,
-   "aliases": [],
+   "aliases": [
+    "ag961"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Racers",
@@ -11671,7 +12610,10 @@
    "model": "Cayman GT3 WTAC",
    "class": "S2",
    "pi": 856,
-   "aliases": [],
+   "aliases": [
+    "time attack",
+    "world time attack"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -11692,7 +12634,9 @@
    "model": "911 GT3 RS 4.0",
    "class": "S1",
    "pi": 726,
-   "aliases": [],
+   "aliases": [
+    "gt3rs"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -11713,9 +12657,7 @@
    "model": "918 Spyder",
    "class": "S2",
    "pi": 858,
-   "aliases": [
-    "918"
-   ],
+   "aliases": [],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",
@@ -11757,7 +12699,9 @@
    "model": "911 GT2 RS",
    "class": "S2",
    "pi": 803,
-   "aliases": [],
+   "aliases": [
+    "gt2rs"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -11862,7 +12806,9 @@
    "model": "911 GT3 RS",
    "class": "S1",
    "pi": 760,
-   "aliases": [],
+   "aliases": [
+    "gt3rs"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -11946,7 +12892,9 @@
    "model": "718 Cayman GT4 RS",
    "class": "S1",
    "pi": 737,
-   "aliases": [],
+   "aliases": [
+    "gt4rs"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -11967,7 +12915,9 @@
    "model": "911 GT3 RS",
    "class": "S1",
    "pi": 758,
-   "aliases": [],
+   "aliases": [
+    "gt3rs"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -12070,7 +13020,9 @@
    "model": "1500 TRX",
    "class": "B",
    "pi": 514,
-   "aliases": [],
+   "aliases": [
+    "dodge ram"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -12213,7 +13165,10 @@
    "model": "Mégane R26.R",
    "class": "B",
    "pi": 561,
-   "aliases": [],
+   "aliases": [
+    "r26r",
+    "megane r26.r"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hot Hatch",
@@ -12234,7 +13189,9 @@
    "model": "Megane RS 250",
    "class": "B",
    "pi": 538,
-   "aliases": [],
+   "aliases": [
+    "rs250"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Super Hot Hatch",
@@ -12255,7 +13212,9 @@
    "model": "Megane R.S.",
    "class": "B",
    "pi": 547,
-   "aliases": [],
+   "aliases": [
+    "rs"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Super Hot Hatch",
@@ -12318,7 +13277,10 @@
    "model": "#37 Polaris RZR Pro 2 Truck",
    "class": "A",
    "pi": 674,
-   "aliases": [],
+   "aliases": [
+    "rja",
+    "pro2"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Offroad",
@@ -12339,7 +13301,10 @@
    "model": "#37 Polaris RZR Pro 4 Truck",
    "class": "A",
    "pi": 677,
-   "aliases": [],
+   "aliases": [
+    "rja",
+    "pro4"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Offroad",
@@ -12420,7 +13385,11 @@
    "model": "Cobra 427 S/C",
    "class": "B",
    "pi": 582,
-   "aliases": [],
+   "aliases": [
+    "ford",
+    "sc",
+    "cobra427"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rare Classics",
@@ -12441,7 +13410,9 @@
    "model": "Cobra Daytona Coupe",
    "class": "B",
    "pi": 515,
-   "aliases": [],
+   "aliases": [
+    "ford"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Racers",
@@ -12525,7 +13496,10 @@
    "model": "Viper GTS",
    "class": "S1",
    "pi": 707,
-   "aliases": [],
+   "aliases": [
+    "dodge",
+    "snake"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Muscle",
@@ -12547,7 +13521,10 @@
    "model": "BRAT GL",
    "class": "D",
    "pi": 159,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Utility Heroes",
@@ -12568,7 +13545,10 @@
    "model": "LEGACY RS",
    "class": "C",
    "pi": 406,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Rally",
@@ -12589,7 +13569,11 @@
    "model": "Vivio RX-R",
    "class": "D",
    "pi": 281,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby",
+    "rxr"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Eclectic Domestics",
@@ -12610,7 +13594,12 @@
    "model": "Vivio RX-R Forza Edition",
    "class": "S2",
    "pi": 900,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby",
+    "fe",
+    "rxr"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -12631,7 +13620,10 @@
    "model": "SVX",
    "class": "C",
    "pi": 466,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -12654,7 +13646,11 @@
    "pi": 600,
    "aliases": [
     "22b",
-    "gc8"
+    "gc8",
+    "subie",
+    "scooby",
+    "rex",
+    "22bsti"
    ],
    "verified": true,
    "source": "forza-official",
@@ -12678,7 +13674,10 @@
    "pi": 552,
    "aliases": [
     "blobeye",
-    "gd"
+    "gd",
+    "subie",
+    "scooby",
+    "rex"
    ],
    "verified": true,
    "source": "forza-official",
@@ -12700,7 +13699,10 @@
    "model": "Forester STI Version",
    "class": "B",
    "pi": 528,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Sports Utility Heroes",
@@ -12722,7 +13724,10 @@
    "pi": 570,
    "aliases": [
     "hawkeye",
-    "gd"
+    "gd",
+    "subie",
+    "scooby",
+    "rex"
    ],
    "verified": true,
    "source": "forza-official",
@@ -12744,7 +13749,10 @@
    "model": "LEGACY B4 2.0 GT",
    "class": "B",
    "pi": 549,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Super Saloons",
@@ -12765,7 +13773,11 @@
    "model": "IMPREZA WRX STI",
    "class": "B",
    "pi": 539,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby",
+    "rex"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Rally",
@@ -12786,7 +13798,10 @@
    "model": "WRX STI",
    "class": "B",
    "pi": 547,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Rally",
@@ -12807,7 +13822,10 @@
    "model": "BRZ",
    "class": "C",
    "pi": 463,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Sports Cars",
@@ -12828,7 +13846,10 @@
    "model": "WRX STI",
    "class": "B",
    "pi": 555,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Rally",
@@ -12849,7 +13870,10 @@
    "model": "WRX STI ARX Supercar",
    "class": "S1",
    "pi": 757,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rally Monsters",
@@ -12869,7 +13893,10 @@
    "model": "STI S209",
    "class": "B",
    "pi": 574,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Rally",
@@ -12889,7 +13916,10 @@
    "model": "BRZ",
    "class": "B",
    "pi": 551,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Sports Cars",
@@ -12910,7 +13940,11 @@
    "model": "BRZ Forza Edition",
    "class": "A",
    "pi": 700,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby",
+    "fe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Offroad",
@@ -12930,7 +13964,10 @@
    "model": "WRX",
    "class": "B",
    "pi": 538,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Rally",
@@ -12951,7 +13988,10 @@
    "model": "Outback Wilderness",
    "class": "C",
    "pi": 420,
-   "aliases": [],
+   "aliases": [
+    "subie",
+    "scooby"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Sports Utility Heroes",
@@ -12971,7 +14011,9 @@
    "model": "Sports 800",
    "class": "D",
    "pi": 141,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Sports Cars",
@@ -12993,7 +14035,9 @@
    "model": "Sports 800 Fanta Edition",
    "class": "D",
    "pi": 141,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Sports Cars",
@@ -13013,7 +14057,9 @@
    "model": "2000GT",
    "class": "D",
    "pi": 377,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rare Classics",
@@ -13033,7 +14079,9 @@
    "model": "Celica GT",
    "class": "D",
    "pi": 287,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Sports Cars",
@@ -13053,7 +14101,9 @@
    "model": "Corolla SR5",
    "class": "D",
    "pi": 197,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Classic Sports Cars",
@@ -13073,7 +14123,9 @@
    "model": "FJ40",
    "class": "D",
    "pi": 157,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -13097,7 +14149,8 @@
    "aliases": [
     "ae86",
     "hachiroku",
-    "initial d"
+    "initial d",
+    "yota"
    ],
    "verified": true,
    "source": "forza-official",
@@ -13121,7 +14174,9 @@
    "pi": 600,
    "aliases": [
     "ae86",
-    "hachiroku"
+    "hachiroku",
+    "yota",
+    "fe"
    ],
    "verified": true,
    "source": "forza-official",
@@ -13143,7 +14198,9 @@
    "model": "MR2 SC",
    "class": "D",
    "pi": 397,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -13163,7 +14220,9 @@
    "model": "Chaser GT Twin Turbo",
    "class": "C",
    "pi": 484,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Super Saloons",
@@ -13184,7 +14243,9 @@
    "model": "Sera",
    "class": "D",
    "pi": 344,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Eclectic Domestics",
@@ -13205,7 +14266,10 @@
    "model": "Celica GT-Four RC ST185",
    "class": "C",
    "pi": 438,
-   "aliases": [],
+   "aliases": [
+    "yota",
+    "gtfour"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Rally",
@@ -13227,7 +14291,8 @@
    "pi": 453,
    "aliases": [
     "mk3",
-    "a70"
+    "a70",
+    "yota"
    ],
    "verified": true,
    "source": "forza-official",
@@ -13249,7 +14314,9 @@
    "model": "#1 T100 Baja Truck",
    "class": "B",
    "pi": 584,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Unlimited Offroad",
@@ -13270,7 +14337,10 @@
    "model": "Celica GT-Four ST205",
    "class": "C",
    "pi": 479,
-   "aliases": [],
+   "aliases": [
+    "yota",
+    "gtfour"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Rally",
@@ -13291,7 +14361,11 @@
    "model": "J&J Motorsport Supra WTAC",
    "class": "S2",
    "pi": 828,
-   "aliases": [],
+   "aliases": [
+    "yota",
+    "time attack",
+    "world time attack"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -13311,7 +14385,9 @@
    "model": "MR2 GT",
    "class": "B",
    "pi": 522,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -13332,7 +14408,9 @@
    "model": "Starlet Glanza V",
    "class": "C",
    "pi": 435,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Hot Hatch",
@@ -13352,7 +14430,9 @@
    "model": "Chaser 2.5 Tourer V",
    "class": "B",
    "pi": 504,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Super Saloons",
@@ -13373,7 +14453,10 @@
    "model": "Soarer 2.5 GT-T",
    "class": "C",
    "pi": 491,
-   "aliases": [],
+   "aliases": [
+    "yota",
+    "gtt"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -13398,7 +14481,8 @@
    "aliases": [
     "mk4",
     "mkiv",
-    "a80"
+    "a80",
+    "yota"
    ],
    "verified": true,
    "source": "forza-official",
@@ -13421,7 +14505,9 @@
    "model": "Altezza RS200 Z EDITION",
    "class": "C",
    "pi": 461,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Super Saloons",
@@ -13441,7 +14527,9 @@
    "model": "Celica Sport Specialty II",
    "class": "C",
    "pi": 433,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -13462,7 +14550,9 @@
    "model": "Crown Super Deluxe Taxi",
    "class": "D",
    "pi": 181,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Super Saloons",
@@ -13483,7 +14573,9 @@
    "model": "Hilux Arctic Trucks AT38",
    "class": "D",
    "pi": 362,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -13506,7 +14598,8 @@
    "aliases": [
     "gt86",
     "ft86",
-    "zn6"
+    "zn6",
+    "yota"
    ],
    "verified": true,
    "source": "forza-official",
@@ -13528,7 +14621,9 @@
    "model": "86 Stories",
    "class": "A",
    "pi": 685,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -13549,7 +14644,11 @@
    "model": "Land Cruiser Arctic Trucks AT37",
    "class": "D",
    "pi": 332,
-   "aliases": [],
+   "aliases": [
+    "yota",
+    "lc",
+    "landcruiser"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -13569,7 +14668,9 @@
    "model": "JPN Taxi",
    "class": "D",
    "pi": 248,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Eclectic Domestics",
@@ -13590,7 +14691,9 @@
    "model": "4Runner TRD Pro",
    "class": "C",
    "pi": 421,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -13611,7 +14714,9 @@
    "model": "Tacoma TRD Pro",
    "class": "C",
    "pi": 409,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -13632,7 +14737,10 @@
    "model": "Tacoma TRD Pro Forza Edition",
    "class": "R",
    "pi": 998,
-   "aliases": [],
+   "aliases": [
+    "yota",
+    "fe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -13654,7 +14762,8 @@
    "pi": 616,
    "aliases": [
     "mk5",
-    "a90"
+    "a90",
+    "yota"
    ],
    "verified": true,
    "source": "forza-official",
@@ -13677,7 +14786,9 @@
    "model": "GR Yaris",
    "class": "B",
    "pi": 558,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Rally",
@@ -13699,7 +14810,8 @@
    "class": "B",
    "pi": 556,
    "aliases": [
-    "zn8"
+    "zn8",
+    "yota"
    ],
    "verified": true,
    "source": "forza-official",
@@ -13721,7 +14833,9 @@
    "model": "Camry TRD",
    "class": "B",
    "pi": 525,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Modern Super Saloons",
@@ -13741,7 +14855,9 @@
    "model": "GR Corolla",
    "class": "B",
    "pi": 596,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Super Hot Hatch",
@@ -13761,7 +14877,9 @@
    "model": "Prius Prime XSE Premium",
    "class": "C",
    "pi": 472,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hot Hatch",
@@ -13781,7 +14899,9 @@
    "model": "4Runner TRD Pro",
    "class": "C",
    "pi": 474,
-   "aliases": [],
+   "aliases": [
+    "yota"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Pickups & 4x4's",
@@ -13801,7 +14921,11 @@
    "model": "Land Cruiser",
    "class": "C",
    "pi": 456,
-   "aliases": [],
+   "aliases": [
+    "yota",
+    "lc",
+    "landcruiser"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Sports Utility Heroes",
@@ -13822,7 +14946,9 @@
    "model": "Cerbera Speed 12",
    "class": "S1",
    "pi": 770,
-   "aliases": [],
+   "aliases": [
+    "speed12"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Supercars",
@@ -13883,7 +15009,9 @@
    "model": "Evolution Coupe 1020",
    "class": "R",
    "pi": 925,
-   "aliases": [],
+   "aliases": [
+    "coupe1020"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Extreme Track Toys",
@@ -13925,7 +15053,9 @@
    "class": "D",
    "pi": 100,
    "aliases": [
-    "bug"
+    "bug",
+    "vw",
+    "dub"
    ],
    "verified": true,
    "source": "forza-official",
@@ -13947,7 +15077,11 @@
    "model": "Type 2 De Luxe",
    "class": "D",
    "pi": 100,
-   "aliases": [],
+   "aliases": [
+    "vw",
+    "dub",
+    "type2"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Cult Cars",
@@ -13968,7 +15102,10 @@
    "model": "Class 5/1600 Baja Bug",
    "class": "D",
    "pi": 260,
-   "aliases": [],
+   "aliases": [
+    "vw",
+    "dub"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Buggies",
@@ -13989,7 +15126,10 @@
    "model": "Pickup LX",
    "class": "D",
    "pi": 100,
-   "aliases": [],
+   "aliases": [
+    "vw",
+    "dub"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Utility Heroes",
@@ -14011,7 +15151,9 @@
    "class": "D",
    "pi": 314,
    "aliases": [
-    "mk1"
+    "mk1",
+    "vw",
+    "dub"
    ],
    "verified": true,
    "source": "forza-official",
@@ -14033,7 +15175,10 @@
    "model": "Rallye Golf",
    "class": "C",
    "pi": 440,
-   "aliases": [],
+   "aliases": [
+    "vw",
+    "dub"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Rally",
@@ -14054,7 +15199,8 @@
    "class": "D",
    "pi": 308,
    "aliases": [
-    "mk2"
+    "vw",
+    "dub"
    ],
    "verified": true,
    "source": "forza-official",
@@ -14076,7 +15222,10 @@
    "model": "Corrado VR6",
    "class": "C",
    "pi": 426,
-   "aliases": [],
+   "aliases": [
+    "vw",
+    "dub"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Hot Hatch",
@@ -14097,7 +15246,11 @@
    "model": "Golf R",
    "class": "B",
    "pi": 526,
-   "aliases": [],
+   "aliases": [
+    "vw",
+    "dub",
+    "golf r"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Super Hot Hatch",
@@ -14118,7 +15271,10 @@
    "model": "Scirocco R",
    "class": "B",
    "pi": 548,
-   "aliases": [],
+   "aliases": [
+    "vw",
+    "dub"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hot Hatch",
@@ -14140,7 +15296,10 @@
    "class": "B",
    "pi": 536,
    "aliases": [
-    "mk7"
+    "mk7",
+    "vw",
+    "dub",
+    "golf r"
    ],
    "verified": true,
    "source": "forza-official",
@@ -14162,7 +15321,10 @@
    "model": "#34 Andretti Rally Cross Beetle",
    "class": "S1",
    "pi": 764,
-   "aliases": [],
+   "aliases": [
+    "vw",
+    "dub"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Rally Monsters",
@@ -14184,7 +15346,10 @@
    "class": "B",
    "pi": 546,
    "aliases": [
-    "mk8"
+    "mk8",
+    "vw",
+    "dub",
+    "golf r"
    ],
    "verified": true,
    "source": "forza-official",
@@ -14207,7 +15372,10 @@
    "class": "B",
    "pi": 548,
    "aliases": [
-    "mk8"
+    "mk8",
+    "vw",
+    "dub",
+    "golf r"
    ],
    "verified": true,
    "source": "forza-official",
@@ -14229,7 +15397,10 @@
    "model": "Electric Buzz",
    "class": "C",
    "pi": 420,
-   "aliases": [],
+   "aliases": [
+    "vw",
+    "dub"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Utility Heroes",
@@ -14291,7 +15462,9 @@
    "model": "Sunshine S Forza Edition",
    "class": "S1",
    "pi": 800,
-   "aliases": [],
+   "aliases": [
+    "fe"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Track Toys",
@@ -14333,7 +15506,9 @@
    "model": "TSR-S",
    "class": "R",
    "pi": 906,
-   "aliases": [],
+   "aliases": [
+    "tsrs"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Hypercars",

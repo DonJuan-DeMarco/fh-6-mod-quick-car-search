@@ -43,7 +43,7 @@ Rebuild it with `python3 scripts/build_cars.py`. The build reads `fh6_official_s
 | `year` | no | Model year as an integer (the Halo Warthog is 2554). |
 | `class` | no | `D`, `C`, `B`, `A`, `S1`, `S2`, `R` or `X`, as shown in the official list. |
 | `pi` | no | Stock Performance Index, 100 to 999. |
-| `aliases` | no | Search nicknames such as chassis codes (`r34`, `ae86`). These are hand-picked, not official. |
+| `aliases` | no | Extra lowercase search terms (see "Aliases" below). Not official data. |
 | `verified` | no | `true` when the row is taken from the official list and is consistent. `false` when something is doubtful (see `notes`). |
 | `source` | no | Key into `sources`. |
 | `type` | no | In-game car type, such as `Hypercars` or `Retro Hot Hatch`. |
@@ -56,6 +56,17 @@ Rebuild it with `python3 scripts/build_cars.py`. The build reads `fh6_official_s
 | `notes` | no | Corrections or doubts about this row. |
 
 Class bands used for the consistency check: D up to 400, C 401 to 500, B 501 to 600, A 601 to 700, S1 701 to 800, S2 801 to 900, R 901 to 998, X 999.
+
+## Aliases
+
+Like Dota 2's hero search (typing "tra" finds Drow Ranger through her other name, Traxex), the overlay should match a car on any of its aliases as well as its name. `scripts/build_cars.py` builds them from four sources:
+
+1. **Per-car nicknames and chassis codes** (`ALIASES`), hand-picked: `r34`, `ae86`, `hakosuka`, `e30`, `fd3s`, `22b`.
+2. **Make nicknames** (`MAKE_ALIASES`), added to every car of that make: `vw`, `lambo`, `chevy`, `merc`, `bimmer`, `scooby`.
+3. **Model nicknames** (`MODEL_ALIASES`), added when the model name contains a phrase: `vette` for Corvettes, `evo` for Lancer Evolutions, `ctr` for Civic Type R, `fe` for Forza Editions.
+4. **Typing shortcuts**, generated: `RX-7` becomes `rx7`, `GT-R` becomes `gtr`, `RS 4` becomes `rs4`, and `Huracán` becomes `huracan`.
+
+Aliases that only repeat the make or a whole word already in the name are left out. To add more nicknames, edit the maps in the build script and run it again.
 
 ## Sources
 
@@ -72,5 +83,5 @@ Class bands used for the consistency check: D up to 400, C 401 to 500, B 501 to 
   - 1970 Honda N600 type was spelled "Electic Domestics" and is fixed to "Eclectic Domestics".
   - 1989 Porsche #65 Rothsport Racing 911 'Desert Flyer' was missing its closing quote.
 - **Odd but kept as published:** Lexus is listed with country USA. The 2025 GR GT (Prototype) has make `GR`. The AMG ONE is "Mercedes-AMG Mercedes-AMG ONE".
-- **Aliases** are hand-picked community nicknames and chassis codes, not official data. Only about 90 cars have them.
+- **Aliases** are not official data. See below for how they are made. 439 of 681 cars have at least one.
 - **Not included:** drivetrain, power, weight and upgrade data.

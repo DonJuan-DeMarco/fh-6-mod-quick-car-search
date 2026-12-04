@@ -117,10 +117,156 @@ ALIASES = {
 }
 
 
+# Short names people type for a make. Added to every car of that make.
+MAKE_ALIASES = {
+    "Volkswagen": ["vw", "dub"],
+    "Mercedes-Benz": ["merc", "benz", "mb", "mercedes"],
+    "Mercedes-AMG": ["merc", "benz", "amg", "mercedes"],
+    "Lamborghini": ["lambo"],
+    "Chevrolet": ["chevy"],
+    "BMW": ["bimmer", "beemer"],
+    "Aston Martin": ["aston"],
+    "Alfa Romeo": ["alfa"],
+    "Mitsubishi": ["mitsu"],
+    "Koenigsegg": ["koni", "egg"],
+    "McLaren": ["macca", "mclaren"],
+    "Subaru": ["subie", "scooby"],
+    "Cadillac": ["caddy"],
+    "Toyota": ["yota"],
+    "GR": ["toyota", "gazoo racing"],
+    "Gordon Murray Automotive": ["gma", "gordon murray"],
+    "Formula Drift": ["fd", "formula d"],
+    "AMG Transport Dynamics": ["halo", "unsc"],
+    "Austin-Healey": ["healey"],
+    "Land Rover": ["range rover", "landie"],
+    "Citroën": ["citroen"],
+    "De Tomaso": ["detomaso"],
+    "DeLorean": ["delorean"],
+    "HSV": ["holden"],
+    "Holden": ["hsv"],
+    "SRT": ["dodge", "viper"],
+    "Shelby": ["ford"],
+    "Ram": ["dodge ram"],
+    "Hennessey": ["hpe"],
+    "SIERRA Cars": ["sierra"],
+    "RJ Anderson": ["rja"],
+    "Casey Currie Motorsports": ["ccm"],
+    "Funco Motorsports": ["funco"],
+}
+
+# Nicknames added to any car whose model contains the key (case-insensitive).
+MODEL_ALIASES = {
+    "corvette": ["vette"],
+    "mustang": ["stang", "pony"],
+    "barracuda": ["cuda"],
+    "lancer evolution": ["evo", "lancer evo"],
+    "impreza": ["rex"],
+    "wrx sti": ["sti", "scooby"],
+    "civic type r": ["ctr"],
+    "integra type r": ["itr", "dc2"],
+    "golf gti": ["gti"],
+    "golf r": ["golf r"],
+    "forza edition": ["fe"],
+    "welcome pack": ["wp"],
+    "wtac": ["time attack", "world time attack"],
+    "time attack": ["ta"],
+    "skyline": ["skyline"],
+    "fairlady z": ["z"],
+    "land cruiser": ["lc", "landcruiser"],
+    "range rover": ["rr", "rangie"],
+    "huracán": ["huracan", "hura"],
+    "murciélago": ["murcielago", "murci"],
+    "aventador": ["avent", "svj"],
+    "countach": ["countach"],
+    "sesto elemento": ["sesto"],
+    "hellcat": ["hellcat"],
+    "trackhawk": ["trackhawk"],
+    "challenger": ["chally"],
+    "charger": ["charger"],
+    "viper": ["viper", "snake"],
+    "camaro": ["camaro", "maro"],
+    "chevelle": ["chevelle", "ss454"],
+    "trophy truck": ["tt"],
+    "supervan": ["supervan"],
+    "veloster": ["veloster"],
+    "rs e-tron gt": ["etron"],
+    "s-cargo": ["snail"],
+    "be-1": ["be1"],
+    "ioniq 5 n": ["ioniq"],
+    "mx-5": ["miata", "roadster"],
+    "warthog": ["warthog", "halo"],
+    "giulia quadrifoglio": ["qv"],
+    "quadrifoglio": ["qv"],
+    "ariel atom": ["atom"],
+    "f-150": ["f150", "ford truck"],
+    "raptor": ["raptor"],
+    "cosworth": ["cossie"],
+    "escort": ["escort"],
+    "delta": ["delta", "deltona"],
+    "stratos": ["stratos"],
+    "205 turbo 16": ["t16"],
+    "sport quattro": ["quattro"],
+    "speedtail": ["speedtail"],
+    "senna": ["senna"],
+    "mercedes-amg one": ["amg one", "one", "project one"],
+    "gt black series": ["gtbs", "black series"],
+    "911 gt3 rs": ["gt3rs"],
+    "911 gt2 rs": ["gt2rs"],
+    "718 cayman gt4 rs": ["gt4rs"],
+    "918 spyder": ["918"],
+    "carrera gt": ["cgt"],
+    "venom": ["venom"],
+    "sprinter trueno": ["trueno", "ae86"],
+    "type r": ["typer"],
+    "nismo": ["nismo"],
+    "prius": ["prius"],
+}
+
+
+def deaccent(s: str) -> str:
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
+
+
+def derived_aliases(make: str, model: str) -> list:
+    """Generated aliases: make nicknames, model nicknames, punctuation-free and accent-free forms."""
+    out = list(MAKE_ALIASES.get(make, []))
+    low = model.lower()
+    for key, vals in MODEL_ALIASES.items():
+        if key in low:
+            out += vals
+    # "RX-7" -> "rx7", "GT-R" -> "gtr", "F-150" -> "f150", "Z/28" -> "z28"
+    for tok in model.split():
+        t = deaccent(tok).lower().strip("()'\"")
+        if re.search(r"[a-z]", t) and re.search(r"[-/.:]", t):
+            out.append(re.sub(r"[^a-z0-9]", "", t))
+    # "RS 4" -> "rs4", "Class 1" -> "class1", "LC 500" -> "lc500"
+    toks = deaccent(model).lower().split()
+    for a, b in zip(toks, toks[1:]):
+        if re.fullmatch(r"[a-z]{1,5}", a) and re.fullmatch(r"\d{1,4}", b):
+            out.append(a + b)
+    plain = deaccent(model).lower()
+    if plain != low:
+        out.append(plain)
+    return out
+
+
 def slugify(s: str) -> str:
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
     s = s.lower().replace("&", " and ")
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def merge_aliases(aliases: list, make: str, model: str, year) -> list:
+    """Lowercase, dedupe, and drop aliases that are just the make or a whole word already in the name."""
+    name_words = set(deaccent(f"{make} {model}").lower().split())
+    seen, out = set(), []
+    for a in aliases:
+        a = a.strip().lower()
+        if not a or a in seen or a in name_words or a == deaccent(make).lower():
+            continue
+        seen.add(a)
+        out.append(a)
+    return out
 
 
 def band(pi: int) -> str:
@@ -169,7 +315,7 @@ def main() -> None:
             "model": model,
             "class": cls,
             "pi": pi,
-            "aliases": ALIASES.get(cid, []),
+            "aliases": merge_aliases(ALIASES.get(cid, []) + derived_aliases(make, model), make, model, year),
             "verified": verified,
             "source": "forza-official",
             "type": ctype,
