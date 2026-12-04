@@ -1,0 +1,11 @@
+{
+  "hotkey": "ctrl+shift+space",
+  "opacity": 0.94,
+  "max_results": 40,
+  "width": 640,
+  "rows": 12,
+  "top_offset": 80,
+  "hide_after_copy": true,
+  "start_hidden": false,
+  "data_file": null
+}

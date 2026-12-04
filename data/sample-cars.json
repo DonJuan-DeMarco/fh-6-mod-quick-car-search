@@ -1,0 +1,395 @@
+{
+  "schema_version": 1,
+  "game": "Forza Horizon 6",
+  "updated": "2026-12-04",
+  "sources": [
+    {
+      "id": "placeholder",
+      "url": null,
+      "note": "Hand-written sample used only when data/cars.json is missing. Cars, PI and categories are guesses (roughly FH5-era stock values) and not confirmed for FH6; class is derived from PI using the FH6 bands."
+    }
+  ],
+  "cars": [
+    {
+      "id": "2019-mclaren-senna",
+      "year": 2019,
+      "make": "McLaren",
+      "model": "Senna",
+      "class": "R",
+      "pi": 998,
+      "aliases": [],
+      "type": "Hypercars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2013-mclaren-p1",
+      "year": 2013,
+      "make": "McLaren",
+      "model": "P1",
+      "class": "R",
+      "pi": 957,
+      "aliases": [],
+      "type": "Hypercars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "1993-mclaren-f1",
+      "year": 1993,
+      "make": "McLaren",
+      "model": "F1",
+      "class": "S2",
+      "pi": 877,
+      "aliases": [],
+      "type": "Retro Supercars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2018-porsche-911-gt2-rs",
+      "year": 2018,
+      "make": "Porsche",
+      "model": "911 GT2 RS",
+      "class": "R",
+      "pi": 926,
+      "aliases": [],
+      "type": "Track Toys",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "1973-porsche-911-carrera-rs",
+      "year": 1973,
+      "make": "Porsche",
+      "model": "911 Carrera RS",
+      "class": "B",
+      "pi": 543,
+      "aliases": [],
+      "type": "Classic Sports Cars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2015-ferrari-laferrari",
+      "year": 2015,
+      "make": "Ferrari",
+      "model": "LaFerrari",
+      "class": "R",
+      "pi": 940,
+      "aliases": [],
+      "type": "Hypercars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "1987-ferrari-f40",
+      "year": 1987,
+      "make": "Ferrari",
+      "model": "F40",
+      "class": "S2",
+      "pi": 834,
+      "aliases": [],
+      "type": "Retro Supercars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2017-ford-gt",
+      "year": 2017,
+      "make": "Ford",
+      "model": "GT",
+      "class": "R",
+      "pi": 914,
+      "aliases": [],
+      "type": "Supercars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "1965-ford-mustang-fastback",
+      "year": 1965,
+      "make": "Ford",
+      "model": "Mustang Fastback",
+      "class": "C",
+      "pi": 480,
+      "aliases": [],
+      "type": "Classic Muscle",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2002-nissan-skyline-gt-r-v-spec-ii",
+      "year": 2002,
+      "make": "Nissan",
+      "model": "Skyline GT-R V-Spec II",
+      "class": "S1",
+      "pi": 709,
+      "aliases": [
+        "R34",
+        "Godzilla"
+      ],
+      "type": "Retro Sports Cars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2017-nissan-gt-r",
+      "year": 2017,
+      "make": "Nissan",
+      "model": "GT-R",
+      "class": "S2",
+      "pi": 828,
+      "aliases": [
+        "R35"
+      ],
+      "type": "Super GT",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "1998-toyota-supra-rz",
+      "year": 1998,
+      "make": "Toyota",
+      "model": "Supra RZ",
+      "class": "S1",
+      "pi": 715,
+      "aliases": [
+        "MK4",
+        "A80"
+      ],
+      "type": "Retro Sports Cars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2020-toyota-gr-supra",
+      "year": 2020,
+      "make": "Toyota",
+      "model": "GR Supra",
+      "class": "S1",
+      "pi": 748,
+      "aliases": [
+        "MK5",
+        "A90"
+      ],
+      "type": "Modern Sports Cars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "1997-mazda-rx-7",
+      "year": 1997,
+      "make": "Mazda",
+      "model": "RX-7",
+      "class": "A",
+      "pi": 633,
+      "aliases": [
+        "FD"
+      ],
+      "type": "Retro Sports Cars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "1990-mazda-mx-5-miata",
+      "year": 1990,
+      "make": "Mazda",
+      "model": "MX-5 Miata",
+      "class": "D",
+      "pi": 372,
+      "aliases": [
+        "NA"
+      ],
+      "type": "Retro Sports Cars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "1992-honda-nsx-r",
+      "year": 1992,
+      "make": "Honda",
+      "model": "NSX-R",
+      "class": "S1",
+      "pi": 703,
+      "aliases": [],
+      "type": "Retro Sports Cars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2004-honda-s2000",
+      "year": 2004,
+      "make": "Honda",
+      "model": "S2000",
+      "class": "A",
+      "pi": 613,
+      "aliases": [],
+      "type": "Retro Sports Cars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "1999-mitsubishi-lancer-evolution-vi-gsr",
+      "year": 1999,
+      "make": "Mitsubishi",
+      "model": "Lancer Evolution VI GSR",
+      "class": "A",
+      "pi": 650,
+      "aliases": [
+        "Evo 6"
+      ],
+      "type": "Retro Rally",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2004-subaru-impreza-wrx-sti",
+      "year": 2004,
+      "make": "Subaru",
+      "model": "Impreza WRX STI",
+      "class": "A",
+      "pi": 651,
+      "aliases": [],
+      "type": "Retro Rally",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2018-lamborghini-huracan-performante",
+      "year": 2018,
+      "make": "Lamborghini",
+      "model": "Huracán Performante",
+      "class": "S2",
+      "pi": 871,
+      "aliases": [],
+      "type": "Supercars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2012-lamborghini-aventador-lp700-4",
+      "year": 2012,
+      "make": "Lamborghini",
+      "model": "Aventador LP700-4",
+      "class": "S2",
+      "pi": 858,
+      "aliases": [],
+      "type": "Supercars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2016-bugatti-chiron",
+      "year": 2016,
+      "make": "Bugatti",
+      "model": "Chiron",
+      "class": "R",
+      "pi": 975,
+      "aliases": [],
+      "type": "Hypercars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2021-koenigsegg-jesko",
+      "year": 2021,
+      "make": "Koenigsegg",
+      "model": "Jesko",
+      "class": "R",
+      "pi": 994,
+      "aliases": [],
+      "type": "Hypercars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2020-mercedes-amg-one",
+      "year": 2020,
+      "make": "Mercedes-AMG",
+      "model": "One",
+      "class": "R",
+      "pi": 962,
+      "aliases": [],
+      "type": "Hypercars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "1970-dodge-charger-r-t",
+      "year": 1970,
+      "make": "Dodge",
+      "model": "Charger R/T",
+      "class": "B",
+      "pi": 590,
+      "aliases": [],
+      "type": "Classic Muscle",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "1969-volkswagen-beetle",
+      "year": 1969,
+      "make": "Volkswagen",
+      "model": "Beetle",
+      "class": "D",
+      "pi": 100,
+      "aliases": [
+        "Bug"
+      ],
+      "type": "Cult Cars",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "1986-toyota-sprinter-trueno-gt-apex",
+      "year": 1986,
+      "make": "Toyota",
+      "model": "Sprinter Trueno GT Apex",
+      "class": "D",
+      "pi": 400,
+      "aliases": [
+        "AE86"
+      ],
+      "type": "Retro Hot Hatch",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2021-toyota-gr-yaris",
+      "year": 2021,
+      "make": "Toyota",
+      "model": "GR Yaris",
+      "class": "A",
+      "pi": 623,
+      "aliases": [],
+      "type": "Hot Hatch",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2016-ford-focus-rs",
+      "year": 2016,
+      "make": "Ford",
+      "model": "Focus RS",
+      "class": "A",
+      "pi": 640,
+      "aliases": [],
+      "type": "Hot Hatch",
+      "verified": false,
+      "source": "placeholder"
+    },
+    {
+      "id": "2020-lotus-evija",
+      "year": 2020,
+      "make": "Lotus",
+      "model": "Evija",
+      "class": "R",
+      "pi": 975,
+      "aliases": [],
+      "type": "Hypercars",
+      "verified": false,
+      "source": "placeholder"
+    }
+  ]
+}
