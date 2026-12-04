@@ -26,6 +26,9 @@ DEFAULTS = {
     "exit_search_after_pick": True,  # Enter also turns search mode off
     "auto_search_on_car_list": False,  # turn search on by itself on the car list screen (needs calibration)
     "screen_match_threshold": 18.0,
+    "jump_on_enter": True,         # Enter finds the car in the game's list (reads the screen, clicks for you)
+    "jump_click": True,            # click the car's card; false = only move the mouse over it
+    "save_debug_screens": False,   # keep the screenshots jump uses, in a "debug" folder
 }
 
 

@@ -15,7 +15,11 @@ This is a **companion app**, not a game mod. It never touches the game:
 
 So it should carry little anti-cheat risk, but that is our reasoning, not a statement from Playground Games.
 
-**What it can't do (yet):** it can't make the game scroll to the car or grey out the other tiles. That would need code inside the game (ban risk) or simulated key presses that read the screen (planned, see below). For now **Enter copies the car name** and shows it, so you know exactly what to look for.
+**Jump to car:** pressing Enter on a result finds that car in the game's car list. The app takes a screenshot, reads the car cards and brand tabs with Windows' built-in text recognition, and then clicks for you: the brand's tab (using the ◀ ▶ arrows to reach it), the arrow keys to scroll through that brand, and finally the car's card. This is simulated mouse and keyboard input in a menu, like a macro; it never touches the game's memory. If the car isn't in the list (e.g. you don't own it) the app says so. The car's name is also copied to the clipboard. Turn it off with `"jump_on_enter": false`, or set `"jump_click": false` to only move the mouse over the card.
+
+It can't grey out the other cars like Dota does: that would need code inside the game (ban risk).
+
+Jump to car is built from FH6 "My Cars" screenshots at 2560x1440 (16:9). Other screens (Autoshow, Car Collection), sort orders or aspect ratios may need tuning; set `"save_debug_screens": true` and share the `debug` folder plus `quicksearch.log` if it misses.
 
 ## Use it
 
@@ -27,7 +31,7 @@ So it should carry little anti-cheat risk, but that is our reasoning, not a stat
 |---|---|
 | letters, digits, space, `-` | type; matches update instantly |
 | `↑` `↓` `PgUp` `PgDn` | move the highlight |
-| `Enter` | take the highlighted car (copies its name) and leave search mode |
+| `Enter` | jump to the highlighted car in the game's list (see below) and leave search mode |
 | `Backspace` | delete a letter |
 | `Esc` | clear the text; again to leave search mode |
 | `Caps Lock` | leave search mode; letters go back to the game |
@@ -44,7 +48,7 @@ Set `"auto_search_on_car_list": true` in `config.json`, open a car list in FH6 a
 - `run.pyw --window`: the older always-on-top search box with its own hotkey (Ctrl+Shift+Space), handy on a second monitor ([screenshot](docs/screenshot.png)).
 - `run.pyw --demo`: the overlay in a normal window, driven by that window's keyboard, to try it without the game.
 
-**From source:** Python 3.10+ from python.org (includes Tkinter), plus `pip install -r requirements.txt` for the optional auto mode.
+**From source:** Python 3.10+ from python.org (includes Tkinter), plus `pip install -r requirements.txt` (Pillow and Windows OCR bindings).
 **Build an .exe:** run `build.bat`; the result lands in `dist\FH6QuickSearch\`. GitHub Actions also builds one on every push (under the run's Artifacts). Publishing a GitHub Release builds the app and attaches the zip to that release automatically.
 
 ### Search tricks
@@ -66,6 +70,9 @@ Copy `config.example.json` to `config.json` next to the app and edit it. All key
 | `clear_after_seconds` | `4.0` | typed text clears after this idle time |
 | `overlay_rows`, `overlay_results` | `6`, `30` | rows shown at once / results you can scroll through |
 | `exit_search_after_pick` | `true` | Enter also leaves search mode |
+| `jump_on_enter` | `true` | Enter finds the car in the game's list |
+| `jump_click` | `true` | click the card (`false`: only hover it) |
+| `save_debug_screens` | `false` | keep jump screenshots in `debug\` for troubleshooting |
 | `auto_search_on_car_list` | `false` | see above |
 | `screen_match_threshold` | `18.0` | auto mode sensitivity |
 | `hotkey` | `ctrl+shift+space` | (`--window` mode) Modifiers `ctrl`, `alt`, `shift`, `win` plus a letter, digit, `F1`–`F24`, `space`, `insert`, `home`, `end`, `pageup`, `pagedown`, `pause`, `` ` `` |
@@ -104,10 +111,10 @@ FH6QS_DATA=path/to/cars.json python -m unittest -v   # also check a real data fi
 python -m quicksearch                    # run the app (any OS; the global hotkey is Windows-only)
 ```
 
-Code layout: `search.py` (matching, ranking, nicknames; no UI), `data.py` (loading and validation), `keys.py` (which keys go to the search vs the game), `win32.py` (keyboard hook, click-through window, focused-window title), `screen.py` (car list detection), `ingame.py` (the overlay), `app.py` + `hotkey.py` (the `--window` mode), `config.py`.
+Code layout: `jump.py` (find a car on screen and plan clicks), `ocr.py` (Windows OCR / tesseract), `search.py` (matching, ranking, nicknames; no UI), `data.py` (loading and validation), `keys.py` (which keys go to the search vs the game), `win32.py` (keyboard hook, click-through window, focused-window title), `screen.py` (car list detection), `ingame.py` (the overlay), `app.py` + `hotkey.py` (the `--window` mode), `config.py`.
 
 ## Not done yet / ideas
 
-- **Not yet tried with FH6 running.** The FH6 window title, Caps Lock behaviour in game and the overlay over Borderless mode are expected to work but unconfirmed. Class badge colours are approximations.
-- Jump to the car in the game's own list: press the game's navigation keys for you while reading the selected car's name off the screen. Needs a look at the FH6 car list layout first.
+- Class badge colours are approximations.
+- Jump to car: only tried against screenshots so far, not live in the game. Use the game's own "Jump to Manufacturer" (Backspace) instead of paging tabs, once we know how it looks.
 - Tray icon, start with Windows, multi-monitor placement.
