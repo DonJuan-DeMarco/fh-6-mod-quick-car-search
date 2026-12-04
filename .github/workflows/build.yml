@@ -1,9 +1,15 @@
 name: build
 
+# Every push / PR: run tests and build the Windows app (download it from the
+# run's "Artifacts"). Publishing a GitHub Release also builds it and attaches
+# FH6QuickSearch-<tag>-windows.zip to that release.
 on:
   push:
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
+  release:
+    types: [published]
 
 jobs:
   test:
@@ -18,6 +24,8 @@ jobs:
   windows-exe:
     needs: test
     runs-on: windows-latest
+    permissions:
+      contents: write   # only used to attach the zip to a release
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,3 +38,13 @@ jobs:
         with:
           name: FH6QuickSearch-windows
           path: dist/FH6QuickSearch/
+      - name: Attach to release
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $zip = "FH6QuickSearch-$env:TAG-windows.zip"
+          Compress-Archive -Path dist/FH6QuickSearch -DestinationPath $zip
+          gh release upload $env:TAG $zip --clobber --repo $env:GITHUB_REPOSITORY

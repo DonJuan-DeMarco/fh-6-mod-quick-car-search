@@ -20,7 +20,7 @@ So it should carry little anti-cheat risk, but that is our reasoning, not a stat
 ## Use it
 
 1. Set FH6 to **Borderless** or **Windowed** display mode (Windows can't draw anything over exclusive Fullscreen).
-2. Start `FH6QuickSearch.exe` (or `pythonw run.pyw`). A note appears briefly at the bottom of the screen.
+2. Download `FH6QuickSearch-<version>-windows.zip` from the [Releases page](https://github.com/DonJuan-DeMarco/fh-6-mod-quick-car-search/releases), unzip it anywhere, and start `FH6QuickSearch.exe` (or run `pythonw run.pyw` from source). A note appears briefly at the bottom of the screen.
 3. In the game, go to a car list and tap **Caps Lock**. A "SEARCH" pill shows that letters now go to the search.
 
 | Key (in search mode) | Does |
@@ -45,7 +45,7 @@ Set `"auto_search_on_car_list": true` in `config.json`, open a car list in FH6 a
 - `run.pyw --demo`: the overlay in a normal window, driven by that window's keyboard, to try it without the game.
 
 **From source:** Python 3.10+ from python.org (includes Tkinter), plus `pip install -r requirements.txt` for the optional auto mode.
-**Build an .exe:** run `build.bat`; the result lands in `dist\FH6QuickSearch\`. GitHub Actions also builds one on every push.
+**Build an .exe:** run `build.bat`; the result lands in `dist\FH6QuickSearch\`. GitHub Actions also builds one on every push (under the run's Artifacts). Publishing a GitHub Release builds the app and attaches the zip to that release automatically.
 
 ### Search tricks
 
