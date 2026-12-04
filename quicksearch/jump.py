@@ -33,6 +33,7 @@ LEFT_ARROW = (0.074, 0.164)
 RIGHT_ARROW = (0.925, 0.164)
 ROW_PITCH = 0.233               # distance between card rows
 CLICK_BELOW_SUBTITLE = 0.09     # click the car picture, this far under the "<year> <brand>" line
+SCROLL_KEYS = 3                 # arrow presses per scroll: 4 columns show, so each view overlaps the last
 
 _SUB_RE = re.compile(r"^\s*([12]\d{3})\s+(.+?)\s*$")
 _CYRILLIC = str.maketrans("АВСЕНІКМОРТХУаеорсухіЗз", "ABCEHIKMOPTXYaeopcyxi33")
@@ -46,9 +47,15 @@ def clean(text: str) -> tuple[str, bool]:
     return normalize(text), truncated
 
 
+# OCR mixes up these in short titles (i8 -> "18", 850CSi -> "850CSl"); compare
+# both sides with them folded together.
+_FOLD = str.maketrans("ilo", "110")
+
+
 def _same(ocr_text: str, real: str, min_ratio: float = 0.82) -> bool:
     t, truncated = clean(ocr_text)
     r = normalize(real)
+    t, r = t.translate(_FOLD), r.translate(_FOLD)
     if not t:
         return False
     if t == r or t.replace(" ", "") == r.replace(" ", ""):
@@ -268,17 +275,27 @@ def tab_box(w: int, h: int) -> tuple[int, int, int, int]:
     return (0, int(0.08 * h), w, int(0.24 * h))
 
 
+def _flip(d: str) -> str:
+    return "left" if d == "right" else "right"
+
+
 def jump_to(car: Car, io: Screen, click_card: bool = True, order: list[str] | None = None,
             max_steps: int = 80, log: Callable[[str], None] = lambda s: None) -> tuple[bool, str]:
     """Drive the car list to `car`. Returns (found, message for the user).
 
     Phase 1 reads the whole screen: maybe the car is already visible.
     Phase 2 reads only the tab row (much faster) while moving it to the brand.
-    Phase 3 reads the whole screen again and scrolls within the brand."""
+    Phase 3 reads the whole screen again and scrolls within the brand: one way
+    until the brand ends, then back the other way, because the list may be
+    sorted by anything (year, PI, name, date bought)."""
     phase = "look"
-    last_scroll = None
+    direction = None          # scrolling within the brand
+    turned = False
+    last_view = None
     last_tabs: list[str] = []
     stalls = 0
+    blank = 0
+    not_here = f"{car.title} isn't in this list"
     for step in range(max_steps):
         img = io.grab()
         w, h = img.size
@@ -296,21 +313,35 @@ def jump_to(car: Car, io: Screen, click_card: bool = True, order: list[str] | No
             lines = io.read(img)
             cards = find_cards(lines, w, h)
             log(f"step {step}: {[c.title + ' / ' + str(c.year) for c in cards]}")
+            if not cards and not find_tabs(lines, w, h) and blank < 2:
+                blank += 1    # caught a fade or a transition: look again
+                io.wait(0.3)
+                continue
             hits = sorted((c for c in cards if card_matches(c, car)), key=lambda c: c.year is None)
             if hits:      # prefer cards whose year was read too
                 c = hits[0]
                 (io.click if click_card else io.point)(c.x, c.y)
                 return True, f"✓ {car.title}"
-            if any(brand_matches(c, car) for c in cards):
-                d = scroll_direction(cards, car)
-                if d is None or (last_scroll and d != last_scroll):
-                    return False, f"{car.title} isn't in this list"
-                last_scroll = d
-                io.key(d, 4)
+            mine = [c for c in cards if brand_matches(c, car)]
+            if mine or direction:
+                if direction is None:
+                    # Right after a tab click the brand starts at the left edge;
+                    # otherwise guess from the years (newest first is the default sort).
+                    direction = "right" if phase == "cards" else (scroll_direction(cards, car) or "right")
+                branded = [c for c in cards if c.brand]
+                edge = (branded[-1] if direction == "right" else branded[0]) if branded else None
+                view = [(c.title, c.year) for c in cards]
+                if not mine or edge is None or not brand_matches(edge, car) or view == last_view:
+                    # This end of the brand (or of the list) is reached.
+                    if turned:
+                        return False, not_here
+                    turned = True
+                    direction = _flip(direction)
+                    log(f"  end of {car.make} reached, turning {direction}")
+                last_view = view
+                io.key(direction, SCROLL_KEYS)
                 io.wait(0.25)
                 continue
-            if last_scroll:   # scrolled out of the brand without finding it
-                return False, f"{car.title} isn't in this list"
         tabs = find_tabs(lines, w, h)
         names = [t.text for t in tabs]
         log(f"  tabs: {names}")

@@ -23,6 +23,7 @@ constexpr double LEFT_ARROW_X = 0.074, LEFT_ARROW_Y = 0.164;
 constexpr double RIGHT_ARROW_X = 0.925, RIGHT_ARROW_Y = 0.164;
 constexpr double ROW_PITCH = 0.233;
 constexpr double CLICK_BELOW_SUBTITLE = 0.09;
+constexpr int kScrollKeys = 3;   // arrow presses per scroll: 4 columns show, so each view overlaps the last
 
 // ---------------------------------------------------------------- UTF-8 helpers
 
@@ -93,10 +94,20 @@ Cleaned clean(const std::string& raw) {
     return {normalize(join(cps, 0, cps.size())), truncated};
 }
 
+// OCR mixes up these in short titles (i8 -> "18", 850CSi -> "850CSl"); compare
+// both sides with them folded together.
+std::string fold(std::string s) {
+    for (auto& ch : s) {
+        if (ch == 'i' || ch == 'l') ch = '1';
+        else if (ch == 'o') ch = '0';
+    }
+    return s;
+}
+
 bool same(const std::string& ocr_text, const std::string& real, double min_ratio = 0.82) {
     Cleaned c = clean(ocr_text);
-    std::string t = c.text;
-    std::string r = normalize(real);
+    std::string t = fold(c.text);
+    std::string r = fold(normalize(real));
     if (t.empty()) return false;
     if (t == r || no_spaces(t) == no_spaces(r)) return true;
     if (c.truncated && t.size() >= 4 && no_spaces(r).rfind(no_spaces(t), 0) == 0) return true;
@@ -413,9 +424,13 @@ Result jump_to(const Car& car, Screen& io, bool click_card, const std::vector<st
         if (log) log(s);
     };
     std::string phase = "look";
-    std::optional<std::string> last_scroll;
+    std::optional<std::string> direction;   // scrolling within the brand
+    bool turned = false;
+    std::optional<std::vector<std::pair<std::string, std::optional<int>>>> last_view;
     std::vector<std::string> last_tabs;
     int stalls = 0;
+    int blank = 0;
+    const std::string not_here = car_title(car) + " isn't in this list";
     for (int step = 0; step < max_steps; ++step) {
         int w = 0, h = 0;
         if (!io.grab(w, h)) return {false, "Couldn't capture the game's picture"};
@@ -438,6 +453,11 @@ Result jump_to(const Car& car, Screen& io, bool click_card, const std::vector<st
             std::string seen;
             for (const auto& c : cards) seen += (seen.empty() ? "" : ", ") + c.title + " / " + (c.year ? std::to_string(*c.year) : "?");
             say("step " + std::to_string(step) + ": " + seen);
+            if (cards.empty() && find_tabs(lines, w, h).empty() && blank < 2) {
+                ++blank;   // caught a fade or a transition: look again
+                io.wait(0.3);
+                continue;
+            }
             const Card* hit = nullptr;
             for (const auto& c : cards)   // prefer cards whose year was read too
                 if (card_matches(c, car) && (!hit || (!hit->year && c.year))) hit = &c;
@@ -446,16 +466,34 @@ Result jump_to(const Car& car, Screen& io, bool click_card, const std::vector<st
                 else io.point(hit->x, hit->y);
                 return {true, "\xE2\x9C\x93 " + car_title(car)};
             }
-            bool brand_here = std::any_of(cards.begin(), cards.end(), [&](const Card& c) { return brand_matches(c, car); });
-            if (brand_here) {
-                auto d = scroll_direction(cards, car);
-                if (!d || (last_scroll && *d != *last_scroll)) return {false, car_title(car) + " isn't in this list"};
-                last_scroll = d;
-                io.key(*d, 4);
+            bool mine = std::any_of(cards.begin(), cards.end(), [&](const Card& c) { return brand_matches(c, car); });
+            if (mine || direction) {
+                if (!direction) {
+                    // Right after a tab click the brand starts at the left edge;
+                    // otherwise guess from the years (newest first is the default sort).
+                    if (phase == "cards") direction = "right";
+                    else direction = scroll_direction(cards, car).value_or("right");
+                }
+                const Card* edge = nullptr;
+                for (const auto& c : cards) {
+                    if (c.brand.empty()) continue;
+                    if (*direction == "right" || !edge) edge = &c;
+                    if (*direction == "left") break;
+                }
+                std::vector<std::pair<std::string, std::optional<int>>> view;
+                for (const auto& c : cards) view.emplace_back(c.title, c.year);
+                if (!mine || !edge || !brand_matches(*edge, car) || (last_view && view == *last_view)) {
+                    // This end of the brand (or of the list) is reached.
+                    if (turned) return {false, not_here};
+                    turned = true;
+                    direction = *direction == "right" ? "left" : "right";
+                    say("  end of " + car.make + " reached, turning " + *direction);
+                }
+                last_view = view;
+                io.key(*direction, kScrollKeys);
                 io.wait(0.25);
                 continue;
             }
-            if (last_scroll) return {false, car_title(car) + " isn't in this list"};   // scrolled out of the brand
         }
         auto tabs = find_tabs(lines, w, h);
         std::vector<std::string> names;

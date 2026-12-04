@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from quicksearch.jump import find_cards, find_tabs, jump_to, tab_action  # noqa: E402
+from quicksearch.jump import Card, card_matches, find_cards, find_tabs, jump_to, tab_action  # noqa: E402
 from quicksearch.ocr import Line, Word, group_lines  # noqa: E402
 from tests.test_jump import FakeGame, car  # noqa: E402
 
@@ -48,14 +48,31 @@ def sims():
                (1999, "BMW", "Z9"), (2000, "Ferrari", "F50"), (2016, "Nissan", "Model 4"),
                (2019, "Acura", "Model 1"), (2012, "Alfa Romeo", "Model 8")]
     for start in [0, brands.index("TOYOTA"), brands.index("BMW"), brands.index("ALFA ROMEO")]:
-        for use_order in (False, True):
+        for use_order, sort in ((False, "year"), (True, "year"), (True, "name")):
             for y, m, mo in targets:
-                g = FakeGame(cars, start=start)
+                g = FakeGame(cars, start=start, sort=sort)
                 ok, msg = jump_to(car(y, m, mo), g, order=brands if use_order else None)
-                cases.append({"start": start, "order": use_order, "target": [y, m, mo], "ok": ok, "msg": msg,
+                cases.append({"start": start, "order": use_order, "sort": sort, "target": [y, m, mo],
+                              "ok": ok, "msg": msg,
                               "clicked": list(g.clicked) if g.clicked else None, "keys": [list(k) for k in g.keys],
                               "tab_clicks": g.tab_clicks, "reads": g.reads})
     return {"makes": mk, "cases": cases}
+
+
+# OCR'd card titles against real names (confusable letters, spacing, truncation).
+MATCHES = [("18", 2015, "BMW", 2015, "BMW", "i8"), ("IX XDRlVE50", 2022, "BMW", 2022, "BMW", "iX xDrive50"),
+           ("850CSl", 1995, "BMW", 1995, "BMW", "850CSi"), ("M3", 2005, "BMW", 2005, "BMW", "M5"),
+           ("M3", 2005, "BMW", 2005, "BMW", "M3"), ("M3", 2008, "BMW", 2005, "BMW", "M3"),
+           ("GTR", 2017, "MERCEDES-AMG", 2017, "Mercedes-AMG", "GT R"),
+           ("GTS", 2015, "MERCEDES-AMG", 2017, "Mercedes-AMG", "GT R"),
+           ("GT 63 4MATlC+", 2024, "MERCEDES-AMG", 2024, "Mercedes-AMG", "GT 63 4Matic+"),
+           ("GT BLACK SERIES 'WEL...", 2020, "MERCEDES-AMG", 2020, "Mercedes-AMG", "GT Black Series Welcome Pack"),
+           ("u ROADSTER", 2019, "BMW", 2019, "BMW", "Z4 Roadster"), ("SRT-IO", 2008, "DODGE", 2008, "Dodge", "Viper SRT-10 ACR"),
+           ("MЗ", 2005, "BMW", 2005, "BMW", "M3")]
+
+
+def matches():
+    return [[t, y, b, cy, m, mo, card_matches(Card(t, y, b, 0, 0), car(cy, m, mo))] for t, y, b, cy, m, mo in MATCHES]
 
 
 def main():
@@ -69,6 +86,7 @@ def main():
         "words_fixture": {"size": [w1, h1], "words": d["words"], **fixture(words_lines, w1, h1)},
         "winocr_fixture": {"size": [w2, h2], **fixture([Line(*x) for x in d2["lines"]], w2, h2)},
         "simulation": sims(),
+        "matches": matches(),
     }
     path = Path(__file__).with_name("expected_jump.json")
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

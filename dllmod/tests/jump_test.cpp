@@ -77,10 +77,11 @@ struct FakeGame : Screen {
     int tab_clicks = 0;
     json reads = json::array();
 
-    FakeGame(std::vector<Car> cars, int start) : owned(std::move(cars)), sel(start) {
-        std::stable_sort(owned.begin(), owned.end(), [](const Car& a, const Car& b) {
+    FakeGame(std::vector<Car> cars, int start, const std::string& sort = "year") : owned(std::move(cars)), sel(start) {
+        bool by_year = sort == "year";
+        std::stable_sort(owned.begin(), owned.end(), [by_year](const Car& a, const Car& b) {
             if (upper(a.make) != upper(b.make)) return upper(a.make) < upper(b.make);
-            return *a.year > *b.year;
+            return by_year ? *a.year > *b.year : a.model < b.model;
         });
         for (const auto& c : owned)
             if (std::find(brands.begin(), brands.end(), upper(c.make)) == brands.end()) brands.push_back(upper(c.make));
@@ -152,7 +153,8 @@ struct FakeGame : Screen {
     void point(int x, int y) override { click(x, y); }
     void key(const std::string& name, int times) override {
         keys.push_back({name, times});
-        col0 = std::max(0L, col0 + (name == "right" ? times : -times));
+        long last = std::max(0L, static_cast<long>(cols().size()) - 4);
+        col0 = std::min(last, std::max(0L, col0 + (name == "right" ? times : -times)));
     }
     void wait(double) override {}
 };
@@ -192,17 +194,25 @@ int main(int argc, char** argv) {
     int cases = 0;
     for (const auto& cs : sim["cases"]) {
         ++cases;
-        FakeGame g(cars, cs["start"]);
+        FakeGame g(cars, cs["start"], cs["sort"].get<std::string>());
         Car target = make_car(cs["target"][0], cs["target"][1], cs["target"][2]);
         Result r = jump_to(target, g, true, cs["order"].get<bool>() ? &order : nullptr);
         json got = {{"ok", r.found}, {"msg", r.message}, {"clicked", g.clicked}, {"keys", g.keys},
                     {"tab_clicks", g.tab_clicks}, {"reads", g.reads}};
         json want = {{"ok", cs["ok"]}, {"msg", cs["msg"]}, {"clicked", cs["clicked"]}, {"keys", cs["keys"]},
                      {"tab_clicks", cs["tab_clicks"]}, {"reads", cs["reads"]}};
-        CHECK(got == want, "simulation start=" << cs["start"] << " order=" << cs["order"] << " target=" << cs["target"].dump()
+        CHECK(got == want, "simulation start=" << cs["start"] << " order=" << cs["order"] << " sort=" << cs["sort"] << " target=" << cs["target"].dump()
                                                << "\n  want " << want.dump() << "\n  got  " << got.dump());
     }
+    int n_match = 0;
+    for (const auto& m : d["matches"]) {
+        ++n_match;
+        Card c{m[0], m[1].get<int>(), m[2], 0, 0};
+        bool got = card_matches(c, make_car(m[3], m[4], m[5]));
+        CHECK(got == m[6].get<bool>(), "card_matches" << m.dump());
+    }
     CHECK(std::fabs(ratio("abcd", "bcde") - 0.75) < 1e-9, "ratio(abcd, bcde)");
+    std::cout << n_match << " title matches checked\n";
     std::cout << "jump: 2 fixtures, " << cases << " simulated jumps, " << failures << " failed\n";
     return failures ? 1 : 0;
 }

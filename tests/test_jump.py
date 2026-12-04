@@ -97,11 +97,14 @@ class WindowsOcrFixtureTests(unittest.TestCase):
 class FakeGame:
     """A tiny FH6 car list. Brands wrap around; the selected brand's tab is
     shown second of 6; clicking a tab selects it; the grid shows 4 columns of
-    3 cards starting at the selected brand, newest first."""
+    3 cards starting at the selected brand, newest first (or by name); each
+    arrow press scrolls one column, stopping at the end of the list."""
     W, H = 2560, 1440
 
-    def __init__(self, owned, start=0):
-        self.owned = sorted(owned, key=lambda c: (c.make.upper(), -c.year))
+    def __init__(self, owned, start=0, sort="year"):
+        # Within a brand: newest first, or (like other sort orders) by name.
+        within = (lambda c: -c.year) if sort == "year" else (lambda c: c.model)
+        self.owned = sorted(owned, key=lambda c: (c.make.upper(), within(c)))
         self.brands = sorted({c.make.upper() for c in owned})
         self.sel = start
         self.col0 = None
@@ -161,7 +164,8 @@ class FakeGame:
 
     def key(self, name, times=1):
         self.keys.append((name, times))
-        self.col0 = max(0, self.col0 + (times if name == "right" else -times))
+        last = max(0, len(self._cols()) - 4)
+        self.col0 = min(last, max(0, self.col0 + (times if name == "right" else -times)))
 
     def wait(self, s):
         pass
@@ -232,6 +236,46 @@ class JumpSimulationTests(unittest.TestCase):
         ok, msg = jump_to(target, self.game, order=brands)
         self.assertTrue(ok, msg)
         self.assertLessEqual(self.game.tab_clicks, 3)     # two steps left, then the tab
+
+    def test_list_not_sorted_by_year(self):
+        # Sorted by name, the year doesn't say which way to scroll: the jump
+        # goes to the end of the brand and back. (Vladyslav's BMW M3 miss.)
+        self.game = FakeGame(self.cars, sort="name")
+        target = next(c for c in self.cars if c.make == "BMW" and c.model == "Model 9")
+        ok, msg = jump_to(target, self.game)
+        self.assertTrue(ok, msg)
+
+    def test_not_owned_unsorted_checks_whole_brand(self):
+        self.game = FakeGame(self.cars, sort="name")
+        ok, msg = jump_to(car(2010, "BMW", "Z9"), self.game)
+        self.assertFalse(ok)
+        self.assertIn("isn't in this list", msg)
+
+    def test_started_mid_brand_wrong_guess_turns_back(self):
+        brands = self.order()
+        self.game = FakeGame(self.cars, start=brands.index("BMW"), sort="name")
+        self.game.read(None)          # place the view, then move into the middle of BMW
+        self.game.key("right", 3)
+        target = next(c for c in self.cars if c.make == "BMW" and c.model == "Model 0")
+        ok, msg = jump_to(target, self.game)
+        self.assertTrue(ok, msg)
+
+    def test_blank_read_is_retried(self):
+        real_read = self.game.read
+        calls = []
+
+        def read(img, box=None):
+            calls.append(1)
+            return [] if len(calls) == 1 else real_read(img, box)
+        self.game.read = read
+        ok, msg = jump_to(self.cars[0], self.game)
+        self.assertTrue(ok, msg)
+
+    def test_short_titles_with_ocr_confusions(self):
+        from quicksearch.jump import Card
+        self.assertTrue(card_matches(Card("18", 2015, "BMW", 0, 0), car(2015, "BMW", "i8")))
+        self.assertTrue(card_matches(Card("IX XDRlVE50", 2022, "BMW", 0, 0), car(2022, "BMW", "iX xDrive50")))
+        self.assertFalse(card_matches(Card("M3", 2005, "BMW", 0, 0), car(2005, "BMW", "M5")))
 
     def test_brand_missing(self):
         ok, msg = jump_to(car(2000, "Ferrari", "F50"), self.game)

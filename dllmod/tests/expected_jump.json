@@ -2435,6 +2435,7 @@
    {
     "start": 0,
     "order": false,
+    "sort": "year",
     "target": [
      2020,
      "Abarth",
@@ -2455,6 +2456,7 @@
    {
     "start": 0,
     "order": false,
+    "sort": "year",
     "target": [
      2001,
      "BMW",
@@ -2463,13 +2465,13 @@
     "ok": true,
     "msg": "✓ 2001 BMW Model 19",
     "clicked": [
-     1540,
+     1990,
      811
     ],
     "keys": [
      [
       "right",
-      4
+      3
      ]
     ],
     "tab_clicks": 1,
@@ -2482,6 +2484,7 @@
    {
     "start": 0,
     "order": false,
+    "sort": "year",
     "target": [
      2017,
      "Toyota",
@@ -2503,6 +2506,7 @@
    {
     "start": 0,
     "order": false,
+    "sort": "year",
     "target": [
      1999,
      "BMW",
@@ -2514,15 +2518,30 @@
     "keys": [
      [
       "right",
-      4
+      3
      ],
      [
       "right",
-      4
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
      ]
     ],
     "tab_clicks": 1,
     "reads": [
+     "full",
+     "full",
+     "full",
      "full",
      "full",
      "full",
@@ -2532,6 +2551,7 @@
    {
     "start": 0,
     "order": false,
+    "sort": "year",
     "target": [
      2000,
      "Ferrari",
@@ -2542,8 +2562,8 @@
     "clicked": null,
     "keys": [
      [
-      "right",
-      4
+      "left",
+      3
      ]
     ],
     "tab_clicks": 10,
@@ -2565,6 +2585,7 @@
    {
     "start": 0,
     "order": false,
+    "sort": "year",
     "target": [
      2016,
      "Nissan",
@@ -2589,6 +2610,7 @@
    {
     "start": 0,
     "order": false,
+    "sort": "year",
     "target": [
      2019,
      "Acura",
@@ -2609,6 +2631,7 @@
    {
     "start": 0,
     "order": false,
+    "sort": "year",
     "target": [
      2012,
      "Alfa Romeo",
@@ -2617,13 +2640,13 @@
     "ok": true,
     "msg": "✓ 2012 Alfa Romeo Model 8",
     "clicked": [
-     640,
+     1090,
      1146
     ],
     "keys": [
      [
       "right",
-      4
+      3
      ]
     ],
     "tab_clicks": 0,
@@ -2635,6 +2658,7 @@
    {
     "start": 0,
     "order": true,
+    "sort": "year",
     "target": [
      2020,
      "Abarth",
@@ -2655,6 +2679,7 @@
    {
     "start": 0,
     "order": true,
+    "sort": "year",
     "target": [
      2001,
      "BMW",
@@ -2663,13 +2688,13 @@
     "ok": true,
     "msg": "✓ 2001 BMW Model 19",
     "clicked": [
-     1540,
+     1990,
      811
     ],
     "keys": [
      [
       "right",
-      4
+      3
      ]
     ],
     "tab_clicks": 1,
@@ -2682,6 +2707,7 @@
    {
     "start": 0,
     "order": true,
+    "sort": "year",
     "target": [
      2017,
      "Toyota",
@@ -2703,6 +2729,7 @@
    {
     "start": 0,
     "order": true,
+    "sort": "year",
     "target": [
      1999,
      "BMW",
@@ -2714,15 +2741,30 @@
     "keys": [
      [
       "right",
-      4
+      3
      ],
      [
       "right",
-      4
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
      ]
     ],
     "tab_clicks": 1,
     "reads": [
+     "full",
+     "full",
+     "full",
      "full",
      "full",
      "full",
@@ -2732,6 +2774,7 @@
    {
     "start": 0,
     "order": true,
+    "sort": "year",
     "target": [
      2000,
      "Ferrari",
@@ -2742,8 +2785,8 @@
     "clicked": null,
     "keys": [
      [
-      "right",
-      4
+      "left",
+      3
      ]
     ],
     "tab_clicks": 2,
@@ -2757,6 +2800,7 @@
    {
     "start": 0,
     "order": true,
+    "sort": "year",
     "target": [
      2016,
      "Nissan",
@@ -2781,6 +2825,7 @@
    {
     "start": 0,
     "order": true,
+    "sort": "year",
     "target": [
      2019,
      "Acura",
@@ -2801,6 +2846,7 @@
    {
     "start": 0,
     "order": true,
+    "sort": "year",
     "target": [
      2012,
      "Alfa Romeo",
@@ -2809,13 +2855,222 @@
     "ok": true,
     "msg": "✓ 2012 Alfa Romeo Model 8",
     "clicked": [
-     640,
+     1090,
      1146
     ],
     "keys": [
      [
       "right",
-      4
+      3
+     ]
+    ],
+    "tab_clicks": 0,
+    "reads": [
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 0,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2020,
+     "Abarth",
+     "Model 0"
+    ],
+    "ok": true,
+    "msg": "✓ 2020 Abarth Model 0",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [],
+    "tab_clicks": 0,
+    "reads": [
+     "full"
+    ]
+   },
+   {
+    "start": 0,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2001,
+     "BMW",
+     "Model 19"
+    ],
+    "ok": true,
+    "msg": "✓ 2001 BMW Model 19",
+    "clicked": [
+     1990,
+     1146
+    ],
+    "keys": [],
+    "tab_clicks": 1,
+    "reads": [
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 0,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2017,
+     "Toyota",
+     "Model 3"
+    ],
+    "ok": true,
+    "msg": "✓ 2017 Toyota Model 3",
+    "clicked": [
+     1090,
+     476
+    ],
+    "keys": [],
+    "tab_clicks": 1,
+    "reads": [
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 0,
+    "order": true,
+    "sort": "name",
+    "target": [
+     1999,
+     "BMW",
+     "Z9"
+    ],
+    "ok": false,
+    "msg": "1999 BMW Z9 isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "right",
+      3
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ]
+    ],
+    "tab_clicks": 1,
+    "reads": [
+     "full",
+     "full",
+     "full",
+     "full",
+     "full",
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 0,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2000,
+     "Ferrari",
+     "F50"
+    ],
+    "ok": false,
+    "msg": "2000 Ferrari F50 isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "left",
+      3
+     ]
+    ],
+    "tab_clicks": 2,
+    "reads": [
+     "full",
+     "tabs",
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 0,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2016,
+     "Nissan",
+     "Model 4"
+    ],
+    "ok": true,
+    "msg": "✓ 2016 Nissan Model 4",
+    "clicked": [
+     1090,
+     811
+    ],
+    "keys": [],
+    "tab_clicks": 4,
+    "reads": [
+     "full",
+     "tabs",
+     "tabs",
+     "tabs",
+     "full"
+    ]
+   },
+   {
+    "start": 0,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2019,
+     "Acura",
+     "Model 1"
+    ],
+    "ok": true,
+    "msg": "✓ 2019 Acura Model 1",
+    "clicked": [
+     1090,
+     811
+    ],
+    "keys": [],
+    "tab_clicks": 0,
+    "reads": [
+     "full"
+    ]
+   },
+   {
+    "start": 0,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2012,
+     "Alfa Romeo",
+     "Model 8"
+    ],
+    "ok": true,
+    "msg": "✓ 2012 Alfa Romeo Model 8",
+    "clicked": [
+     1090,
+     1146
+    ],
+    "keys": [
+     [
+      "right",
+      3
      ]
     ],
     "tab_clicks": 0,
@@ -2827,6 +3082,7 @@
    {
     "start": 16,
     "order": false,
+    "sort": "year",
     "target": [
      2020,
      "Abarth",
@@ -2848,6 +3104,7 @@
    {
     "start": 16,
     "order": false,
+    "sort": "year",
     "target": [
      2001,
      "BMW",
@@ -2856,13 +3113,13 @@
     "ok": true,
     "msg": "✓ 2001 BMW Model 19",
     "clicked": [
-     1540,
+     1990,
      811
     ],
     "keys": [
      [
       "right",
-      4
+      3
      ]
     ],
     "tab_clicks": 12,
@@ -2886,6 +3143,7 @@
    {
     "start": 16,
     "order": false,
+    "sort": "year",
     "target": [
      2017,
      "Toyota",
@@ -2906,6 +3164,7 @@
    {
     "start": 16,
     "order": false,
+    "sort": "year",
     "target": [
      1999,
      "BMW",
@@ -2917,11 +3176,23 @@
     "keys": [
      [
       "right",
-      4
+      3
      ],
      [
       "right",
-      4
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
      ]
     ],
     "tab_clicks": 12,
@@ -2940,12 +3211,16 @@
      "tabs",
      "full",
      "full",
+     "full",
+     "full",
+     "full",
      "full"
     ]
    },
    {
     "start": 16,
     "order": false,
+    "sort": "year",
     "target": [
      2000,
      "Ferrari",
@@ -2956,8 +3231,8 @@
     "clicked": null,
     "keys": [
      [
-      "right",
-      4
+      "left",
+      3
      ]
     ],
     "tab_clicks": 9,
@@ -2978,6 +3253,7 @@
    {
     "start": 16,
     "order": false,
+    "sort": "year",
     "target": [
      2016,
      "Nissan",
@@ -3001,6 +3277,7 @@
    {
     "start": 16,
     "order": false,
+    "sort": "year",
     "target": [
      2019,
      "Acura",
@@ -3022,6 +3299,7 @@
    {
     "start": 16,
     "order": false,
+    "sort": "year",
     "target": [
      2012,
      "Alfa Romeo",
@@ -3043,6 +3321,7 @@
    {
     "start": 16,
     "order": true,
+    "sort": "year",
     "target": [
      2020,
      "Abarth",
@@ -3064,6 +3343,7 @@
    {
     "start": 16,
     "order": true,
+    "sort": "year",
     "target": [
      2001,
      "BMW",
@@ -3072,13 +3352,13 @@
     "ok": true,
     "msg": "✓ 2001 BMW Model 19",
     "clicked": [
-     1540,
+     1990,
      811
     ],
     "keys": [
      [
       "right",
-      4
+      3
      ]
     ],
     "tab_clicks": 2,
@@ -3092,6 +3372,7 @@
    {
     "start": 16,
     "order": true,
+    "sort": "year",
     "target": [
      2017,
      "Toyota",
@@ -3112,6 +3393,7 @@
    {
     "start": 16,
     "order": true,
+    "sort": "year",
     "target": [
      1999,
      "BMW",
@@ -3123,11 +3405,23 @@
     "keys": [
      [
       "right",
-      4
+      3
      ],
      [
       "right",
-      4
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
      ]
     ],
     "tab_clicks": 2,
@@ -3136,12 +3430,16 @@
      "tabs",
      "full",
      "full",
+     "full",
+     "full",
+     "full",
      "full"
     ]
    },
    {
     "start": 16,
     "order": true,
+    "sort": "year",
     "target": [
      2000,
      "Ferrari",
@@ -3152,8 +3450,8 @@
     "clicked": null,
     "keys": [
      [
-      "right",
-      4
+      "left",
+      3
      ]
     ],
     "tab_clicks": 2,
@@ -3167,6 +3465,7 @@
    {
     "start": 16,
     "order": true,
+    "sort": "year",
     "target": [
      2016,
      "Nissan",
@@ -3190,6 +3489,7 @@
    {
     "start": 16,
     "order": true,
+    "sort": "year",
     "target": [
      2019,
      "Acura",
@@ -3211,6 +3511,213 @@
    {
     "start": 16,
     "order": true,
+    "sort": "year",
+    "target": [
+     2012,
+     "Alfa Romeo",
+     "Model 8"
+    ],
+    "ok": true,
+    "msg": "✓ 2012 Alfa Romeo Model 8",
+    "clicked": [
+     1540,
+     1146
+    ],
+    "keys": [],
+    "tab_clicks": 1,
+    "reads": [
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 16,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2020,
+     "Abarth",
+     "Model 0"
+    ],
+    "ok": true,
+    "msg": "✓ 2020 Abarth Model 0",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [],
+    "tab_clicks": 1,
+    "reads": [
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 16,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2001,
+     "BMW",
+     "Model 19"
+    ],
+    "ok": true,
+    "msg": "✓ 2001 BMW Model 19",
+    "clicked": [
+     1990,
+     1146
+    ],
+    "keys": [],
+    "tab_clicks": 2,
+    "reads": [
+     "full",
+     "tabs",
+     "full"
+    ]
+   },
+   {
+    "start": 16,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2017,
+     "Toyota",
+     "Model 3"
+    ],
+    "ok": true,
+    "msg": "✓ 2017 Toyota Model 3",
+    "clicked": [
+     1090,
+     476
+    ],
+    "keys": [],
+    "tab_clicks": 0,
+    "reads": [
+     "full"
+    ]
+   },
+   {
+    "start": 16,
+    "order": true,
+    "sort": "name",
+    "target": [
+     1999,
+     "BMW",
+     "Z9"
+    ],
+    "ok": false,
+    "msg": "1999 BMW Z9 isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "right",
+      3
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ]
+    ],
+    "tab_clicks": 2,
+    "reads": [
+     "full",
+     "tabs",
+     "full",
+     "full",
+     "full",
+     "full",
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 16,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2000,
+     "Ferrari",
+     "F50"
+    ],
+    "ok": false,
+    "msg": "2000 Ferrari F50 isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "left",
+      3
+     ]
+    ],
+    "tab_clicks": 2,
+    "reads": [
+     "full",
+     "tabs",
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 16,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2016,
+     "Nissan",
+     "Model 4"
+    ],
+    "ok": true,
+    "msg": "✓ 2016 Nissan Model 4",
+    "clicked": [
+     1090,
+     811
+    ],
+    "keys": [],
+    "tab_clicks": 3,
+    "reads": [
+     "full",
+     "tabs",
+     "tabs",
+     "full"
+    ]
+   },
+   {
+    "start": 16,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2019,
+     "Acura",
+     "Model 1"
+    ],
+    "ok": true,
+    "msg": "✓ 2019 Acura Model 1",
+    "clicked": [
+     640,
+     811
+    ],
+    "keys": [],
+    "tab_clicks": 1,
+    "reads": [
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 16,
+    "order": true,
+    "sort": "name",
     "target": [
      2012,
      "Alfa Romeo",
@@ -3232,6 +3739,7 @@
    {
     "start": 4,
     "order": false,
+    "sort": "year",
     "target": [
      2020,
      "Abarth",
@@ -3256,6 +3764,7 @@
    {
     "start": 4,
     "order": false,
+    "sort": "year",
     "target": [
      2001,
      "BMW",
@@ -3264,13 +3773,13 @@
     "ok": true,
     "msg": "✓ 2001 BMW Model 19",
     "clicked": [
-     1540,
+     1990,
      811
     ],
     "keys": [
      [
       "right",
-      4
+      3
      ]
     ],
     "tab_clicks": 0,
@@ -3282,6 +3791,7 @@
    {
     "start": 4,
     "order": false,
+    "sort": "year",
     "target": [
      2017,
      "Toyota",
@@ -3305,6 +3815,7 @@
    {
     "start": 4,
     "order": false,
+    "sort": "year",
     "target": [
      1999,
      "BMW",
@@ -3316,15 +3827,30 @@
     "keys": [
      [
       "right",
-      4
+      3
      ],
      [
       "right",
-      4
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
      ]
     ],
     "tab_clicks": 0,
     "reads": [
+     "full",
+     "full",
+     "full",
      "full",
      "full",
      "full"
@@ -3333,6 +3859,7 @@
    {
     "start": 4,
     "order": false,
+    "sort": "year",
     "target": [
      2000,
      "Ferrari",
@@ -3343,8 +3870,8 @@
     "clicked": null,
     "keys": [
      [
-      "right",
-      4
+      "left",
+      3
      ]
     ],
     "tab_clicks": 1,
@@ -3357,6 +3884,7 @@
    {
     "start": 4,
     "order": false,
+    "sort": "year",
     "target": [
      2016,
      "Nissan",
@@ -3380,6 +3908,7 @@
    {
     "start": 4,
     "order": false,
+    "sort": "year",
     "target": [
      2019,
      "Acura",
@@ -3403,6 +3932,7 @@
    {
     "start": 4,
     "order": false,
+    "sort": "year",
     "target": [
      2012,
      "Alfa Romeo",
@@ -3425,6 +3955,7 @@
    {
     "start": 4,
     "order": true,
+    "sort": "year",
     "target": [
      2020,
      "Abarth",
@@ -3449,6 +3980,7 @@
    {
     "start": 4,
     "order": true,
+    "sort": "year",
     "target": [
      2001,
      "BMW",
@@ -3457,13 +3989,13 @@
     "ok": true,
     "msg": "✓ 2001 BMW Model 19",
     "clicked": [
-     1540,
+     1990,
      811
     ],
     "keys": [
      [
       "right",
-      4
+      3
      ]
     ],
     "tab_clicks": 0,
@@ -3475,6 +4007,7 @@
    {
     "start": 4,
     "order": true,
+    "sort": "year",
     "target": [
      2017,
      "Toyota",
@@ -3498,6 +4031,7 @@
    {
     "start": 4,
     "order": true,
+    "sort": "year",
     "target": [
      1999,
      "BMW",
@@ -3509,15 +4043,30 @@
     "keys": [
      [
       "right",
-      4
+      3
      ],
      [
       "right",
-      4
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
      ]
     ],
     "tab_clicks": 0,
     "reads": [
+     "full",
+     "full",
+     "full",
      "full",
      "full",
      "full"
@@ -3526,6 +4075,7 @@
    {
     "start": 4,
     "order": true,
+    "sort": "year",
     "target": [
      2000,
      "Ferrari",
@@ -3536,8 +4086,8 @@
     "clicked": null,
     "keys": [
      [
-      "right",
-      4
+      "left",
+      3
      ]
     ],
     "tab_clicks": 1,
@@ -3550,6 +4100,7 @@
    {
     "start": 4,
     "order": true,
+    "sort": "year",
     "target": [
      2016,
      "Nissan",
@@ -3573,6 +4124,7 @@
    {
     "start": 4,
     "order": true,
+    "sort": "year",
     "target": [
      2019,
      "Acura",
@@ -3596,6 +4148,217 @@
    {
     "start": 4,
     "order": true,
+    "sort": "year",
+    "target": [
+     2012,
+     "Alfa Romeo",
+     "Model 8"
+    ],
+    "ok": true,
+    "msg": "✓ 2012 Alfa Romeo Model 8",
+    "clicked": [
+     1540,
+     1146
+    ],
+    "keys": [],
+    "tab_clicks": 2,
+    "reads": [
+     "full",
+     "tabs",
+     "full"
+    ]
+   },
+   {
+    "start": 4,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2020,
+     "Abarth",
+     "Model 0"
+    ],
+    "ok": true,
+    "msg": "✓ 2020 Abarth Model 0",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [],
+    "tab_clicks": 4,
+    "reads": [
+     "full",
+     "tabs",
+     "tabs",
+     "tabs",
+     "full"
+    ]
+   },
+   {
+    "start": 4,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2001,
+     "BMW",
+     "Model 19"
+    ],
+    "ok": true,
+    "msg": "✓ 2001 BMW Model 19",
+    "clicked": [
+     1990,
+     1146
+    ],
+    "keys": [],
+    "tab_clicks": 0,
+    "reads": [
+     "full"
+    ]
+   },
+   {
+    "start": 4,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2017,
+     "Toyota",
+     "Model 3"
+    ],
+    "ok": true,
+    "msg": "✓ 2017 Toyota Model 3",
+    "clicked": [
+     1090,
+     476
+    ],
+    "keys": [],
+    "tab_clicks": 3,
+    "reads": [
+     "full",
+     "tabs",
+     "tabs",
+     "full"
+    ]
+   },
+   {
+    "start": 4,
+    "order": true,
+    "sort": "name",
+    "target": [
+     1999,
+     "BMW",
+     "Z9"
+    ],
+    "ok": false,
+    "msg": "1999 BMW Z9 isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "right",
+      3
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ]
+    ],
+    "tab_clicks": 0,
+    "reads": [
+     "full",
+     "full",
+     "full",
+     "full",
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 4,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2000,
+     "Ferrari",
+     "F50"
+    ],
+    "ok": false,
+    "msg": "2000 Ferrari F50 isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "left",
+      3
+     ]
+    ],
+    "tab_clicks": 1,
+    "reads": [
+     "full",
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 4,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2016,
+     "Nissan",
+     "Model 4"
+    ],
+    "ok": true,
+    "msg": "✓ 2016 Nissan Model 4",
+    "clicked": [
+     1090,
+     811
+    ],
+    "keys": [],
+    "tab_clicks": 3,
+    "reads": [
+     "full",
+     "tabs",
+     "tabs",
+     "full"
+    ]
+   },
+   {
+    "start": 4,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2019,
+     "Acura",
+     "Model 1"
+    ],
+    "ok": true,
+    "msg": "✓ 2019 Acura Model 1",
+    "clicked": [
+     640,
+     811
+    ],
+    "keys": [],
+    "tab_clicks": 3,
+    "reads": [
+     "full",
+     "tabs",
+     "tabs",
+     "full"
+    ]
+   },
+   {
+    "start": 4,
+    "order": true,
+    "sort": "name",
     "target": [
      2012,
      "Alfa Romeo",
@@ -3618,6 +4381,7 @@
    {
     "start": 2,
     "order": false,
+    "sort": "year",
     "target": [
      2020,
      "Abarth",
@@ -3640,6 +4404,7 @@
    {
     "start": 2,
     "order": false,
+    "sort": "year",
     "target": [
      2001,
      "BMW",
@@ -3648,13 +4413,13 @@
     "ok": true,
     "msg": "✓ 2001 BMW Model 19",
     "clicked": [
-     1540,
+     1990,
      811
     ],
     "keys": [
      [
       "right",
-      4
+      3
      ]
     ],
     "tab_clicks": 1,
@@ -3667,6 +4432,7 @@
    {
     "start": 2,
     "order": false,
+    "sort": "year",
     "target": [
      2017,
      "Toyota",
@@ -3691,6 +4457,7 @@
    {
     "start": 2,
     "order": false,
+    "sort": "year",
     "target": [
      1999,
      "BMW",
@@ -3702,15 +4469,30 @@
     "keys": [
      [
       "right",
-      4
+      3
      ],
      [
       "right",
-      4
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
      ]
     ],
     "tab_clicks": 1,
     "reads": [
+     "full",
+     "full",
+     "full",
      "full",
      "full",
      "full",
@@ -3720,6 +4502,7 @@
    {
     "start": 2,
     "order": false,
+    "sort": "year",
     "target": [
      2000,
      "Ferrari",
@@ -3730,8 +4513,8 @@
     "clicked": null,
     "keys": [
      [
-      "right",
-      4
+      "left",
+      3
      ]
     ],
     "tab_clicks": 2,
@@ -3745,6 +4528,7 @@
    {
     "start": 2,
     "order": false,
+    "sort": "year",
     "target": [
      2016,
      "Nissan",
@@ -3768,6 +4552,7 @@
    {
     "start": 2,
     "order": false,
+    "sort": "year",
     "target": [
      2019,
      "Acura",
@@ -3789,6 +4574,7 @@
    {
     "start": 2,
     "order": false,
+    "sort": "year",
     "target": [
      2012,
      "Alfa Romeo",
@@ -3809,6 +4595,7 @@
    {
     "start": 2,
     "order": true,
+    "sort": "year",
     "target": [
      2020,
      "Abarth",
@@ -3831,6 +4618,7 @@
    {
     "start": 2,
     "order": true,
+    "sort": "year",
     "target": [
      2001,
      "BMW",
@@ -3839,13 +4627,13 @@
     "ok": true,
     "msg": "✓ 2001 BMW Model 19",
     "clicked": [
-     1540,
+     1990,
      811
     ],
     "keys": [
      [
       "right",
-      4
+      3
      ]
     ],
     "tab_clicks": 1,
@@ -3858,6 +4646,7 @@
    {
     "start": 2,
     "order": true,
+    "sort": "year",
     "target": [
      2017,
      "Toyota",
@@ -3881,6 +4670,7 @@
    {
     "start": 2,
     "order": true,
+    "sort": "year",
     "target": [
      1999,
      "BMW",
@@ -3892,15 +4682,30 @@
     "keys": [
      [
       "right",
-      4
+      3
      ],
      [
       "right",
-      4
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
      ]
     ],
     "tab_clicks": 1,
     "reads": [
+     "full",
+     "full",
+     "full",
      "full",
      "full",
      "full",
@@ -3910,6 +4715,7 @@
    {
     "start": 2,
     "order": true,
+    "sort": "year",
     "target": [
      2000,
      "Ferrari",
@@ -3920,8 +4726,8 @@
     "clicked": null,
     "keys": [
      [
-      "right",
-      4
+      "left",
+      3
      ]
     ],
     "tab_clicks": 2,
@@ -3935,6 +4741,7 @@
    {
     "start": 2,
     "order": true,
+    "sort": "year",
     "target": [
      2016,
      "Nissan",
@@ -3958,6 +4765,7 @@
    {
     "start": 2,
     "order": true,
+    "sort": "year",
     "target": [
      2019,
      "Acura",
@@ -3979,6 +4787,214 @@
    {
     "start": 2,
     "order": true,
+    "sort": "year",
+    "target": [
+     2012,
+     "Alfa Romeo",
+     "Model 8"
+    ],
+    "ok": true,
+    "msg": "✓ 2012 Alfa Romeo Model 8",
+    "clicked": [
+     1540,
+     1146
+    ],
+    "keys": [],
+    "tab_clicks": 0,
+    "reads": [
+     "full"
+    ]
+   },
+   {
+    "start": 2,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2020,
+     "Abarth",
+     "Model 0"
+    ],
+    "ok": true,
+    "msg": "✓ 2020 Abarth Model 0",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [],
+    "tab_clicks": 2,
+    "reads": [
+     "full",
+     "tabs",
+     "full"
+    ]
+   },
+   {
+    "start": 2,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2001,
+     "BMW",
+     "Model 19"
+    ],
+    "ok": true,
+    "msg": "✓ 2001 BMW Model 19",
+    "clicked": [
+     1990,
+     1146
+    ],
+    "keys": [],
+    "tab_clicks": 1,
+    "reads": [
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 2,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2017,
+     "Toyota",
+     "Model 3"
+    ],
+    "ok": true,
+    "msg": "✓ 2017 Toyota Model 3",
+    "clicked": [
+     1090,
+     476
+    ],
+    "keys": [],
+    "tab_clicks": 3,
+    "reads": [
+     "full",
+     "tabs",
+     "tabs",
+     "full"
+    ]
+   },
+   {
+    "start": 2,
+    "order": true,
+    "sort": "name",
+    "target": [
+     1999,
+     "BMW",
+     "Z9"
+    ],
+    "ok": false,
+    "msg": "1999 BMW Z9 isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "right",
+      3
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ]
+    ],
+    "tab_clicks": 1,
+    "reads": [
+     "full",
+     "full",
+     "full",
+     "full",
+     "full",
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 2,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2000,
+     "Ferrari",
+     "F50"
+    ],
+    "ok": false,
+    "msg": "2000 Ferrari F50 isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "left",
+      3
+     ]
+    ],
+    "tab_clicks": 2,
+    "reads": [
+     "full",
+     "tabs",
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 2,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2016,
+     "Nissan",
+     "Model 4"
+    ],
+    "ok": true,
+    "msg": "✓ 2016 Nissan Model 4",
+    "clicked": [
+     1090,
+     811
+    ],
+    "keys": [],
+    "tab_clicks": 3,
+    "reads": [
+     "full",
+     "tabs",
+     "tabs",
+     "full"
+    ]
+   },
+   {
+    "start": 2,
+    "order": true,
+    "sort": "name",
+    "target": [
+     2019,
+     "Acura",
+     "Model 1"
+    ],
+    "ok": true,
+    "msg": "✓ 2019 Acura Model 1",
+    "clicked": [
+     640,
+     811
+    ],
+    "keys": [],
+    "tab_clicks": 1,
+    "reads": [
+     "full",
+     "full"
+    ]
+   },
+   {
+    "start": 2,
+    "order": true,
+    "sort": "name",
     "target": [
      2012,
      "Alfa Romeo",
@@ -3997,5 +5013,124 @@
     ]
    }
   ]
- }
+ },
+ "matches": [
+  [
+   "18",
+   2015,
+   "BMW",
+   2015,
+   "BMW",
+   "i8",
+   true
+  ],
+  [
+   "IX XDRlVE50",
+   2022,
+   "BMW",
+   2022,
+   "BMW",
+   "iX xDrive50",
+   true
+  ],
+  [
+   "850CSl",
+   1995,
+   "BMW",
+   1995,
+   "BMW",
+   "850CSi",
+   true
+  ],
+  [
+   "M3",
+   2005,
+   "BMW",
+   2005,
+   "BMW",
+   "M5",
+   false
+  ],
+  [
+   "M3",
+   2005,
+   "BMW",
+   2005,
+   "BMW",
+   "M3",
+   true
+  ],
+  [
+   "M3",
+   2008,
+   "BMW",
+   2005,
+   "BMW",
+   "M3",
+   false
+  ],
+  [
+   "GTR",
+   2017,
+   "MERCEDES-AMG",
+   2017,
+   "Mercedes-AMG",
+   "GT R",
+   true
+  ],
+  [
+   "GTS",
+   2015,
+   "MERCEDES-AMG",
+   2017,
+   "Mercedes-AMG",
+   "GT R",
+   false
+  ],
+  [
+   "GT 63 4MATlC+",
+   2024,
+   "MERCEDES-AMG",
+   2024,
+   "Mercedes-AMG",
+   "GT 63 4Matic+",
+   true
+  ],
+  [
+   "GT BLACK SERIES 'WEL...",
+   2020,
+   "MERCEDES-AMG",
+   2020,
+   "Mercedes-AMG",
+   "GT Black Series Welcome Pack",
+   true
+  ],
+  [
+   "u ROADSTER",
+   2019,
+   "BMW",
+   2019,
+   "BMW",
+   "Z4 Roadster",
+   true
+  ],
+  [
+   "SRT-IO",
+   2008,
+   "DODGE",
+   2008,
+   "Dodge",
+   "Viper SRT-10 ACR",
+   false
+  ],
+  [
+   "MЗ",
+   2005,
+   "BMW",
+   2005,
+   "BMW",
+   "M3",
+   true
+  ]
+ ]
 }
