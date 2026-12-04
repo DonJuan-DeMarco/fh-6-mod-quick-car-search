@@ -37,6 +37,11 @@ jobs:
           FH6QS_REQUIRE_OCR: "1"   # the Windows OCR test must run here, not skip
       - run: .\build.bat
         shell: cmd
+      - name: Smoke-test the built exe (data + Windows OCR inside the bundle)
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/FH6QuickSearch/FH6QuickSearch.exe -ArgumentList "--selftest", "$PWD/tests/fh6_mycars.jpg" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content dist/FH6QuickSearch/selftest-error.txt; exit 1 }
       - uses: actions/upload-artifact@v4
         with:
           name: FH6QuickSearch-windows
