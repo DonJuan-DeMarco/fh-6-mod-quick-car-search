@@ -215,6 +215,16 @@ class JumpSimulationTests(unittest.TestCase):
         self.assertTrue(ok, msg)
         self.assertIn("tabs", self.game.reads)
 
+    def test_empty_tab_row_read_falls_back_to_full_read(self):
+        # v0.3.1 bug: the cropped tab-row read came back empty in the game.
+        brands = self.order()
+        self.game = FakeGame(self.cars, start=brands.index("ALFA ROMEO"))
+        real_read = self.game.read
+        self.game.read = lambda img, box=None: [] if box else real_read(img)
+        target = next(c for c in self.cars if c.make == "Nissan")
+        ok, msg = jump_to(target, self.game, order=brands)
+        self.assertTrue(ok, msg)
+
     def test_short_way_left(self):
         brands = self.order()
         self.game = FakeGame(self.cars, start=brands.index("BMW"))

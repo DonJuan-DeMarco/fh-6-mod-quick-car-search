@@ -264,7 +264,8 @@ class Screen(Protocol):
 
 
 def tab_box(w: int, h: int) -> tuple[int, int, int, int]:
-    return (0, int(TAB_Y_RANGE[0] * h), w, int(TAB_Y_RANGE[1] * h))
+    # A little taller than the tab row: OCR reads text better with some margin.
+    return (0, int(0.08 * h), w, int(0.24 * h))
 
 
 def jump_to(car: Car, io: Screen, click_card: bool = True, order: list[str] | None = None,
@@ -284,6 +285,13 @@ def jump_to(car: Car, io: Screen, click_card: bool = True, order: list[str] | No
         if phase == "tabs":
             lines = io.read(img, tab_box(w, h))
             cards = []
+            if not find_tabs(lines, w, h):
+                # The tab row may still be sliding, or the cropped read came
+                # back empty: wait a moment and read the whole screen instead.
+                log("  tab row unreadable, retrying with a full read")
+                io.wait(0.2)
+                img = io.grab()
+                lines = io.read(img)
         else:
             lines = io.read(img)
             cards = find_cards(lines, w, h)
@@ -325,5 +333,5 @@ def jump_to(car: Car, io: Screen, click_card: bool = True, order: list[str] | No
             io.wait(0.35)    # let the grid slide over
         else:
             phase = "tabs"
-            io.wait(0.2)
+            io.wait(0.3)    # let the tab row finish sliding before the next read
     return False, f"Gave up looking for {car.title}"

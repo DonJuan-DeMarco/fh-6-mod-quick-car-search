@@ -47,6 +47,22 @@ class RealOcrTests(unittest.TestCase):
             car = build_index(Car(id="x", make=make, model=model, year=year))
             self.assertTrue([c for c in self.cards if card_matches(c, car)], model)
 
+    def test_cropped_tab_row(self):
+        """What jump reads while moving through brands: only the tab row."""
+        from PIL import Image
+
+        from quicksearch.jump import tab_box
+        from quicksearch.ocr import read_lines
+        img = Image.open(IMG)
+        box = tab_box(*img.size)
+        lines = read_lines(img.crop(box))
+        for ln in lines:
+            ln.y += box[1]
+        tabs = [t.text for t in find_tabs(lines, self.w, self.h)]
+        print("cropped tab row:", tabs)
+        self.assertIn("ALFA ROMEO", tabs)
+        self.assertGreaterEqual(len(tabs), 3)
+
     def test_tabs(self):
         tabs = find_tabs(self.lines, self.w, self.h)
         self.assertEqual(tab_action(tabs, "Acura", self.w, self.h)[0], "click")
