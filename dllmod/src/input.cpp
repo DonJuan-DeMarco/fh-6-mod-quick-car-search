@@ -100,7 +100,12 @@ LRESULT CALLBACK hook_proc(int code, WPARAM wp, LPARAM lp) {
         bool injected = (k->flags & LLKHF_INJECTED) != 0;
         bool is_down = wp == WM_KEYDOWN || wp == WM_SYSKEYDOWN;
         bool is_up = wp == WM_KEYUP || wp == WM_SYSKEYUP;
-        if (!injected && (is_down || is_up) && decide(k->vkCode, is_down)) return 1;
+        if (injected && is_down && g_search_mode.load()) stat(kStatLLInjected);
+        if (!injected && (is_down || is_up)) {
+            bool hide = decide(k->vkCode, is_down);
+            if (is_down && g_search_mode.load()) stat(hide ? kStatLLRouted : kStatLLPassed);
+            if (hide) return 1;
+        }
     }
     return CallNextHookEx(g_hook, code, wp, lp);
 }

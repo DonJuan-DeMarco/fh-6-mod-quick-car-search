@@ -43,6 +43,21 @@ extern std::atomic<bool> g_search_mode;   // keys go to the search, not the game
 bool key_is_held_back(unsigned vk);
 bool any_key_held_back();
 
+// Per-search counters, logged as one line when search ends, to see which
+// path the game reads keys through when one leaks.
+enum Stat {
+    kStatLLRouted,      // low-level hook: key went to the search
+    kStatLLPassed,      // low-level hook: key-down passed on (not a search key)
+    kStatLLInjected,    // low-level hook: injected key-down (we never touch those)
+    kStatDiKbReads,     // DirectInput keyboard reads by the game
+    kStatDiHid,         // DirectInput key presses hidden
+    kStatDiOtherReads,  // DirectInput reads of other devices
+    kStatWin32Hid,      // GetAsyncKeyState / GetKeyState / GetKeyboardState hid a key
+    kStatRawHid,        // Raw Input hid a key
+    kStatCount
+};
+void stat(Stat s, int n = 1);
+
 // ---- GameInput (gameinput.cpp): hide keys from the game's keyboard readings.
 void start_gameinput_hooks();
 void log_input_modules(const char* when);

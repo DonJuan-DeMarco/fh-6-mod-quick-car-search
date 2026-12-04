@@ -36,6 +36,7 @@ bool hide(int vk) { return vk >= 0 && vk < 256 && (g_search_mode.load() || key_i
 bool ours() { return GetCurrentThreadId() == g_keyboard_hook_thread.load(); }
 
 void note(unsigned bit, const char* what) {
+    stat(bit == 8 ? kStatRawHid : kStatWin32Hid);
     if (!(g_logged.fetch_or(bit) & bit)) log("hid a key from the game via %s", what);
 }
 

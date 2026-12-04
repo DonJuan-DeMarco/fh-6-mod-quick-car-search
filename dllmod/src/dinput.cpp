@@ -19,7 +19,7 @@
 
 #include <atomic>
 #include <mutex>
-#include <unordered_map>
+#include <unordered_set>
 
 #include "MinHook.h"
 
@@ -49,21 +49,23 @@ int g_slot_count = 0;
 
 UINT g_dik_to_vk[256];
 std::mutex g_kb_mu;
-std::unordered_map<void*, bool> g_is_keyboard;   // device -> keyboard?
+std::unordered_set<void*> g_seen_keyboards;   // for the log only
 std::atomic<bool> g_logged{false};
 
+// Asked again on every read during search (not cached by address): the game
+// may release a device and get a new one at the same address, e.g. a mouse
+// where a keyboard was, and a stale answer would let keys through.
 bool is_keyboard(void* dev) {
-    {
-        std::lock_guard<std::mutex> lock(g_kb_mu);
-        auto it = g_is_keyboard.find(dev);
-        if (it != g_is_keyboard.end()) return it->second;
-    }
     DIDEVCAPS caps{};
     caps.dwSize = sizeof(caps);
     auto get_caps = reinterpret_cast<GetCapsFn>((*reinterpret_cast<void***>(dev))[kGetCapabilities]);
     bool kb = SUCCEEDED(get_caps(dev, &caps)) && GET_DIDEVICE_TYPE(caps.dwDevType) == DI8DEVTYPE_KEYBOARD;
-    std::lock_guard<std::mutex> lock(g_kb_mu);
-    g_is_keyboard[dev] = kb;
+    stat(kb ? kStatDiKbReads : kStatDiOtherReads);
+    if (kb) {
+        std::lock_guard<std::mutex> lock(g_kb_mu);
+        if (g_seen_keyboards.insert(dev).second && g_seen_keyboards.size() <= 16)
+            log("DirectInput: game keyboard device %p (%zu so far)", dev, g_seen_keyboards.size());
+    }
     return kb;
 }
 
@@ -73,6 +75,7 @@ bool hide_dik(DWORD dik) {
 }
 
 void note() {
+    stat(kStatDiHid);
     if (!g_logged.exchange(true)) log("DirectInput: hid keys from the game (working)");
 }
 

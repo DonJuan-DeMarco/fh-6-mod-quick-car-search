@@ -4,6 +4,7 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <deque>
@@ -267,7 +268,33 @@ std::string read_file(const std::wstring& path) {
     return ss.str();
 }
 
+std::atomic<int> g_stats[kStatCount];
+bool g_was_searching = false;
+int g_session = 0;
+Clock::time_point g_session_start;
+
+// One log line per search, for leak reports.
+void track_session() {
+    bool on = g_search_mode.load();
+    if (on == g_was_searching) return;
+    g_was_searching = on;
+    if (on) {
+        for (auto& v : g_stats) v = 0;
+        g_session_start = Clock::now();
+        ++g_session;
+        return;
+    }
+    double secs = std::chrono::duration<double>(Clock::now() - g_session_start).count();
+    log("search %d (%.1f s): hook routed %d passed %d injected %d | dinput kb reads %d hid %d other reads %d | "
+        "win32 hid %d raw hid %d",
+        g_session, secs, g_stats[kStatLLRouted].load(), g_stats[kStatLLPassed].load(), g_stats[kStatLLInjected].load(),
+        g_stats[kStatDiKbReads].load(), g_stats[kStatDiHid].load(), g_stats[kStatDiOtherReads].load(),
+        g_stats[kStatWin32Hid].load(), g_stats[kStatRawHid].load());
+}
+
 }  // namespace
+
+void stat(Stat s, int n) { g_stats[s].fetch_add(n, std::memory_order_relaxed); }
 
 void post_key_event(KeyEvent kind, char ch, int move) {
     std::lock_guard<std::mutex> lock(g_ev_mu);
@@ -305,8 +332,13 @@ void app_tick() {
         std::lock_guard<std::mutex> lock(g_ev_mu);
         events.swap(g_events);
     }
-    for (const auto& e : events) apply(e);
+    track_session();
+    for (const auto& e : events) {
+        apply(e);
+        track_session();
+    }
     if (g_search_mode && !game_has_focus()) g_search_mode = false;
+    track_session();
     if (!g_search_mode && !g_query.empty()) clear_query();
     auto idle = std::chrono::duration<double>(Clock::now() - g_last_input).count();
     if (!g_query.empty() && idle > config().clear_after_seconds) clear_query();
