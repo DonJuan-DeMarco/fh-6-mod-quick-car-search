@@ -15,11 +15,15 @@ This is a **companion app**, not a game mod. It never touches the game:
 
 So it should carry little anti-cheat risk, but that is our reasoning, not a statement from Playground Games.
 
-**Jump to car:** pressing Enter on a result finds that car in the game's car list. The app takes a screenshot, reads the car cards and brand tabs with Windows' built-in text recognition, and then clicks for you: the brand's tab (going around the wrap-around tab row whichever way is shorter; clicking the right-most tab moves about 4 brands at a time), the arrow keys to scroll through that brand, and finally the car's card. This is simulated mouse and keyboard input in a menu, like a macro; it never touches the game's memory. If the car isn't in the list (e.g. you don't own it) the app says so. The car's name is also copied to the clipboard. Turn it off with `"jump_on_enter": false`, or set `"jump_click": false` to only move the mouse over the card.
+**Jump to car:** pressing Enter on a result finds that car in the game's car list. The app takes a screenshot, reads the car cards and brand tabs with Windows' built-in text recognition, and then uses the game's own menus for you: it reads the sort from the hint bar ("Backspace Jump to ..."), opens the jump panel with Backspace and clicks the car's brand (or its decade when sorted by year), scrolls through that group with the arrow keys and clicks the car's card. When the list is sorted by something a card doesn't show (performance class, value, car type, country, recently added) it first switches the sort to Manufacturer with X. Screens without that hint fall back to clicking through the brand tabs. This is simulated mouse and keyboard input in a menu, like a macro; it never touches the game's memory. If the car isn't in the list (e.g. you don't own it) the app says so. The car's name is also copied to the clipboard. Turn it off with `"jump_on_enter": false`, or set `"jump_click": false` to only move the mouse over the card.
 
 It can't grey out the other cars like Dota does: that would need code inside the game (ban risk).
 
 Jump to car is built from FH6 "My Cars" screenshots at 2560x1440 (16:9). Other screens (Autoshow, Car Collection), sort orders or aspect ratios may need tuning; set `"save_debug_screens": true` and share the `debug` folder plus `quicksearch.log` if it misses.
+
+## In-game version (prototype)
+
+There is also an experimental **in-game** build: a `version.dll` you drop next to `forzahorizon6.exe` that draws the same search inside the game's frame (works in exclusive fullscreen). It loads code into the game, so it carries more ban risk than this app; read [dllmod/INSTALL.txt](dllmod/INSTALL.txt) first. Its releases are tagged `dll-v*`. Details: [dllmod/README.md](dllmod/README.md).
 
 ## Use it
 
@@ -116,7 +120,7 @@ Code layout: `jump.py` (find a car on screen and plan clicks), `ocr.py` (Windows
 ## Not done yet / ideas
 
 - Class badge colours are approximations.
-- Jump to car: only tried against screenshots so far, not live in the game. Use the game's own "Jump to Manufacturer" (Backspace) instead of paging tabs, once we know how it looks.
+- Jump to car: the Sort (X) and Jump (Backspace) menus are built from screenshots and a simulation; not yet tried live.
 - Tray icon, start with Windows, multi-monitor placement.
 
 ## License

@@ -7,8 +7,12 @@ Layout this is built for (FH6 "My Cars", from screenshots):
   * each card starts with the model name, then a "<year> <BRAND>" line.
 
 Steps: screenshot -> OCR -> if the car's card is visible, click it.
-Otherwise click the brand's tab (paging the tab row with the arrows until
-it shows), then step through that brand's cards with the arrow keys.
+Otherwise, when the footer shows the game's "Backspace Jump to ..." hint, use
+the game's own menus: X to sort by manufacturer if the list is grouped by
+something a card can't tell (class, value, ...), Backspace to open the group
+panel and click the car's brand (or decade), then step through that group
+with the arrow keys. Without the hint: click the brand's tab (paging the tab
+row with the arrows until it shows), then step through that brand.
 
 Everything here works on plain data (OCR lines in, actions out), so it can
 be tested against screenshots without the game.
@@ -33,9 +37,10 @@ LEFT_ARROW = (0.074, 0.164)
 RIGHT_ARROW = (0.925, 0.164)
 ROW_PITCH = 0.233               # distance between card rows
 CLICK_BELOW_SUBTITLE = 0.09     # click the car picture, this far under the "<year> <brand>" line
+SCROLL_KEYS = 3                 # arrow presses per scroll: 4 columns show, so each view overlaps the last
 
 _SUB_RE = re.compile(r"^\s*([12]\d{3})\s+(.+?)\s*$")
-_CYRILLIC = str.maketrans("АВСЕНІКМОРТХУаеорсухі", "ABCEHIKMOPTXYaeopcyxi")
+_CYRILLIC = str.maketrans("АВСЕНІКМОРТХУаеорсухіЗз", "ABCEHIKMOPTXYaeopcyxi33")
 
 
 def clean(text: str) -> tuple[str, bool]:
@@ -46,9 +51,15 @@ def clean(text: str) -> tuple[str, bool]:
     return normalize(text), truncated
 
 
+# OCR mixes up these in short titles (i8 -> "18", 850CSi -> "850CSl"); compare
+# both sides with them folded together.
+_FOLD = str.maketrans("ilo", "110")
+
+
 def _same(ocr_text: str, real: str, min_ratio: float = 0.82) -> bool:
     t, truncated = clean(ocr_text)
     r = normalize(real)
+    t, r = t.translate(_FOLD), r.translate(_FOLD)
     if not t:
         return False
     if t == r or t.replace(" ", "") == r.replace(" ", ""):
@@ -268,20 +279,232 @@ def tab_box(w: int, h: int) -> tuple[int, int, int, int]:
     return (0, int(0.08 * h), w, int(0.24 * h))
 
 
+def _flip(d: str) -> str:
+    return "left" if d == "right" else "right"
+
+
+# ---------------------------------------------------------- the game's own menus
+# The footer says how the list is grouped ("Backspace Jump to Manufacturer");
+# Backspace opens a panel of those groups and X opens "Sort Selection".
+FOOTER_Y = 0.88                 # key-hint bar below this
+PANEL_TITLE_Y = (0.12, 0.36)    # the green title bar of a panel / the sort menu
+PANEL_X = (0.12, 0.88)
+PANEL_BOTTOM = 0.86
+PANEL_PAGE = 11                 # arrow presses that scroll a group panel by most of a page
+SORTS = {"manufacturer": "Manufacturer", "class": "Performance Class", "year": "Year", "value": "Value",
+         "type": "Car Type", "country": "Country", "recent": "Recently Added"}
+NATIVE_SORTS = ("manufacturer", "year")   # sorts whose groups we can tell from a card
+
+
+def _starts_like(text: str, label: str) -> bool:
+    t, _ = clean(text)
+    k = normalize(label)
+    return t.startswith(k) or difflib.SequenceMatcher(None, t[:len(k)], k).ratio() >= 0.8
+
+
+def find_sort(lines: list[Line], w: int, h: int) -> str | None:
+    """How the list is grouped, from the footer's 'Jump to ...' hint, or None."""
+    for ln in lines:
+        if ln.cy < FOOTER_Y * h:
+            continue
+        t, _ = clean(ln.text)
+        i = t.find("jump to ")
+        if i < 0:
+            continue
+        rest = t[i + len("jump to "):]
+        for key, label in SORTS.items():
+            if _starts_like(rest, label):
+                return key
+    return None
+
+
+def find_panel(lines: list[Line], w: int, h: int) -> tuple[str | None, list[Line]]:
+    """('sort selection' or a SORTS key, its entries) for an open panel, else (None, [])."""
+    titles = {"sort selection": "Sort Selection", **SORTS}
+    best = None
+    for ln in lines:
+        if not (PANEL_TITLE_Y[0] * h <= ln.cy <= PANEL_TITLE_Y[1] * h and abs(ln.cx - w / 2) < 0.1 * w):
+            continue
+        t, _ = clean(ln.text)
+        for key, label in titles.items():
+            if t == normalize(label):
+                best = (key, ln)
+    if best is None:
+        return None, []
+    key, tl = best
+    cells = [ln for ln in lines if ln is not tl and tl.cy + 0.02 * h < ln.cy < PANEL_BOTTOM * h
+             and PANEL_X[0] * w <= ln.cx <= PANEL_X[1] * w]
+    return key, cells
+
+
+def _best_cell(cells: list[Line], label: str) -> Line | None:
+    hits = [c for c in cells if _same(c.text, label, 0.9)]   # panel text is big and clean
+    if not hits:
+        return None
+    k = normalize(label)
+    return max(hits, key=lambda c: difflib.SequenceMatcher(None, clean(c.text)[0], k).ratio())
+
+
+def _read_panel(io: Screen):
+    img = io.grab()
+    w, h = img.size
+    return find_panel(io.read(img), w, h)
+
+
+def group_label(car: Car, sort: str) -> str:
+    return car.make if sort == "manufacturer" else f"{car.year // 10 * 10}S"
+
+
+def _member(sort: str, car: Car):
+    """(is this card in the car's group?, can we tell for this card?)"""
+    if sort == "manufacturer":
+        return (lambda c: brand_matches(c, car)), (lambda c: bool(c.brand))
+    decade = (car.year or 0) // 10
+    return (lambda c: c.year is not None and c.year // 10 == decade), (lambda c: c.year is not None)
+
+
+def _scan(car: Car, io: Screen, sort: str, click_card: bool, max_steps: int, log) -> tuple[bool, str]:
+    """Right after jumping to the car's group: step right through it (then
+    back left, to be safe) until the car shows up or the group ends."""
+    member, known = _member(sort, car)
+    not_here = f"{car.title} isn't in this list"
+    direction, turned, last_view, blank = "right", False, None, 0
+    for step in range(max_steps):
+        img = io.grab()
+        w, h = img.size
+        cards = find_cards(io.read(img), w, h)
+        log(f"scan {step}: {[c.title + ' / ' + str(c.year) for c in cards]}")
+        if not cards and blank < 2:
+            blank += 1
+            io.wait(0.3)
+            continue
+        hits = sorted((c for c in cards if card_matches(c, car)), key=lambda c: c.year is None)
+        if hits:
+            c = hits[0]
+            (io.click if click_card else io.point)(c.x, c.y)
+            return True, f"✓ {car.title}"
+        mine = [c for c in cards if member(c)]
+        if not mine and last_view is None:
+            return False, not_here       # the group's first view has none of it: it's empty
+        sure = [c for c in cards if known(c)]
+        edge = (sure[-1] if direction == "right" else sure[0]) if sure else None
+        view = [(c.title, c.year) for c in cards]
+        if not mine or edge is None or not member(edge) or view == last_view:
+            if turned:
+                return False, not_here
+            turned = True
+            direction = _flip(direction)
+            log(f"  end of the group reached, turning {direction}")
+        last_view = view
+        io.key(direction, SCROLL_KEYS)
+        io.wait(0.25)
+    return False, f"Gave up looking for {car.title}"
+
+
+def jump_with_menus(car: Car, io: Screen, sort: str, click_card: bool = True, max_steps: int = 60,
+                    log: Callable[[str], None] = lambda s: None) -> tuple[bool, str] | None:
+    """Use the game's Sort (X) and Jump (Backspace) panels. None = the panels
+    didn't show up as expected; the caller falls back to the tab row."""
+    if sort not in NATIVE_SORTS:
+        # Groups like performance class or value can't be told from the car
+        # list's data (upgrades change the class): sort by manufacturer.
+        log(f"  sorted by {SORTS[sort]}; switching to Manufacturer")
+        io.key("x")
+        io.wait(0.4)
+        key, cells = _read_panel(io)
+        cell = _best_cell(cells, "Manufacturer") if key == "sort selection" else None
+        if cell is None:
+            log(f"  sort menu not found (saw {key})")
+            if key:
+                io.key("esc")
+                io.wait(0.3)
+            return None
+        io.click(int(cell.cx), int(cell.cy))
+        io.wait(0.6)
+        sort = "manufacturer"
+    if sort == "year" and not car.year:
+        return None
+    label = group_label(car, sort)
+    io.key("backspace")
+    io.wait(0.4)
+    key, cells = _read_panel(io)
+    if key != sort:
+        log(f"  jump panel not found (saw {key})")
+        if key:
+            io.key("esc")
+            io.wait(0.3)
+        return None
+    for direction in ("down", "up"):
+        seen, still = None, 0
+        for _ in range(14):
+            cell = _best_cell(cells, label)
+            if cell is not None:
+                log(f"  jump panel: {cell.text}")
+                io.click(int(cell.cx), int(cell.cy))
+                io.wait(0.6)
+                return _scan(car, io, sort, click_card, max_steps, log)
+            names = [c.text for c in cells]
+            # The highlight first travels to the edge of the view before the
+            # panel scrolls: only twice the same view means its end.
+            still = still + 1 if names == seen else 0
+            if still >= 2:
+                break
+            seen = names
+            io.key(direction, PANEL_PAGE)
+            io.wait(0.3)
+            key, cells = _read_panel(io)
+    io.key("esc")
+    io.wait(0.3)
+    if sort == "manufacturer":
+        return False, f"No {car.make} cars in this list"
+    return False, f"No cars from the {label.lower()} in this list"
+
+
 def jump_to(car: Car, io: Screen, click_card: bool = True, order: list[str] | None = None,
             max_steps: int = 80, log: Callable[[str], None] = lambda s: None) -> tuple[bool, str]:
     """Drive the car list to `car`. Returns (found, message for the user).
 
     Phase 1 reads the whole screen: maybe the car is already visible.
     Phase 2 reads only the tab row (much faster) while moving it to the brand.
-    Phase 3 reads the whole screen again and scrolls within the brand."""
+    Phase 3 reads the whole screen again and scrolls within the brand: one way
+    until the brand ends, then back the other way, because the list may be
+    sorted by anything (year, PI, name, date bought)."""
     phase = "look"
-    last_scroll = None
+    # First look: the car may be on screen already; the footer tells the sort.
+    img = io.grab()
+    w, h = img.size
+    lines = io.read(img)
+    for _ in range(2):
+        if find_cards(lines, w, h) or find_tabs(lines, w, h):
+            break
+        io.wait(0.3)     # caught a fade or a transition: look again
+        img = io.grab()
+        lines = io.read(img)
+    cards = find_cards(lines, w, h)
+    log(f"look: {[c.title + ' / ' + str(c.year) for c in cards]}")
+    hits = sorted((c for c in cards if card_matches(c, car)), key=lambda c: c.year is None)
+    if hits:
+        c = hits[0]
+        (io.click if click_card else io.point)(c.x, c.y)
+        return True, f"✓ {car.title}"
+    sort = find_sort(lines, w, h)
+    if sort is not None:
+        log(f"  list sorted by {SORTS[sort]}")
+        res = jump_with_menus(car, io, sort, click_card, max_steps, log)
+        if res is not None:
+            return res
+    direction = None          # scrolling within the brand
+    turned = False
+    last_view = None
     last_tabs: list[str] = []
     stalls = 0
+    blank = 0
+    not_here = f"{car.title} isn't in this list"
     for step in range(max_steps):
-        img = io.grab()
-        w, h = img.size
+        reuse = step == 0 and sort is None    # nothing changed since the look above
+        if not reuse:
+            img = io.grab()
+            w, h = img.size
         if phase == "tabs":
             lines = io.read(img, tab_box(w, h))
             cards = []
@@ -293,24 +516,39 @@ def jump_to(car: Car, io: Screen, click_card: bool = True, order: list[str] | No
                 img = io.grab()
                 lines = io.read(img)
         else:
-            lines = io.read(img)
+            if not reuse:
+                lines = io.read(img)
             cards = find_cards(lines, w, h)
             log(f"step {step}: {[c.title + ' / ' + str(c.year) for c in cards]}")
+            if not cards and not find_tabs(lines, w, h) and blank < 2:
+                blank += 1    # caught a fade or a transition: look again
+                io.wait(0.3)
+                continue
             hits = sorted((c for c in cards if card_matches(c, car)), key=lambda c: c.year is None)
             if hits:      # prefer cards whose year was read too
                 c = hits[0]
                 (io.click if click_card else io.point)(c.x, c.y)
                 return True, f"✓ {car.title}"
-            if any(brand_matches(c, car) for c in cards):
-                d = scroll_direction(cards, car)
-                if d is None or (last_scroll and d != last_scroll):
-                    return False, f"{car.title} isn't in this list"
-                last_scroll = d
-                io.key(d, 4)
+            mine = [c for c in cards if brand_matches(c, car)]
+            if mine or direction:
+                if direction is None:
+                    # Right after a tab click the brand starts at the left edge;
+                    # otherwise guess from the years (newest first is the default sort).
+                    direction = "right" if phase == "cards" else (scroll_direction(cards, car) or "right")
+                branded = [c for c in cards if c.brand]
+                edge = (branded[-1] if direction == "right" else branded[0]) if branded else None
+                view = [(c.title, c.year) for c in cards]
+                if not mine or edge is None or not brand_matches(edge, car) or view == last_view:
+                    # This end of the brand (or of the list) is reached.
+                    if turned:
+                        return False, not_here
+                    turned = True
+                    direction = _flip(direction)
+                    log(f"  end of {car.make} reached, turning {direction}")
+                last_view = view
+                io.key(direction, SCROLL_KEYS)
                 io.wait(0.25)
                 continue
-            if last_scroll:   # scrolled out of the brand without finding it
-                return False, f"{car.title} isn't in this list"
         tabs = find_tabs(lines, w, h)
         names = [t.text for t in tabs]
         log(f"  tabs: {names}")
