@@ -11,6 +11,11 @@ on:
   release:
     types: [published]
 
+# Least privilege by default; the build job asks for write only to attach
+# the release zip.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
