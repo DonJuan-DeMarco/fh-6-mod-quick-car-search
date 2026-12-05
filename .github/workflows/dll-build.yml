@@ -35,6 +35,9 @@ jobs:
           Copy-Item data/cars.json "$out/quicksearch/"
           Copy-Item dllmod/config.example.json "$out/quicksearch/"
           Copy-Item dllmod/INSTALL.txt $out/
+          # Licence + third-party notices (MinHook's BSD licence requires them in binary zips)
+          Copy-Item LICENSE "$out/quicksearch/LICENSE.txt"
+          Copy-Item THIRD_PARTY_NOTICES.md "$out/quicksearch/THIRD_PARTY_NOTICES.txt"
       - uses: actions/upload-artifact@v4
         with:
           name: FH6QuickSearch-InGame
