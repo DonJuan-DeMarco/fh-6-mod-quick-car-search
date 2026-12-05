@@ -58,7 +58,7 @@ set_target_properties(quicksearch_dll PROPERTIES OUTPUT_NAME version PREFIX "")
 # C++/WinRT (Windows OCR in ocr.cpp) needs C++20 coroutines.
 set_target_properties(quicksearch_dll PROPERTIES CXX_STANDARD 20)
 # Build id in the log's first line, so we can tell which build a log came from.
-set(QS_VERSION_BASE "0.1.0")
+set(QS_VERSION_BASE "0.2.0")
 execute_process(COMMAND git rev-parse --short HEAD WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
                 OUTPUT_VARIABLE QS_GIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
 if(NOT QS_GIT)
