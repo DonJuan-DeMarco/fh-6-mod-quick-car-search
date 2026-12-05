@@ -5132,5 +5132,1455 @@
    "M3",
    true
   ]
- ]
+ ],
+ "menus": {
+  "cases": [
+   {
+    "sort": "manufacturer",
+    "col0": 0,
+    "target": [
+     1980,
+     "Abarth",
+     "Model 1-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1980 Abarth Model 1-1",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [],
+    "reads": 1,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 0,
+    "target": [
+     1964,
+     "Mercedes-AMG",
+     "Model 59-3"
+    ],
+    "ok": true,
+    "msg": "✓ 1964 Mercedes-AMG Model 59-3",
+    "clicked": [
+     1090,
+     476
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ]
+    ],
+    "reads": 5,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 0,
+    "target": [
+     1976,
+     "Hennessey",
+     "Model 37-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1976 Hennessey Model 37-1",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ]
+    ],
+    "reads": 3,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 0,
+    "target": [
+     1960,
+     "Lucid",
+     "Model 53-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 Lucid Model 53-1",
+    "clicked": [
+     640,
+     811
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ]
+    ],
+    "reads": 5,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 0,
+    "target": [
+     1960,
+     "AMG Transport Dynamics",
+     "Model 0-0"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 AMG Transport Dynamics Model 0-0",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ]
+    ],
+    "reads": 3,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 0,
+    "target": [
+     1960,
+     "AMG Transport Dynamics",
+     "Model 0-0"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 AMG Transport Dynamics Model 0-0",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ]
+    ],
+    "reads": 3,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 0,
+    "target": [
+     1999,
+     "Lotus",
+     "Nope"
+    ],
+    "ok": false,
+    "msg": "1999 Lotus Nope isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "left",
+      3
+     ]
+    ],
+    "reads": 6,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 0,
+    "target": [
+     1999,
+     "Zenvo",
+     "TS1"
+    ],
+    "ok": false,
+    "msg": "No Zenvo cars in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "esc",
+      1
+     ]
+    ],
+    "reads": 10,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 71,
+    "target": [
+     1980,
+     "Abarth",
+     "Model 1-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1980 Abarth Model 1-1",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ]
+    ],
+    "reads": 7,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 71,
+    "target": [
+     1964,
+     "Mercedes-AMG",
+     "Model 59-3"
+    ],
+    "ok": true,
+    "msg": "✓ 1964 Mercedes-AMG Model 59-3",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [],
+    "reads": 1,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 71,
+    "target": [
+     1976,
+     "Hennessey",
+     "Model 37-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1976 Hennessey Model 37-1",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ]
+    ],
+    "reads": 3,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 71,
+    "target": [
+     1960,
+     "Lucid",
+     "Model 53-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 Lucid Model 53-1",
+    "clicked": [
+     640,
+     811
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ]
+    ],
+    "reads": 3,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 71,
+    "target": [
+     1960,
+     "AMG Transport Dynamics",
+     "Model 0-0"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 AMG Transport Dynamics Model 0-0",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ]
+    ],
+    "reads": 7,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 71,
+    "target": [
+     1960,
+     "AMG Transport Dynamics",
+     "Model 0-0"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 AMG Transport Dynamics Model 0-0",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ]
+    ],
+    "reads": 7,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 71,
+    "target": [
+     1999,
+     "Lotus",
+     "Nope"
+    ],
+    "ok": false,
+    "msg": "1999 Lotus Nope isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "left",
+      3
+     ]
+    ],
+    "reads": 4,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "manufacturer",
+    "col0": 71,
+    "target": [
+     1999,
+     "Zenvo",
+     "TS1"
+    ],
+    "ok": false,
+    "msg": "No Zenvo cars in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "esc",
+      1
+     ]
+    ],
+    "reads": 8,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "year",
+    "col0": 0,
+    "target": [
+     1980,
+     "Abarth",
+     "Model 1-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1980 Abarth Model 1-1",
+    "clicked": [
+     1090,
+     476
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "right",
+      3
+     ]
+    ],
+    "reads": 5,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 0,
+    "target": [
+     1964,
+     "Mercedes-AMG",
+     "Model 59-3"
+    ],
+    "ok": true,
+    "msg": "✓ 1964 Mercedes-AMG Model 59-3",
+    "clicked": [
+     1090,
+     811
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "right",
+      3
+     ]
+    ],
+    "reads": 4,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 0,
+    "target": [
+     1976,
+     "Hennessey",
+     "Model 37-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1976 Hennessey Model 37-1",
+    "clicked": [
+     1540,
+     811
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ]
+    ],
+    "reads": 3,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 0,
+    "target": [
+     1960,
+     "Lucid",
+     "Model 53-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 Lucid Model 53-1",
+    "clicked": [
+     1990,
+     1146
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "right",
+      3
+     ]
+    ],
+    "reads": 5,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 0,
+    "target": [
+     1960,
+     "AMG Transport Dynamics",
+     "Model 0-0"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 AMG Transport Dynamics Model 0-0",
+    "clicked": [
+     1990,
+     1146
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "right",
+      3
+     ]
+    ],
+    "reads": 4,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 0,
+    "target": [
+     1960,
+     "AMG Transport Dynamics",
+     "Model 0-0"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 AMG Transport Dynamics Model 0-0",
+    "clicked": [
+     1990,
+     1146
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "right",
+      3
+     ]
+    ],
+    "reads": 4,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 0,
+    "target": [
+     1999,
+     "Lotus",
+     "Nope"
+    ],
+    "ok": false,
+    "msg": "1999 Lotus Nope isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ]
+    ],
+    "reads": 8,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 0,
+    "target": [
+     1999,
+     "Zenvo",
+     "TS1"
+    ],
+    "ok": false,
+    "msg": "1999 Zenvo TS1 isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ]
+    ],
+    "reads": 8,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 71,
+    "target": [
+     1980,
+     "Abarth",
+     "Model 1-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1980 Abarth Model 1-1",
+    "clicked": [
+     1090,
+     476
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "right",
+      3
+     ]
+    ],
+    "reads": 5,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 71,
+    "target": [
+     1964,
+     "Mercedes-AMG",
+     "Model 59-3"
+    ],
+    "ok": true,
+    "msg": "✓ 1964 Mercedes-AMG Model 59-3",
+    "clicked": [
+     640,
+     811
+    ],
+    "keys": [],
+    "reads": 1,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 71,
+    "target": [
+     1976,
+     "Hennessey",
+     "Model 37-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1976 Hennessey Model 37-1",
+    "clicked": [
+     1540,
+     811
+    ],
+    "keys": [
+     [
+      "backspace",
+      1
+     ]
+    ],
+    "reads": 3,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 71,
+    "target": [
+     1960,
+     "Lucid",
+     "Model 53-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 Lucid Model 53-1",
+    "clicked": [
+     1990,
+     1146
+    ],
+    "keys": [],
+    "reads": 1,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 71,
+    "target": [
+     1960,
+     "AMG Transport Dynamics",
+     "Model 0-0"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 AMG Transport Dynamics Model 0-0",
+    "clicked": [
+     1540,
+     1146
+    ],
+    "keys": [],
+    "reads": 1,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 71,
+    "target": [
+     1960,
+     "AMG Transport Dynamics",
+     "Model 0-0"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 AMG Transport Dynamics Model 0-0",
+    "clicked": [
+     1540,
+     1146
+    ],
+    "keys": [],
+    "reads": 1,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 71,
+    "target": [
+     1999,
+     "Lotus",
+     "Nope"
+    ],
+    "ok": false,
+    "msg": "1999 Lotus Nope isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ]
+    ],
+    "reads": 8,
+    "final_sort": "year"
+   },
+   {
+    "sort": "year",
+    "col0": 71,
+    "target": [
+     1999,
+     "Zenvo",
+     "TS1"
+    ],
+    "ok": false,
+    "msg": "1999 Zenvo TS1 isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "backspace",
+      1
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "right",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ],
+     [
+      "left",
+      3
+     ]
+    ],
+    "reads": 8,
+    "final_sort": "year"
+   },
+   {
+    "sort": "class",
+    "col0": 0,
+    "target": [
+     1980,
+     "Abarth",
+     "Model 1-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1980 Abarth Model 1-1",
+    "clicked": [
+     640,
+     1146
+    ],
+    "keys": [],
+    "reads": 1,
+    "final_sort": "class"
+   },
+   {
+    "sort": "class",
+    "col0": 0,
+    "target": [
+     1964,
+     "Mercedes-AMG",
+     "Model 59-3"
+    ],
+    "ok": true,
+    "msg": "✓ 1964 Mercedes-AMG Model 59-3",
+    "clicked": [
+     1090,
+     476
+    ],
+    "keys": [
+     [
+      "x",
+      1
+     ],
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ]
+    ],
+    "reads": 6,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "class",
+    "col0": 0,
+    "target": [
+     1976,
+     "Hennessey",
+     "Model 37-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1976 Hennessey Model 37-1",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [
+     [
+      "x",
+      1
+     ],
+     [
+      "backspace",
+      1
+     ]
+    ],
+    "reads": 4,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "class",
+    "col0": 0,
+    "target": [
+     1960,
+     "Lucid",
+     "Model 53-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 Lucid Model 53-1",
+    "clicked": [
+     640,
+     811
+    ],
+    "keys": [
+     [
+      "x",
+      1
+     ],
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ]
+    ],
+    "reads": 6,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "class",
+    "col0": 0,
+    "target": [
+     1960,
+     "AMG Transport Dynamics",
+     "Model 0-0"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 AMG Transport Dynamics Model 0-0",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [],
+    "reads": 1,
+    "final_sort": "class"
+   },
+   {
+    "sort": "class",
+    "col0": 0,
+    "target": [
+     1960,
+     "AMG Transport Dynamics",
+     "Model 0-0"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 AMG Transport Dynamics Model 0-0",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [],
+    "reads": 1,
+    "final_sort": "class"
+   },
+   {
+    "sort": "class",
+    "col0": 0,
+    "target": [
+     1999,
+     "Lotus",
+     "Nope"
+    ],
+    "ok": false,
+    "msg": "1999 Lotus Nope isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "x",
+      1
+     ],
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "left",
+      3
+     ]
+    ],
+    "reads": 7,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "class",
+    "col0": 0,
+    "target": [
+     1999,
+     "Zenvo",
+     "TS1"
+    ],
+    "ok": false,
+    "msg": "No Zenvo cars in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "x",
+      1
+     ],
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "esc",
+      1
+     ]
+    ],
+    "reads": 11,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "class",
+    "col0": 71,
+    "target": [
+     1980,
+     "Abarth",
+     "Model 1-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1980 Abarth Model 1-1",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [
+     [
+      "x",
+      1
+     ],
+     [
+      "backspace",
+      1
+     ]
+    ],
+    "reads": 4,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "class",
+    "col0": 71,
+    "target": [
+     1964,
+     "Mercedes-AMG",
+     "Model 59-3"
+    ],
+    "ok": true,
+    "msg": "✓ 1964 Mercedes-AMG Model 59-3",
+    "clicked": [
+     640,
+     811
+    ],
+    "keys": [],
+    "reads": 1,
+    "final_sort": "class"
+   },
+   {
+    "sort": "class",
+    "col0": 71,
+    "target": [
+     1976,
+     "Hennessey",
+     "Model 37-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1976 Hennessey Model 37-1",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [
+     [
+      "x",
+      1
+     ],
+     [
+      "backspace",
+      1
+     ]
+    ],
+    "reads": 4,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "class",
+    "col0": 71,
+    "target": [
+     1960,
+     "Lucid",
+     "Model 53-1"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 Lucid Model 53-1",
+    "clicked": [
+     640,
+     811
+    ],
+    "keys": [
+     [
+      "x",
+      1
+     ],
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ]
+    ],
+    "reads": 6,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "class",
+    "col0": 71,
+    "target": [
+     1960,
+     "AMG Transport Dynamics",
+     "Model 0-0"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 AMG Transport Dynamics Model 0-0",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [
+     [
+      "x",
+      1
+     ],
+     [
+      "backspace",
+      1
+     ]
+    ],
+    "reads": 4,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "class",
+    "col0": 71,
+    "target": [
+     1960,
+     "AMG Transport Dynamics",
+     "Model 0-0"
+    ],
+    "ok": true,
+    "msg": "✓ 1960 AMG Transport Dynamics Model 0-0",
+    "clicked": [
+     640,
+     476
+    ],
+    "keys": [
+     [
+      "x",
+      1
+     ],
+     [
+      "backspace",
+      1
+     ]
+    ],
+    "reads": 4,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "class",
+    "col0": 71,
+    "target": [
+     1999,
+     "Lotus",
+     "Nope"
+    ],
+    "ok": false,
+    "msg": "1999 Lotus Nope isn't in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "x",
+      1
+     ],
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "left",
+      3
+     ]
+    ],
+    "reads": 7,
+    "final_sort": "manufacturer"
+   },
+   {
+    "sort": "class",
+    "col0": 71,
+    "target": [
+     1999,
+     "Zenvo",
+     "TS1"
+    ],
+    "ok": false,
+    "msg": "No Zenvo cars in this list",
+    "clicked": null,
+    "keys": [
+     [
+      "x",
+      1
+     ],
+     [
+      "backspace",
+      1
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "down",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "up",
+      11
+     ],
+     [
+      "esc",
+      1
+     ]
+    ],
+    "reads": 11,
+    "final_sort": "manufacturer"
+   }
+  ]
+ }
 }

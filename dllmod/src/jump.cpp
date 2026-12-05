@@ -416,6 +416,254 @@ std::optional<Action> tab_action(const std::vector<Tab>& tabs, const std::string
     return std::nullopt;   // should be between visible tabs but isn't: brand not in this list
 }
 
+// ------------------------------------------------------------------ the game's own menus
+// The footer says how the list is grouped ("Backspace Jump to Manufacturer");
+// Backspace opens a panel of those groups and X opens "Sort Selection".
+namespace {
+
+constexpr double FOOTER_Y = 0.88;
+constexpr double PANEL_TITLE_Y0 = 0.12, PANEL_TITLE_Y1 = 0.36;
+constexpr double PANEL_X0 = 0.12, PANEL_X1 = 0.88;
+constexpr double PANEL_BOTTOM = 0.86;
+constexpr int kPanelPage = 11;   // arrow presses that scroll a group panel by most of a page
+
+const std::vector<std::pair<std::string, std::string>>& sorts() {
+    static const std::vector<std::pair<std::string, std::string>> s = {
+        {"manufacturer", "Manufacturer"}, {"class", "Performance Class"}, {"year", "Year"}, {"value", "Value"},
+        {"type", "Car Type"}, {"country", "Country"}, {"recent", "Recently Added"}};
+    return s;
+}
+
+std::string sort_label(const std::string& key) {
+    for (const auto& [k, l] : sorts())
+        if (k == key) return l;
+    return key;
+}
+
+// First `n` code points of a UTF-8 string (Python's s[:n]).
+std::string prefix_cps(const std::string& s, size_t n) {
+    auto cps = codepoints(s);
+    return join(cps, 0, std::min(n, cps.size()));
+}
+
+bool starts_like(const std::string& text, const std::string& label) {
+    std::string t = clean(text).text;
+    std::string k = normalize(label);
+    if (t.rfind(k, 0) == 0) return true;
+    return ratio(prefix_cps(t, codepoints(k).size()), k) >= 0.8;
+}
+
+struct Panel {
+    std::optional<std::string> key;
+    std::vector<Line> cells;
+};
+
+Panel find_panel_impl(const std::vector<Line>& lines, int w, int h) {
+    std::vector<std::pair<std::string, std::string>> titles = {{"sort selection", "Sort Selection"}};
+    for (const auto& kv : sorts()) titles.push_back(kv);
+    const Line* tl = nullptr;
+    std::string key;
+    for (const auto& ln : lines) {
+        if (!(PANEL_TITLE_Y0 * h <= ln.cy() && ln.cy() <= PANEL_TITLE_Y1 * h && std::fabs(ln.cx() - w / 2.0) < 0.1 * w))
+            continue;
+        std::string t = clean(ln.text).text;
+        for (const auto& [k, label] : titles)
+            if (t == normalize(label)) {
+                tl = &ln;
+                key = k;
+            }
+    }
+    Panel p;
+    if (!tl) return p;
+    p.key = key;
+    for (const auto& ln : lines)
+        if (&ln != tl && tl->cy() + 0.02 * h < ln.cy() && ln.cy() < PANEL_BOTTOM * h && PANEL_X0 * w <= ln.cx() &&
+            ln.cx() <= PANEL_X1 * w)
+            p.cells.push_back(ln);
+    return p;
+}
+
+std::optional<Line> best_cell(const std::vector<Line>& cells, const std::string& label) {
+    std::optional<Line> best;
+    double best_r = -1;
+    std::string k = normalize(label);
+    for (const auto& c : cells) {
+        if (!same(c.text, label, 0.9)) continue;   // panel text is big and clean
+        double r = ratio(clean(c.text).text, k);
+        if (r > best_r) {
+            best = c;
+            best_r = r;
+        }
+    }
+    return best;
+}
+
+Panel read_panel(Screen& io) {
+    int w = 0, h = 0;
+    io.grab(w, h);
+    return find_panel_impl(io.read(nullptr), w, h);
+}
+
+std::string group_label(const Car& car, const std::string& sort) {
+    return sort == "manufacturer" ? car.make : std::to_string(car.year.value_or(0) / 10 * 10) + "S";
+}
+
+std::string seen_cards(const std::vector<Card>& cards) {
+    std::string seen;
+    for (const auto& c : cards) seen += (seen.empty() ? "" : ", ") + c.title + " / " + (c.year ? std::to_string(*c.year) : "?");
+    return seen;
+}
+
+const Card* best_hit(const std::vector<Card>& cards, const Car& car) {
+    const Card* hit = nullptr;
+    for (const auto& c : cards)   // prefer cards whose year was read too
+        if (card_matches(c, car) && (!hit || (!hit->year && c.year))) hit = &c;
+    return hit;
+}
+
+// Right after jumping to the car's group: step right through it (then back
+// left, to be safe) until the car shows up or the group ends.
+Result scan(const Car& car, Screen& io, const std::string& sort, bool click_card, int max_steps,
+            const std::function<void(const std::string&)>& say) {
+    int decade = car.year.value_or(0) / 10;
+    auto member = [&](const Card& c) {
+        if (sort == "manufacturer") return brand_matches(c, car);
+        return c.year.has_value() && *c.year / 10 == decade;
+    };
+    auto known = [&](const Card& c) { return sort == "manufacturer" ? !c.brand.empty() : c.year.has_value(); };
+    const std::string not_here = car_title(car) + " isn't in this list";
+    std::string direction = "right";
+    bool turned = false;
+    std::optional<std::vector<std::pair<std::string, std::optional<int>>>> last_view;
+    int blank = 0;
+    for (int step = 0; step < max_steps; ++step) {
+        int w = 0, h = 0;
+        if (!io.grab(w, h)) return {false, "Couldn't capture the game's picture"};
+        auto cards = find_cards(io.read(nullptr), w, h);
+        say("scan " + std::to_string(step) + ": " + seen_cards(cards));
+        if (cards.empty() && blank < 2) {
+            ++blank;
+            io.wait(0.3);
+            continue;
+        }
+        if (const Card* hit = best_hit(cards, car)) {
+            if (click_card) io.click(hit->x, hit->y);
+            else io.point(hit->x, hit->y);
+            return {true, "\xE2\x9C\x93 " + car_title(car)};
+        }
+        bool mine = std::any_of(cards.begin(), cards.end(), member);
+        if (!mine && !last_view) return {false, not_here};   // the group's first view has none of it
+        const Card* edge = nullptr;
+        for (const auto& c : cards) {
+            if (!known(c)) continue;
+            if (direction == "right" || !edge) edge = &c;
+            if (direction == "left") break;
+        }
+        std::vector<std::pair<std::string, std::optional<int>>> view;
+        for (const auto& c : cards) view.emplace_back(c.title, c.year);
+        if (!mine || !edge || !member(*edge) || (last_view && view == *last_view)) {
+            if (turned) return {false, not_here};
+            turned = true;
+            direction = direction == "right" ? "left" : "right";
+            say("  end of the group reached, turning " + direction);
+        }
+        last_view = view;
+        io.key(direction, kScrollKeys);
+        io.wait(0.25);
+    }
+    return {false, "Gave up looking for " + car_title(car)};
+}
+
+}  // namespace
+
+std::optional<std::string> find_sort(const std::vector<Line>& lines, int w, int h) {
+    (void)w;
+    for (const auto& ln : lines) {
+        if (ln.cy() < FOOTER_Y * h) continue;
+        std::string t = clean(ln.text).text;
+        auto i = t.find("jump to ");
+        if (i == std::string::npos) continue;
+        std::string rest = t.substr(i + 8);
+        for (const auto& [key, label] : sorts())
+            if (starts_like(rest, label)) return key;
+    }
+    return std::nullopt;
+}
+
+std::pair<std::optional<std::string>, std::vector<Line>> find_panel(const std::vector<Line>& lines, int w, int h) {
+    Panel p = find_panel_impl(lines, w, h);
+    return {p.key, p.cells};
+}
+
+std::optional<Result> jump_with_menus(const Car& car, Screen& io, std::string sort, bool click_card, int max_steps,
+                                      const std::function<void(const std::string&)>& log) {
+    auto say = [&](const std::string& s) {
+        if (log) log(s);
+    };
+    if (sort != "manufacturer" && sort != "year") {
+        // Groups like performance class or value can't be told from the car
+        // list's data (upgrades change the class): sort by manufacturer.
+        say("  sorted by " + sort_label(sort) + "; switching to Manufacturer");
+        io.key("x", 1);
+        io.wait(0.4);
+        Panel p = read_panel(io);
+        std::optional<Line> cell;
+        if (p.key == std::optional<std::string>("sort selection")) cell = best_cell(p.cells, "Manufacturer");
+        if (!cell) {
+            say("  sort menu not found");
+            if (p.key) {
+                io.key("esc", 1);
+                io.wait(0.3);
+            }
+            return std::nullopt;
+        }
+        io.click(static_cast<int>(cell->cx()), static_cast<int>(cell->cy()));
+        io.wait(0.6);
+        sort = "manufacturer";
+    }
+    if (sort == "year" && !car.year) return std::nullopt;
+    std::string label = group_label(car, sort);
+    io.key("backspace", 1);
+    io.wait(0.4);
+    Panel p = read_panel(io);
+    if (p.key != std::optional<std::string>(sort)) {
+        say("  jump panel not found");
+        if (p.key) {
+            io.key("esc", 1);
+            io.wait(0.3);
+        }
+        return std::nullopt;
+    }
+    for (const char* direction : {"down", "up"}) {
+        std::optional<std::vector<std::string>> seen;
+        int still = 0;
+        for (int i = 0; i < 14; ++i) {
+            if (auto cell = best_cell(p.cells, label)) {
+                say("  jump panel: " + cell->text);
+                io.click(static_cast<int>(cell->cx()), static_cast<int>(cell->cy()));
+                io.wait(0.6);
+                return scan(car, io, sort, click_card, max_steps, say);
+            }
+            std::vector<std::string> names;
+            for (const auto& c : p.cells) names.push_back(c.text);
+            // The highlight first travels to the edge of the view before the
+            // panel scrolls: only twice the same view means its end.
+            still = (seen && names == *seen) ? still + 1 : 0;
+            if (still >= 2) break;
+            seen = names;
+            io.key(direction, kPanelPage);
+            io.wait(0.3);
+            p = read_panel(io);
+        }
+    }
+    io.key("esc", 1);
+    io.wait(0.3);
+    if (sort == "manufacturer") return Result{false, "No " + car.make + " cars in this list"};
+    std::string lower = label;
+    for (auto& ch : lower) ch = static_cast<char>(tolower(static_cast<unsigned char>(ch)));
+    return Result{false, "No cars from the " + lower + " in this list"};
+}
+
 // ------------------------------------------------------------------ driver
 
 Result jump_to(const Car& car, Screen& io, bool click_card, const std::vector<std::string>* order, int max_steps,
@@ -424,6 +672,30 @@ Result jump_to(const Car& car, Screen& io, bool click_card, const std::vector<st
         if (log) log(s);
     };
     std::string phase = "look";
+    // First look: the car may be on screen already; the footer tells the sort.
+    int w = 0, h = 0;
+    if (!io.grab(w, h)) return {false, "Couldn't capture the game's picture"};
+    std::vector<Line> lines = io.read(nullptr);
+    for (int i = 0; i < 2; ++i) {
+        if (!find_cards(lines, w, h).empty() || !find_tabs(lines, w, h).empty()) break;
+        io.wait(0.3);   // caught a fade or a transition: look again
+        io.grab(w, h);
+        lines = io.read(nullptr);
+    }
+    {
+        auto cards = find_cards(lines, w, h);
+        say("look: " + seen_cards(cards));
+        if (const Card* hit = best_hit(cards, car)) {
+            if (click_card) io.click(hit->x, hit->y);
+            else io.point(hit->x, hit->y);
+            return {true, "\xE2\x9C\x93 " + car_title(car)};
+        }
+    }
+    auto sort = find_sort(lines, w, h);
+    if (sort) {
+        say("  list sorted by " + sort_label(*sort));
+        if (auto res = jump_with_menus(car, io, *sort, click_card, max_steps, log)) return *res;
+    }
     std::optional<std::string> direction;   // scrolling within the brand
     bool turned = false;
     std::optional<std::vector<std::pair<std::string, std::optional<int>>>> last_view;
@@ -432,9 +704,8 @@ Result jump_to(const Car& car, Screen& io, bool click_card, const std::vector<st
     int blank = 0;
     const std::string not_here = car_title(car) + " isn't in this list";
     for (int step = 0; step < max_steps; ++step) {
-        int w = 0, h = 0;
-        if (!io.grab(w, h)) return {false, "Couldn't capture the game's picture"};
-        std::vector<Line> lines;
+        bool reuse = step == 0 && !sort;   // nothing changed since the look above
+        if (!reuse && !io.grab(w, h)) return {false, "Couldn't capture the game's picture"};
         std::vector<Card> cards;
         if (phase == "tabs") {
             int box[4] = {0, static_cast<int>(0.08 * h), w, static_cast<int>(0.24 * h)};
@@ -448,11 +719,9 @@ Result jump_to(const Car& car, Screen& io, bool click_card, const std::vector<st
                 lines = io.read(nullptr);
             }
         } else {
-            lines = io.read(nullptr);
+            if (!reuse) lines = io.read(nullptr);
             cards = find_cards(lines, w, h);
-            std::string seen;
-            for (const auto& c : cards) seen += (seen.empty() ? "" : ", ") + c.title + " / " + (c.year ? std::to_string(*c.year) : "?");
-            say("step " + std::to_string(step) + ": " + seen);
+            say("step " + std::to_string(step) + ": " + seen_cards(cards));
             if (cards.empty() && find_tabs(lines, w, h).empty() && blank < 2) {
                 ++blank;   // caught a fade or a transition: look again
                 io.wait(0.3);

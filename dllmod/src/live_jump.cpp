@@ -156,10 +156,14 @@ struct LiveScreen : jump::Screen {
 
     void key(const std::string& name, int times) override {
         WORD scan = 0;
+        bool extended = true;
         if (name == "left") scan = 0x4B;
         else if (name == "right") scan = 0x4D;
         else if (name == "up") scan = 0x48;
         else if (name == "down") scan = 0x50;
+        else if (name == "backspace") scan = 0x0E, extended = false;   // the game's Jump to ... panel
+        else if (name == "x") scan = 0x2D, extended = false;           // the game's Sort menu
+        else if (name == "esc") scan = 0x01, extended = false;         // close a panel
         else return;
         for (int i = 0; i < times; ++i) {
             if (!game_has_focus()) {
@@ -169,7 +173,7 @@ struct LiveScreen : jump::Screen {
             INPUT in{};
             in.type = INPUT_KEYBOARD;
             in.ki.wScan = scan;
-            in.ki.dwFlags = KEYEVENTF_SCANCODE | KEYEVENTF_EXTENDEDKEY;
+            in.ki.dwFlags = KEYEVENTF_SCANCODE | (extended ? KEYEVENTF_EXTENDEDKEY : 0);
             SendInput(1, &in, sizeof(in));
             Sleep(30);
             in.ki.dwFlags |= KEYEVENTF_KEYUP;

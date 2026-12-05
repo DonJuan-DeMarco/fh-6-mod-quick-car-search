@@ -2,7 +2,9 @@
 // (cards, tabs, tab actions) and the simulated car list from
 // tests/test_jump.py. Expected results come from make_jump_expected.py.
 // Usage: jump_test <expected_jump.json>
+#include <algorithm>
 #include <cmath>
+#include <functional>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -159,6 +161,153 @@ struct FakeGame : Screen {
     void wait(double) override {}
 };
 
+// FH6's car list with its own menus, from tests/test_jump.py (MenuGame).
+struct MenuGame : Screen {
+    std::vector<Car> cars, owned;
+    std::string sort;
+    std::vector<std::string> groups;
+    long col0 = 0;
+    std::string panel;   // "", "sort", "groups"
+    int hl = 0, top = 0;
+    json clicked = nullptr;
+    json keys = json::array();
+    int reads = 0;
+    const std::vector<std::string> sort_menu = {"Manufacturer", "Performance Class", "Year", "Value",
+                                                "Car Type", "Country", "Recently Added"};
+
+    MenuGame(std::vector<Car> c, const std::string& s, long start) : cars(std::move(c)) {
+        set_sort(s);
+        col0 = std::min(start, std::max(0L, static_cast<long>(cols().size()) - 4));
+    }
+    static std::string decade(const Car& c) { return std::to_string(*c.year / 10 * 10) + "S"; }
+    std::string label() const {
+        return sort == "manufacturer" ? "Manufacturer" : sort == "year" ? "Year" : "Performance Class";
+    }
+    void set_sort(const std::string& s) {
+        sort = s;
+        owned = cars;
+        groups.clear();
+        if (s == "manufacturer") {
+            std::stable_sort(owned.begin(), owned.end(), [](const Car& a, const Car& b) {
+                if (upper(a.make) != upper(b.make)) return upper(a.make) < upper(b.make);
+                return *a.year > *b.year;
+            });
+            for (const auto& c : cars) groups.push_back(upper(c.make));
+            std::sort(groups.begin(), groups.end());
+        } else if (s == "year") {
+            std::stable_sort(owned.begin(), owned.end(), [](const Car& a, const Car& b) { return *a.year > *b.year; });
+            for (const auto& c : cars) groups.push_back(decade(c));
+            std::sort(groups.begin(), groups.end(), std::greater<std::string>());
+        } else {
+            std::stable_sort(owned.begin(), owned.end(), [](const Car& a, const Car& b) { return a.model < b.model; });
+            groups = {"X CLASS", "R CLASS", "S2 CLASS", "S1 CLASS", "A CLASS"};
+        }
+        groups.erase(std::unique(groups.begin(), groups.end()), groups.end());
+    }
+    std::string group_of(const Car& c) const {
+        if (sort == "manufacturer") return upper(c.make);
+        if (sort == "year") return decade(c);
+        return "";
+    }
+    std::vector<std::vector<const Car*>> cols() const {
+        std::vector<std::vector<const Car*>> out;
+        std::vector<const Car*> col;
+        std::string last;
+        for (const auto& c : owned) {
+            std::string g = group_of(c);
+            if ((!col.empty() && g != last) || col.size() == 3) {
+                out.push_back(col);
+                col.clear();
+            }
+            col.push_back(&c);
+            last = g;
+        }
+        out.push_back(col);
+        return out;
+    }
+    static Line cell(const std::string& t, int cx, int cy) { return {t, cx - 100, cy - 15, 200, 30}; }
+    bool grab(int& w, int& h) override {
+        w = 2560;
+        h = 1440;
+        return true;
+    }
+    std::vector<Line> read(const int*) override {
+        ++reads;
+        std::vector<Line> lines;
+        if (panel == "sort") {
+            lines.push_back(cell("Sort Selection", 1280, 465));
+            for (size_t i = 0; i < sort_menu.size(); ++i) lines.push_back(cell(sort_menu[i], 1280, 555 + static_cast<int>(i) * 72));
+            return lines;
+        }
+        if (panel == "groups") {
+            lines.push_back(cell(label(), 1280, 285));
+            for (size_t i = 0; i < groups.size(); ++i) {
+                int row = static_cast<int>(i) / 4 - top;
+                if (row >= 0 && row < 12) lines.push_back(cell(groups[i], 567 + static_cast<int>(i % 4) * 469, 375 + row * 72));
+            }
+            return lines;
+        }
+        for (size_t i = 0; i < groups.size() && i < 6; ++i) lines.push_back({groups[i], 330 + static_cast<int>(i) * 350, 225, 150, 25});
+        auto cs = cols();
+        for (long ci = 0; ci < 4 && col0 + ci < static_cast<long>(cs.size()); ++ci) {
+            const auto& colcars = cs[static_cast<size_t>(col0 + ci)];
+            for (size_t ri = 0; ri < colcars.size(); ++ri) {
+                int x = 640 + static_cast<int>(ci) * 450, y = 300 + static_cast<int>(ri) * 335;
+                lines.push_back({upper(colcars[ri]->model), x - 100, y, 200, 29});
+                lines.push_back({std::to_string(*colcars[ri]->year) + " " + upper(colcars[ri]->make), x - 100, y + 35, 200, 24});
+            }
+        }
+        lines.push_back({"Jump to " + label(), 1000, 1335, 400, 30});
+        return lines;
+    }
+    static int pyround(double v) { return static_cast<int>(std::nearbyint(v)); }
+    void click(int x, int y) override {
+        if (panel == "sort") {
+            const std::string& t = sort_menu[static_cast<size_t>(pyround((y - 555) / 72.0))];
+            set_sort(t == "Manufacturer" ? "manufacturer" : t == "Year" ? "year" : "class");
+            col0 = 0;
+            panel.clear();
+        } else if (!panel.empty()) {
+            int i = (pyround((y - 375) / 72.0) + top) * 4 + pyround((x - 567) / 469.0);
+            const std::string g = groups[static_cast<size_t>(i)];
+            auto cs = cols();
+            for (size_t j = 0; j < cs.size(); ++j)
+                if (group_of(*cs[j][0]) == g) {
+                    col0 = static_cast<long>(j);
+                    break;
+                }
+            panel.clear();
+        } else {
+            clicked = json::array({x, y});
+        }
+    }
+    void point(int x, int y) override { click(x, y); }
+    void key(const std::string& name, int times) override {
+        keys.push_back({name, times});
+        if (name == "x" && panel.empty()) {
+            panel = "sort";
+        } else if (name == "backspace" && panel.empty()) {
+            panel = "groups";
+            const Car* first = cols()[static_cast<size_t>(col0)][0];
+            hl = 0;
+            if (sort != "class")
+                hl = static_cast<int>(std::find(groups.begin(), groups.end(), group_of(*first)) - groups.begin());
+            top = std::max(0, hl / 4 - 11);
+        } else if (name == "esc") {
+            panel.clear();
+        } else if (panel == "groups" && (name == "up" || name == "down")) {
+            int rows = (static_cast<int>(groups.size()) + 3) / 4;
+            int r = std::min(rows - 1, std::max(0, hl / 4 + (name == "down" ? times : -times)));
+            hl = r * 4 + hl % 4;
+            top = std::min(std::max(top, r - 11), r);
+        } else if (panel.empty() && (name == "left" || name == "right")) {
+            long last = std::max(0L, static_cast<long>(cols().size()) - 4);
+            col0 = std::min(last, std::max(0L, col0 + (name == "right" ? times : -times)));
+        }
+    }
+    void wait(double) override {}
+};
+
 static std::string slurp(const char* path) {
     std::ifstream f(path, std::ios::binary);
     std::stringstream ss;
@@ -204,6 +353,36 @@ int main(int argc, char** argv) {
         CHECK(got == want, "simulation start=" << cs["start"] << " order=" << cs["order"] << " sort=" << cs["sort"] << " target=" << cs["target"].dump()
                                                << "\n  want " << want.dump() << "\n  got  " << got.dump());
     }
+    // The game's Sort / Jump menus.
+    std::vector<Car> many;
+    {
+        const char* brands[] = {"AMG Transport Dynamics", "Abarth", "Acura", "Alfa Romeo", "Alumicraft", "Apollo", "Ariel",
+            "Aston Martin", "Audi", "Austin-Healey", "Autozam", "BAC", "BMW", "Bentley", "Buick", "Cadillac",
+            "Can-Am", "Casey Currie Motorsports", "Chevrolet", "Citroen", "Datsun", "De Tomaso", "DeBerti",
+            "DeLorean", "Dodge", "Eunos", "Exomotive", "FIAT", "Ferrari", "Ford", "Formula Drift",
+            "Funco Motorsports", "GMC", "GR", "Ginetta", "Gordon Murray Automotive", "HSV", "Hennessey", "Hillman",
+            "Holden", "Honda", "Hyundai", "Jaguar", "Jeep", "Jimco", "KTM", "Koenigsegg", "Lamborghini", "Lancia",
+            "Land Rover", "Lexus", "Lincoln", "Lotus", "Lucid", "MG", "MINI", "Maserati", "Mazda", "McLaren",
+            "Mercedes-AMG"};
+        for (int b = 0; b < 60; ++b)
+            for (int i = 0; i < 1 + b % 4; ++i)
+                many.push_back(make_car(1960 + (b * 7 + i * 13) % 64, brands[b],
+                                        "Model " + std::to_string(b) + "-" + std::to_string(i)));
+    }
+    int n_menu = 0;
+    for (const auto& cs : d["menus"]["cases"]) {
+        ++n_menu;
+        MenuGame g(many, cs["sort"], cs["col0"].get<long>());
+        Car target = make_car(cs["target"][0], cs["target"][1], cs["target"][2]);
+        Result r = jump_to(target, g);
+        json got = {{"ok", r.found}, {"msg", r.message}, {"clicked", g.clicked}, {"keys", g.keys},
+                    {"reads", g.reads}, {"final_sort", g.sort}};
+        json want = {{"ok", cs["ok"]}, {"msg", cs["msg"]}, {"clicked", cs["clicked"]}, {"keys", cs["keys"]},
+                     {"reads", cs["reads"]}, {"final_sort", cs["final_sort"]}};
+        CHECK(got == want, "menus sort=" << cs["sort"] << " col0=" << cs["col0"] << " target=" << cs["target"].dump()
+                                         << "\n  want " << want.dump() << "\n  got  " << got.dump());
+    }
+    std::cout << n_menu << " jumps with the game's menus\n";
     int n_match = 0;
     for (const auto& m : d["matches"]) {
         ++n_match;

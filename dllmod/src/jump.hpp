@@ -61,7 +61,7 @@ struct Screen {
     virtual std::vector<Line> read(const int* box) = 0;
     virtual void click(int x, int y) = 0;
     virtual void point(int x, int y) = 0;
-    virtual void key(const std::string& name, int times) = 0;   // "left" / "right"
+    virtual void key(const std::string& name, int times) = 0;   // left right up down backspace x esc
     virtual void wait(double seconds) = 0;
 };
 
@@ -69,6 +69,17 @@ struct Result {
     bool found;
     std::string message;
 };
+
+// How the list is grouped, from the footer's "Jump to ..." hint:
+// manufacturer, class, year, value, type, country, recent.
+std::optional<std::string> find_sort(const std::vector<Line>& lines, int w, int h);
+// An open panel: "sort selection" or a sort key, and its entries.
+std::pair<std::optional<std::string>, std::vector<Line>> find_panel(const std::vector<Line>& lines, int w, int h);
+// Jump with the game's Sort (X) and Jump (Backspace) panels; nullopt = they
+// didn't show up, fall back to the tab row.
+std::optional<Result> jump_with_menus(const Car& car, Screen& io, std::string sort, bool click_card = true,
+                                      int max_steps = 60,
+                                      const std::function<void(const std::string&)>& log = nullptr);
 
 Result jump_to(const Car& car, Screen& io, bool click_card = true, const std::vector<std::string>* order = nullptr,
                int max_steps = 80, const std::function<void(const std::string&)>& log = nullptr);

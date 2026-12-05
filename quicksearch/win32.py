@@ -173,7 +173,8 @@ KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x0001, 0x0002, 0x0
 
 # name -> (scan code, extended)
 SCANCODES = {"left": (0x4B, True), "right": (0x4D, True), "up": (0x48, True),
-             "down": (0x50, True), "enter": (0x1C, False)}
+             "down": (0x50, True), "enter": (0x1C, False), "backspace": (0x0E, False),
+             "x": (0x2D, False), "esc": (0x01, False)}
 
 if IS_WINDOWS:
     class MOUSEINPUT(ctypes.Structure):

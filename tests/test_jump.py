@@ -2,8 +2,8 @@ import json
 import unittest
 from pathlib import Path
 
-from quicksearch.jump import (card_matches, find_cards, find_tabs, jump_to,
-                              tab_action)
+from quicksearch.jump import (card_matches, find_cards, find_panel, find_sort, find_tabs,
+                              jump_to, tab_action)
 from quicksearch.ocr import Line, Word, group_lines
 from quicksearch.search import Car, build_index
 
@@ -169,6 +169,209 @@ class FakeGame:
 
     def wait(self, s):
         pass
+
+
+class MenuGame:
+    """FH6's car list with its own menus: the footer names the sort
+    ("Jump to ..."), Backspace opens a 4-wide panel of groups (12 rows show;
+    arrows move the highlight, the view follows it), X opens Sort Selection,
+    clicking an entry picks it. Sorts: manufacturer, year (by decade, newest
+    first), class (no grouping a card shows; here simply by model name)."""
+    W, H = 2560, 1440
+    LABELS = {"manufacturer": "Manufacturer", "year": "Year", "class": "Performance Class"}
+    SORT_MENU = ["Manufacturer", "Performance Class", "Year", "Value", "Car Type", "Country", "Recently Added"]
+
+    def __init__(self, owned, sort="manufacturer", col0=0):
+        self.cars = list(owned)
+        self.set_sort(sort)
+        self.col0 = min(col0, max(0, len(self._cols()) - 4))
+        self.panel = None        # None, "sort", or a group panel
+        self.hl = 0              # highlighted entry in a group panel
+        self.top = 0             # first visible row
+        self.clicked = None
+        self.keys = []
+        self.reads = 0
+
+    class Img:
+        size = (2560, 1440)
+
+    def set_sort(self, sort):
+        self.sort = sort
+        if sort == "manufacturer":
+            self.owned = sorted(self.cars, key=lambda c: (c.make.upper(), -c.year))
+            self.groups = sorted({c.make.upper() for c in self.cars})
+        elif sort == "year":
+            self.owned = sorted(self.cars, key=lambda c: -c.year)
+            self.groups = sorted({f"{c.year // 10 * 10}S" for c in self.cars}, reverse=True)
+        else:
+            self.owned = sorted(self.cars, key=lambda c: c.model)
+            self.groups = ["X CLASS", "R CLASS", "S2 CLASS", "S1 CLASS", "A CLASS"]
+
+    def group_of(self, c):
+        if self.sort == "manufacturer":
+            return c.make.upper()
+        if self.sort == "year":
+            return f"{c.year // 10 * 10}S"
+        return ""
+
+    def _cols(self):
+        cols, col, last = [], [], None
+        for c in self.owned:
+            g = self.group_of(c)
+            if (col and g != last) or len(col) == 3:
+                cols.append(col)
+                col = []
+            col.append(c)
+            last = g
+        cols.append(col)
+        return cols
+
+    def grab(self):
+        return self.Img()
+
+    @staticmethod
+    def cell(text, cx, cy):
+        return Line(text, cx - 100, cy - 15, 200, 30)
+
+    def read(self, img, box=None):
+        self.reads += 1
+        if self.panel == "sort":
+            return [self.cell("Sort Selection", 1280, 465)] + [
+                self.cell(t, 1280, 555 + i * 72) for i, t in enumerate(self.SORT_MENU)]
+        if self.panel:
+            lines = [self.cell(self.LABELS[self.sort], 1280, 285)]
+            for i, g in enumerate(self.groups):
+                row = i // 4 - self.top
+                if 0 <= row < 12:
+                    lines.append(self.cell(g, 567 + (i % 4) * 469, 375 + row * 72))
+            return lines
+        lines = [Line(g, 330 + i * 350, 225, 150, 25) for i, g in enumerate(self.groups[:6])]
+        for ci, colcars in enumerate(self._cols()[self.col0:self.col0 + 4]):
+            for ri, c in enumerate(colcars):
+                x, y = 640 + ci * 450, 300 + ri * 335
+                lines.append(Line(c.model.upper(), x - 100, y, 200, 29))
+                lines.append(Line(f"{c.year} {c.make.upper()}", x - 100, y + 35, 200, 24))
+        lines.append(Line(f"Jump to {self.LABELS[self.sort]}", 1000, 1335, 400, 30))
+        return lines
+
+    def click(self, x, y):
+        if self.panel == "sort":
+            i = round((y - 555) / 72)
+            self.set_sort({"Manufacturer": "manufacturer", "Year": "year"}.get(self.SORT_MENU[i], "class"))
+            self.col0 = 0
+            self.panel = None
+        elif self.panel:
+            i = (round((y - 375) / 72) + self.top) * 4 + round((x - 567) / 469)
+            g = self.groups[i]
+            self.col0 = next(j for j, col in enumerate(self._cols()) if self.group_of(col[0]) == g)
+            self.panel = None
+        else:
+            self.clicked = (x, y)
+
+    point = click
+
+    def key(self, name, times=1):
+        self.keys.append((name, times))
+        if name == "x" and not self.panel:
+            self.panel = "sort"
+        elif name == "backspace" and not self.panel:
+            self.panel = "groups"
+            first = self._cols()[self.col0][0]
+            self.hl = self.groups.index(self.group_of(first)) if self.sort != "class" else 0
+            self.top = max(0, self.hl // 4 - 11)
+        elif name == "esc":
+            self.panel = None
+        elif self.panel == "groups" and name in ("up", "down"):
+            rows = (len(self.groups) + 3) // 4
+            r = min(rows - 1, max(0, self.hl // 4 + (times if name == "down" else -times)))
+            self.hl = r * 4 + self.hl % 4
+            self.top = min(max(self.top, r - 11), r)
+        elif not self.panel and name in ("left", "right"):
+            last = max(0, len(self._cols()) - 4)
+            self.col0 = min(last, max(0, self.col0 + (times if name == "right" else -times)))
+
+    def wait(self, s):
+        pass
+
+
+BRANDS = ["AMG Transport Dynamics", "Abarth", "Acura", "Alfa Romeo", "Alumicraft", "Apollo", "Ariel",
+          "Aston Martin", "Audi", "Austin-Healey", "Autozam", "BAC", "BMW", "Bentley", "Buick", "Cadillac",
+          "Can-Am", "Casey Currie Motorsports", "Chevrolet", "Citroen", "Datsun", "De Tomaso", "DeBerti",
+          "DeLorean", "Dodge", "Eunos", "Exomotive", "FIAT", "Ferrari", "Ford", "Formula Drift",
+          "Funco Motorsports", "GMC", "GR", "Ginetta", "Gordon Murray Automotive", "HSV", "Hennessey", "Hillman",
+          "Holden", "Honda", "Hyundai", "Jaguar", "Jeep", "Jimco", "KTM", "Koenigsegg", "Lamborghini", "Lancia",
+          "Land Rover", "Lexus", "Lincoln", "Lotus", "Lucid", "MG", "MINI", "Maserati", "Mazda", "McLaren",
+          "Mercedes-AMG"]
+
+
+def many_brands():
+    """60 real brand names (the panel needs scrolling), 1-4 cars each, years spread out."""
+    cars = []
+    for b, name in enumerate(BRANDS):
+        for i in range(1 + b % 4):
+            cars.append(car(1960 + (b * 7 + i * 13) % 64, name, f"Model {b}-{i}"))
+    return cars
+
+
+class MenuJumpTests(unittest.TestCase):
+    def setUp(self):
+        self.cars = many_brands()
+
+    def pick(self, make, i=0):
+        return [c for c in self.cars if c.make == make][i]
+
+    def test_footer_and_panels_are_read(self):
+        g = MenuGame(self.cars)
+        self.assertEqual(find_sort(g.read(None), 2560, 1440), "manufacturer")
+        g.key("backspace")
+        key, cells = find_panel(g.read(None), 2560, 1440)
+        self.assertEqual(key, "manufacturer")
+        self.assertEqual(len(cells), 48)
+        g.key("esc")
+        g.key("x")
+        key, cells = find_panel(g.read(None), 2560, 1440)
+        self.assertEqual(key, "sort selection")
+        self.assertEqual(len(cells), 7)
+
+    def test_manufacturer_panel_far_down(self):
+        g = MenuGame(self.cars)
+        target = self.pick("Mercedes-AMG", 3)
+        ok, msg = jump_to(target, g)
+        self.assertTrue(ok, msg)
+        self.assertIn(("backspace", 1), g.keys)
+        self.assertIn(("down", 11), g.keys)       # scrolled the panel
+
+    def test_manufacturer_panel_far_up(self):
+        g = MenuGame(self.cars, col0=len(MenuGame(self.cars)._cols()) - 4)
+        ok, msg = jump_to(self.pick("Abarth"), g)
+        self.assertTrue(ok, msg)
+
+    def test_year_sort_jumps_to_decade(self):
+        g = MenuGame(self.cars, sort="year")
+        target = min(self.cars, key=lambda c: c.year)
+        ok, msg = jump_to(target, g)
+        self.assertTrue(ok, msg)
+        self.assertNotIn(("x", 1), g.keys)
+
+    def test_class_sort_switches_to_manufacturer(self):
+        g = MenuGame(self.cars, sort="class")
+        ok, msg = jump_to(self.pick("Hennessey", 1), g)
+        self.assertTrue(ok, msg)
+        self.assertIn(("x", 1), g.keys)
+        self.assertEqual(g.sort, "manufacturer")
+
+    def test_not_owned_in_owned_brand(self):
+        g = MenuGame(self.cars)
+        ok, msg = jump_to(car(1999, "Lotus", "Nope"), g)
+        self.assertFalse(ok)
+        self.assertIn("isn't in this list", msg)
+
+    def test_brand_not_owned_closes_panel(self):
+        g = MenuGame(self.cars)
+        ok, msg = jump_to(car(1999, "Zenvo", "TS1"), g)
+        self.assertFalse(ok)
+        self.assertIn("No Zenvo cars", msg)
+        self.assertIsNone(g.panel)
 
 
 class JumpSimulationTests(unittest.TestCase):

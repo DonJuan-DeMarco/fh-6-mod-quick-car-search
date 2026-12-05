@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from quicksearch.jump import Card, card_matches, find_cards, find_tabs, jump_to, tab_action  # noqa: E402
 from quicksearch.ocr import Line, Word, group_lines  # noqa: E402
-from tests.test_jump import FakeGame, car  # noqa: E402
+from tests.test_jump import FakeGame, MenuGame, car, many_brands  # noqa: E402
 
 MAKES = ["Acura", "Alfa Romeo", "Abarth", "BMW", "AMG Transport Dynamics", "Aston Martin",
          "Zenvo", "Audi", "Ford", "Toyota", "Lamborghini"]
@@ -71,6 +71,28 @@ MATCHES = [("18", 2015, "BMW", 2015, "BMW", "i8"), ("IX XDRlVE50", 2022, "BMW", 
            ("MЗ", 2005, "BMW", 2005, "BMW", "M3")]
 
 
+def menu_sims():
+    """The game's own Sort (X) / Jump (Backspace) menus (MenuGame)."""
+    cars = many_brands()
+    last = len(MenuGame(cars)._cols()) - 4
+    by_make = {}
+    for c in cars:
+        by_make.setdefault(c.make, []).append(c)
+    targets = [by_make["Abarth"][1], by_make["Mercedes-AMG"][3], by_make["Hennessey"][1], by_make["Lucid"][1],
+               by_make["AMG Transport Dynamics"][0], min(cars, key=lambda c: c.year), car(1999, "Lotus", "Nope"),
+               car(1999, "Zenvo", "TS1")]
+    cases = []
+    for sort in ("manufacturer", "year", "class"):
+        for col0 in (0, last):
+            for t in targets:
+                g = MenuGame(cars, sort=sort, col0=col0)
+                ok, msg = jump_to(t, g)
+                cases.append({"sort": sort, "col0": col0, "target": [t.year, t.make, t.model], "ok": ok, "msg": msg,
+                              "clicked": list(g.clicked) if g.clicked else None,
+                              "keys": [list(k) for k in g.keys], "reads": g.reads, "final_sort": g.sort})
+    return {"cases": cases}
+
+
 def matches():
     return [[t, y, b, cy, m, mo, card_matches(Card(t, y, b, 0, 0), car(cy, m, mo))] for t, y, b, cy, m, mo in MATCHES]
 
@@ -87,6 +109,7 @@ def main():
         "winocr_fixture": {"size": [w2, h2], **fixture([Line(*x) for x in d2["lines"]], w2, h2)},
         "simulation": sims(),
         "matches": matches(),
+        "menus": menu_sims(),
     }
     path = Path(__file__).with_name("expected_jump.json")
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
