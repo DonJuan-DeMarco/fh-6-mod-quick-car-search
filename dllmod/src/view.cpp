@@ -39,6 +39,48 @@ Box picture_box(const jump::Card& card, int w, int h) {
     return b;
 }
 
+std::vector<jump::Line> add_missing_titles(const std::vector<jump::Line>& lines, int w, int h,
+                                           const std::vector<Car>* cars,
+                                           const std::function<std::string(const int* box)>& reread) {
+    std::vector<jump::Line> out = lines;
+    for (const auto& sub : lines) {
+        int year = 0;
+        std::string brand;
+        if (!jump::is_subtitle(sub.text, &year, &brand)) continue;
+        if (!(jump::kCardArea[0] * w <= sub.cx() && sub.cx() <= jump::kCardArea[2] * w)) continue;
+        if (!(jump::kCardArea[1] * h <= sub.cy() && sub.cy() <= jump::kCardArea[3] * h)) continue;
+        bool titled = false;   // the same test find_cards uses to pair a title with its subtitle
+        for (const auto& t : lines) {
+            if (&t == &sub) continue;
+            double dy = sub.cy() - t.cy();
+            if (dy < 0.3 * sub.h || dy > 3.0 * sub.h) continue;
+            if (std::fabs(t.cx() - sub.cx()) > std::max(t.w, sub.w) * 0.6 + 0.02 * w) continue;
+            titled = true;
+            break;
+        }
+        if (titled) continue;
+        int th = std::max(8, static_cast<int>(sub.h * 1.6));
+        int box[4] = {static_cast<int>(sub.cx() - 0.08 * w), sub.y - static_cast<int>(sub.h * 2.4),
+                      static_cast<int>(sub.cx() + 0.08 * w), sub.y};
+        std::string title = reread ? reread(box) : std::string();
+        if (title.empty() && cars) {
+            jump::Card probe{"", year, brand, 0, 0};
+            const Car* only = nullptr;
+            int n = 0;
+            for (const auto& c : *cars)
+                if (c.year && *c.year == year && jump::brand_matches(probe, c)) {
+                    only = &c;
+                    ++n;
+                }
+            if (n == 1) title = only->model;
+        }
+        if (title.empty()) continue;
+        int tw = std::max(sub.w / 2, static_cast<int>(title.size()) * th / 2);
+        out.push_back({title, static_cast<int>(sub.cx()) - tw / 2, sub.y - static_cast<int>(sub.h * 1.5), tw, th});
+    }
+    return out;
+}
+
 const Car* identify(const jump::Card& card, const std::vector<Car>& cars) {
     std::vector<const Car*> hits;
     for (const auto& c : cars)

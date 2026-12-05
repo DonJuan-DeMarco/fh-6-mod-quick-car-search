@@ -46,6 +46,10 @@ struct Action {
 double ratio(const std::string& a, const std::string& b);
 
 std::vector<Line> group_lines(std::vector<Word> words);
+// A card's grey "<year> <BRAND>" line.
+bool is_subtitle(const std::string& text, int* year = nullptr, std::string* brand = nullptr);
+// Card area of the screen, as fractions (x0, y0, x1, y1).
+extern const double kCardArea[4];
 std::vector<Card> find_cards(const std::vector<Line>& lines, int w, int h);
 std::vector<Tab> find_tabs(const std::vector<Line>& lines, int w, int h);
 bool card_matches(const Card& card, const Car& car);

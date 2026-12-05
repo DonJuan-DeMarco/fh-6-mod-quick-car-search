@@ -73,7 +73,7 @@ void ocr_thread_end() {
     winrt::uninit_apartment();
 }
 
-std::vector<jump::Word> ocr_words(const Frame& frame, const int* box) {
+std::vector<jump::Word> ocr_words(const Frame& frame, const int* box, double zoom) {
     if (!t_engine) throw std::runtime_error("OCR not started");
     int x0 = 0, y0 = 0, x1 = frame.w, y1 = frame.h;
     if (box) {
@@ -90,7 +90,7 @@ std::vector<jump::Word> ocr_words(const Frame& frame, const int* box) {
         max_dim = static_cast<double>(wo::OcrEngine::MaxImageDimension());
     } catch (...) {
     }
-    double scale = std::min(1.0, max_dim / std::max(sw, sh));
+    double scale = std::min(std::max(1.0, zoom), max_dim / std::max(sw, sh));
     int dw = std::max(1, static_cast<int>(sw * scale)), dh = std::max(1, static_cast<int>(sh * scale));
     std::vector<std::uint8_t> px(static_cast<size_t>(dw) * dh * 4);
     for (int y = 0; y < dh; ++y) {
@@ -143,7 +143,7 @@ bool ocr_thread_begin(std::string& error) {
     return false;
 }
 void ocr_thread_end() {}
-std::vector<jump::Word> ocr_words(const Frame&, const int*) { throw std::runtime_error("no OCR in this build"); }
+std::vector<jump::Word> ocr_words(const Frame&, const int*, double) { throw std::runtime_error("no OCR in this build"); }
 
 #endif
 

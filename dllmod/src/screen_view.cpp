@@ -11,6 +11,7 @@
 #include <iterator>
 #include <map>
 #include <mutex>
+#include <set>
 
 #include "ocr.hpp"
 
@@ -20,8 +21,8 @@ namespace {
 std::mutex g_mu;
 std::shared_ptr<const ScreenView> g_view;
 std::map<std::string, std::shared_ptr<const view::Image>> g_thumbs;
+std::set<std::string> g_not_on_disk;   // looked for once, not there
 const std::vector<Car>* g_cars = nullptr;
-bool g_disk_loaded = false;
 std::atomic<int> g_want{0};
 std::atomic<bool> g_running{false};
 
@@ -38,20 +39,43 @@ std::wstring file_for(const std::string& id) {
     return thumbs_dir() + L"\\" + name + L".bmp";
 }
 
-void load_disk_cache() {
-    if (!g_cars) return;
-    int n = 0;
-    for (const auto& car : *g_cars) {
-        std::ifstream f(std::filesystem::path(file_for(car.id)), std::ios::binary);
-        if (!f) continue;
-        std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-        auto img = std::make_shared<view::Image>();
-        if (!view::from_bmp(bytes, *img)) continue;
+// From the disk cache; pictures from older builds (another size) don't count.
+std::shared_ptr<const view::Image> load_thumb(const std::string& id) {
+    std::ifstream f(std::filesystem::path(file_for(id)), std::ios::binary);
+    if (!f) return nullptr;
+    std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    auto img = std::make_shared<view::Image>();
+    if (!view::from_bmp(bytes, *img) || img->w != view::kThumbW || img->h != view::kThumbH) return nullptr;
+    return img;
+}
+
+bool have_thumb(const std::string& id) {
+    {
         std::lock_guard<std::mutex> lock(g_mu);
-        g_thumbs.emplace(car.id, std::move(img));
-        ++n;
+        if (g_thumbs.count(id)) return true;
     }
-    log("thumbnails: %d cached", n);
+    return load_thumb(id) != nullptr;
+}
+
+// The title Windows OCR left out, read again from just its box, enlarged.
+std::string reread_title(const Frame& f, const int* box) {
+    try {
+        auto words = ocr_words(f, box, 3.0);
+        std::string t;
+        for (const auto& w : words) t += (t.empty() ? "" : " ") + w.text;
+        if (t.size() < 2 || jump::is_subtitle(t)) return {};
+        return t;
+    } catch (const std::exception&) {
+        return {};
+    }
+}
+
+std::vector<jump::Line> fix_lines(const Frame& f, const std::vector<jump::Line>& lines) {
+    auto fixed = view::add_missing_titles(lines, f.w, f.h, g_cars,
+                                          [&](const int* box) { return reread_title(f, box); });
+    for (size_t i = lines.size(); i < fixed.size(); ++i)
+        log("screen read: title not read at first, now '%s'", fixed[i].text.c_str());
+    return fixed;
 }
 
 // A picture with almost no detail is a card caught mid-animation or still loading.
@@ -79,10 +103,7 @@ std::vector<SeenCard> harvest(const Frame& f, const std::vector<jump::Line>& lin
         if (!g_cars) continue;
         const Car* car = view::identify(c, *g_cars);
         if (!car) continue;
-        {
-            std::lock_guard<std::mutex> lock(g_mu);
-            if (g_thumbs.count(car->id)) continue;
-        }
+        if (have_thumb(car->id)) continue;
         auto img = std::make_shared<view::Image>(
             view::crop_scaled(f.bgra.data(), f.w, f.h, view::picture_box(c, f.w, f.h), view::kThumbW, view::kThumbH));
         view::hide_badge(*img);
@@ -92,7 +113,8 @@ std::vector<SeenCard> harvest(const Frame& f, const std::vector<jump::Line>& lin
         std::ofstream out(std::filesystem::path(file_for(car->id)), std::ios::binary);
         if (out) out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
         std::lock_guard<std::mutex> lock(g_mu);
-        g_thumbs.emplace(car->id, std::move(img));
+        g_thumbs[car->id] = std::move(img);
+        g_not_on_disk.erase(car->id);
         ++added;
     }
     if (added) log("thumbnails: +%d new", added);
@@ -118,7 +140,7 @@ void read_screen(int session, bool ocr_ok) {
     if (!ocr_ok || !config().highlight_on_screen) return;
     std::vector<jump::Line> lines;
     try {
-        lines = jump::group_lines(ocr_words(f, nullptr));
+        lines = fix_lines(f, jump::group_lines(ocr_words(f, nullptr)));
     } catch (const std::exception& e) {
         log("screen read: %s", e.what());
         return;
@@ -132,10 +154,6 @@ void read_screen(int session, bool ocr_ok) {
 }
 
 DWORD WINAPI worker(void*) {
-    if (!g_disk_loaded) {
-        g_disk_loaded = true;
-        load_disk_cache();
-    }
     std::string err;
     bool ocr_ok = ocr_thread_begin(err);
     int done = -1;
@@ -178,9 +196,21 @@ std::shared_ptr<const ScreenView> view_now() {
 }
 
 std::shared_ptr<const view::Image> view_thumbnail(const std::string& car_id) {
+    {
+        std::lock_guard<std::mutex> lock(g_mu);
+        auto it = g_thumbs.find(car_id);
+        if (it != g_thumbs.end()) return it->second;
+        if (g_not_on_disk.count(car_id)) return nullptr;
+    }
+    auto img = load_thumb(car_id);   // small file, once per car
     std::lock_guard<std::mutex> lock(g_mu);
-    auto it = g_thumbs.find(car_id);
-    return it == g_thumbs.end() ? nullptr : it->second;
+    if (img) g_thumbs[car_id] = img;
+    else g_not_on_disk.insert(car_id);
+    return img;
+}
+
+std::vector<jump::Line> view_fix_lines(const Frame& frame, const std::vector<jump::Line>& lines) {
+    return fix_lines(frame, lines);
 }
 
 void view_harvest(const Frame& frame, const std::vector<jump::Line>& lines) { harvest(frame, lines); }

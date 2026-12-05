@@ -18,6 +18,7 @@ void ocr_thread_end();
 
 // Words inside box = {x0, y0, x1, y1} of the frame (nullptr = all of it), in
 // frame coordinates. Throws std::runtime_error on failure.
-std::vector<jump::Word> ocr_words(const Frame& frame, const int* box);
+// zoom > 1 enlarges a small box first (helps with short words).
+std::vector<jump::Word> ocr_words(const Frame& frame, const int* box, double zoom = 1.0);
 
 }  // namespace qs

@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -22,13 +23,23 @@ struct Image {
     std::vector<std::uint8_t> bgra;   // w * h * 4, top-down
 };
 
-constexpr int kThumbW = 200, kThumbH = 96;
+// Same shape as the picture box (0.128w x 0.124h); 1:1 pixels at 2560x1440.
+constexpr int kThumbW = 328, kThumbH = 178;
 
 // The whole card (white tile) and the car picture inside it, in frame pixels.
 // Built from jump::find_cards' click point, which sits in the same place on
 // every card.
 Box card_box(const jump::Card& card, int w, int h);
 Box picture_box(const jump::Card& card, int w, int h);
+
+// Windows OCR often drops very short titles such as "M3" or "M5", which
+// loses the whole card. For every "<year> <BRAND>" line in the card grid with
+// no title above it, ask `reread` for the text in the title's box ({x0, y0,
+// x1, y1}; it may return ""), and failing that use the model when cars.json
+// has only one car of that make and year. Found titles are added as lines.
+std::vector<jump::Line> add_missing_titles(const std::vector<jump::Line>& lines, int w, int h,
+                                           const std::vector<Car>* cars,
+                                           const std::function<std::string(const int* box)>& reread);
 
 // The one car this card shows; nullptr when OCR left it ambiguous.
 const Car* identify(const jump::Card& card, const std::vector<Car>& cars);

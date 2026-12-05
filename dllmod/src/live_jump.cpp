@@ -113,6 +113,7 @@ struct LiveScreen : jump::Screen {
         auto t = std::chrono::steady_clock::now();
         auto words = ocr_words(frame, box);
         auto lines = jump::group_lines(std::move(words));
+        if (!box) lines = view_fix_lines(frame, lines);   // short titles ("M3") the first pass dropped
         double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count();
         log("ocr %s: %.0f ms, %zu lines", box ? "tabs" : "full", ms, lines.size());
         ++reads;

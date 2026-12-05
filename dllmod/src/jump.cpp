@@ -128,6 +128,13 @@ bool sub_match(const std::string& text, int* year = nullptr, std::string* brand 
     return true;
 }
 
+}  // namespace
+
+bool is_subtitle(const std::string& text, int* year, std::string* brand) { return sub_match(text, year, brand); }
+const double kCardArea[4] = {CARD_X0, CARD_Y0, CARD_X1, CARD_Y1};
+
+namespace {
+
 double py_round(double v) {   // Python's round(): ties to even
     int old = std::fegetround();
     std::fesetround(FE_TONEAREST);

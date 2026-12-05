@@ -75,6 +75,33 @@ int main(int argc, char** argv) {
     }
     CHECK(named == 4, "expected cards present: " << named);
 
+    // Windows OCR dropping a short title loses the card; add_missing_titles
+    // brings it back, from a second read or from cars.json.
+    {
+        std::vector<jump::Line> without;
+        for (const auto& l : lines)
+            if (l.text != "SE 048SP") without.push_back(l);
+        auto has_se = [&](const std::vector<jump::Line>& ls) {
+            for (const auto& c : jump::find_cards(ls, w, h)) {
+                const Car* car = view::identify(c, cars);
+                if (car && normalize(car->model) == normalize("SE 048SP") && c.year && *c.year == 1990) return true;
+            }
+            return false;
+        };
+        CHECK(!has_se(without), "fixture without the title should lose the card");
+        int asked = 0;
+        auto by_cars = view::add_missing_titles(without, w, h, &cars, [&](const int* box) {
+            ++asked;
+            CHECK(box[3] > box[1] && box[2] > box[0], "title box");
+            return std::string();
+        });
+        CHECK(asked == 1, "one subtitle without a title, asked " << asked);
+        CHECK(has_se(by_cars), "only Alfa Romeo of 1990 named from cars.json");
+        auto by_reread = view::add_missing_titles(without, w, h, nullptr, [](const int*) { return std::string("SE 048SP"); });
+        CHECK(has_se(by_reread), "title from the second read");
+        CHECK(view::add_missing_titles(lines, w, h, &cars, nullptr).size() == lines.size(), "complete screen unchanged");
+    }
+
     // Pixels: a two-colour frame, left half red, right half blue.
     int fw = 64, fh = 32;
     std::vector<std::uint8_t> px(static_cast<size_t>(fw) * fh * 4);

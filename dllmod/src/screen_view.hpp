@@ -37,6 +37,9 @@ std::shared_ptr<const view::Image> view_thumbnail(const std::string& car_id);
 // GPU copy of an image for drawing, 0 = not available yet. Only from
 // app_draw (the overlay's render pass). Implemented in overlay.cpp.
 std::uint64_t overlay_texture(const std::shared_ptr<const view::Image>& img);
+// Add card titles Windows OCR dropped (short ones like "M3"). Call on a
+// thread that started OCR.
+std::vector<jump::Line> view_fix_lines(const Frame& frame, const std::vector<jump::Line>& lines);
 // Keep the pictures of the cards in a frame the jump just read.
 void view_harvest(const Frame& frame, const std::vector<jump::Line>& lines);
 

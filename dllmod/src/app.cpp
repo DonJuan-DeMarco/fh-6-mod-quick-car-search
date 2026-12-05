@@ -430,7 +430,7 @@ void draw_strip(ImDrawList* dl, const Fonts& F, float cx, float cy, float alpha)
     float s = F.s;
     int count = static_cast<int>(g_results.size());
     int n = std::min(config().overlay_rows, count);
-    float w = 360 * s, h = 336 * s, gap = 28 * s;
+    float w = 360 * s, h = 356 * s, gap = 28 * s;
     float total = n * w + (n - 1) * gap;
     float first = std::clamp(g_anim.strip - (n - 1) / 2.0f, 0.0f, static_cast<float>(std::max(0, count - n)));
     float since = std::chrono::duration<float>(Clock::now() - g_results_at).count();
@@ -496,17 +496,27 @@ void draw_cards_style(ImDrawList* dl, float W, float H, const Fonts& F) {
             int r = g_card_result[c];
             if (r < 0) {
                 dl->AddRectFilled(a, b, hex(0x0a0c10, static_cast<int>(195 * g_anim.ghost)), 4 * s);
-            } else if (static_cast<int>(c) == sel_card) {
-                glow(dl, a, b, LIME, g_anim.ghost * pulse, s);
-            } else {
-                glow(dl, a, b, LIME, g_anim.ghost * 0.45f, s);
+            } else if (static_cast<int>(c) != sel_card) {
+                // Other matches: still readable, but a step back from the pick.
+                dl->AddRectFilled(a, b, hex(0x0a0c10, static_cast<int>(85 * g_anim.ghost)), 4 * s);
+                dl->AddRect(a, b, with_alpha(LIME, 0.6f * g_anim.ghost), 4 * s, 0, 2.5f * s);
             }
+        }
+        if (sel_card >= 0) {   // the pick: full glow, a thick frame and a ring that keeps pinging outwards
+            const auto& bx = v->cards[static_cast<size_t>(sel_card)].box;
+            ImVec2 a(bx.x0 * kx, bx.y0 * ky), b(bx.x1 * kx, bx.y1 * ky);
+            glow(dl, ImVec2(a.x - 4 * s, a.y - 4 * s), ImVec2(b.x + 4 * s, b.y + 4 * s), LIME, g_anim.ghost * pulse, s);
+            dl->AddRect(ImVec2(a.x - 4 * s, a.y - 4 * s), ImVec2(b.x + 4 * s, b.y + 4 * s), with_alpha(LIME, g_anim.ghost),
+                        6 * s, 0, 8 * s);
+            float ping = std::fmod(g_anim.time, 1.1f) / 1.1f, e = (6 + 26 * ping) * s;
+            dl->AddRect(ImVec2(a.x - e, a.y - e), ImVec2(b.x + e, b.y + e),
+                        with_alpha(LIME, g_anim.ghost * (1 - ping) * 0.8f), 8 * s + e, 0, 3 * s);
         }
         if (sel_card >= 0) {
             const auto& bx = v->cards[static_cast<size_t>(sel_card)].box;
             float tcx = (bx.x0 + bx.x1) / 2 * kx, ty = bx.y1 * ky;   // on the bottom edge, clear of the title
             std::string tag = "ENTER";
-            float tw = text_w(F.hint, tag) + 36 * s, th = 42 * s;
+            float tw = text_w(F.hint, tag) + 44 * s, th = 46 * s;
             ImVec2 a(tcx - tw / 2, ty - th / 2), b(tcx + tw / 2, ty + th / 2);
             dl->AddRectFilled(a, b, with_alpha(LIME, g_anim.ghost), th / 2);
             text_at(dl, F.hint, F.hint->FontSize, tcx, ty, tag, with_alpha(0x0e1014, g_anim.ghost));
