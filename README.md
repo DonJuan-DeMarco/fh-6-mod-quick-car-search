@@ -118,3 +118,13 @@ Code layout: `jump.py` (find a car on screen and plan clicks), `ocr.py` (Windows
 - Class badge colours are approximations.
 - Jump to car: only tried against screenshots so far, not live in the game. Use the game's own "Jump to Manufacturer" (Backspace) instead of paging tabs, once we know how it looks.
 - Tray icon, start with Windows, multi-monitor placement.
+
+## License
+
+Source available, all rights reserved. You can read the code and build it for
+personal use, but please don't re-upload it or share modified versions
+without permission. See [LICENSE](LICENSE). Third-party components (Dear ImGui,
+MinHook, nlohmann/json and others) keep their own licences, listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Unofficial fan mod, not affiliated with Microsoft or Playground Games.
