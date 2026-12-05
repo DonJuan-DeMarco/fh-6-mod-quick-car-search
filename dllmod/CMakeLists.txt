@@ -92,7 +92,7 @@ add_custom_command(TARGET quicksearch_dll POST_BUILD
 
 # Loads the built DLL like the game would and drives it with a test swap chain.
 add_executable(smoke_test tests/smoke_test.cpp)
-target_compile_definitions(smoke_test PRIVATE UNICODE _UNICODE NOMINMAX)
+target_compile_definitions(smoke_test PRIVATE UNICODE _UNICODE NOMINMAX QS_VERSION_BASE="${QS_VERSION_BASE}")
 target_link_libraries(smoke_test PRIVATE d3d12 dxgi dxguid)
 if(NOT MSVC)
   target_link_options(smoke_test PRIVATE -municode -static)

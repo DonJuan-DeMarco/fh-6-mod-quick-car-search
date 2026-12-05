@@ -61,7 +61,7 @@ int wmain(int argc, wchar_t** argv) {
     if (!wait_for(dir, "keyboard hook on", 5000)) return fail(dir, "keyboard hook not installed");
     if (!wait_for(dir, "Win32 key hooks on", 5000)) return fail(dir, "Win32 key hooks not installed");
     if (!wait_for(dir, "keyboard reads hooked", 5000)) return fail(dir, "DirectInput keyboard hooks not installed");
-    if (read_log(dir).find("(in-game) 0.1.0+") == std::string::npos) return fail(dir, "build id missing from the start line");
+    if (read_log(dir).find("(in-game) " QS_VERSION_BASE "+") == std::string::npos) return fail(dir, "build id missing from the start line");
     bool hooks = wait_for(dir, "render hooks on", 15000);
     if (!hooks) {
         if (read_log(dir).find("render hooks failed") != std::string::npos) {
