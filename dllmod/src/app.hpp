@@ -54,6 +54,7 @@ enum Stat {
     kStatDiOtherReads,  // DirectInput reads of other devices
     kStatWin32Hid,      // GetAsyncKeyState / GetKeyState / GetKeyboardState hid a key
     kStatRawHid,        // Raw Input hid a key
+    kStatMsgHid,        // key messages that reached the game's queue, hidden
     kStatCount
 };
 void stat(Stat s, int n = 1);

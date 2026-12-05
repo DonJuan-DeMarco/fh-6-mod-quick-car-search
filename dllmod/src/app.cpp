@@ -286,10 +286,10 @@ void track_session() {
     }
     double secs = std::chrono::duration<double>(Clock::now() - g_session_start).count();
     log("search %d (%.1f s): hook routed %d passed %d injected %d | dinput kb reads %d hid %d other reads %d | "
-        "win32 hid %d raw hid %d",
+        "win32 hid %d raw hid %d msg hid %d",
         g_session, secs, g_stats[kStatLLRouted].load(), g_stats[kStatLLPassed].load(), g_stats[kStatLLInjected].load(),
         g_stats[kStatDiKbReads].load(), g_stats[kStatDiHid].load(), g_stats[kStatDiOtherReads].load(),
-        g_stats[kStatWin32Hid].load(), g_stats[kStatRawHid].load());
+        g_stats[kStatWin32Hid].load(), g_stats[kStatRawHid].load(), g_stats[kStatMsgHid].load());
 }
 
 }  // namespace
