@@ -62,6 +62,8 @@ bool route(DWORD vk, bool shift) {
         case VK_ESCAPE: post_key_event(KeyEvent::Esc); return true;
         case VK_UP: post_key_event(KeyEvent::Move, 0, -1); return true;
         case VK_DOWN: post_key_event(KeyEvent::Move, 0, 1); return true;
+        case VK_LEFT: post_key_event(KeyEvent::Move, 0, -1); return true;
+        case VK_RIGHT: post_key_event(KeyEvent::Move, 0, 1); return true;
         case VK_PRIOR: post_key_event(KeyEvent::Move, 0, -5); return true;
         case VK_NEXT: post_key_event(KeyEvent::Move, 0, 5); return true;
         default: return false;

@@ -15,6 +15,7 @@
 #include <chrono>
 #include <cmath>
 #include <condition_variable>
+#include <memory>
 #include <cstring>
 #include <mutex>
 #include <unordered_map>
@@ -25,6 +26,7 @@
 #include "imgui_impl_dx12.h"
 
 #include "app.hpp"
+#include "screen_view.hpp"
 
 namespace qs {
 namespace {
@@ -222,6 +224,8 @@ void finish_capture(bool ok) {
 
 // ---------------------------------------------------------------- renderer
 
+bool g_in_draw = false;   // app_draw is running (on the render thread, g_render_mu held)
+
 struct Renderer {
     IDXGISwapChain* sc = nullptr;   // not ref-counted: the game owns it
     IDXGISwapChain3* sc3 = nullptr; // not ref-counted either (released right after QI)
@@ -239,6 +243,19 @@ struct Renderer {
     };
     std::vector<Frame> frames;
     ID3D12CommandAllocator* cap_alloc = nullptr;   // frame capture for "jump to car"
+    // Pictures drawn by the overlay (thumbnails, the blurred background). SRV
+    // heap slot 0 is ImGui's font; slots 1.. hold these, reused least recently used first.
+    static constexpr UINT kSrvSlots = 64;
+    struct Tex {
+        std::shared_ptr<const view::Image> img;   // keeps the pixels' address unique while cached
+        ID3D12Resource* res = nullptr;
+        UINT64 used = 0;
+    };
+    std::vector<Tex> texs;
+    ID3D12CommandAllocator* up_alloc = nullptr;
+    UINT srv_step = 0;
+    UINT64 frame_no = 0;
+    int uploads_left = 0;
     ID3D12Resource* readback = nullptr;
     UINT64 readback_size = 0;
     HWND hwnd = nullptr;
@@ -270,6 +287,12 @@ struct Renderer {
         for (auto& f : frames) release(f.alloc);
         frames.clear();
         release(cap_alloc);
+        release(up_alloc);
+        for (auto& t : texs) {
+            release(t.res);
+            t.img.reset();
+        }
+        texs.clear();
         release(readback);
         readback_size = 0;
         release(list);
@@ -313,12 +336,14 @@ struct Renderer {
             height = static_cast<UINT>(r.bottom - r.top);
         }
         D3D12_DESCRIPTOR_HEAP_DESC rtv{D3D12_DESCRIPTOR_HEAP_TYPE_RTV, count, D3D12_DESCRIPTOR_HEAP_FLAG_NONE, 0};
-        D3D12_DESCRIPTOR_HEAP_DESC srv{D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 1,
+        D3D12_DESCRIPTOR_HEAP_DESC srv{D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, kSrvSlots,
                                        D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE, 0};
         if (FAILED(device->CreateDescriptorHeap(&rtv, IID_PPV_ARGS(&rtv_heap))) ||
             FAILED(device->CreateDescriptorHeap(&srv, IID_PPV_ARGS(&srv_heap))))
             return false;
         rtv_step = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+        srv_step = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+        texs.assign(kSrvSlots, Tex{});
         frames.resize(count);
         for (auto& f : frames)
             if (FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&f.alloc))))
@@ -424,6 +449,113 @@ struct Renderer {
         return ok;
     }
 
+    // A GPU copy of `img` for ImGui::Image-style drawing; 0 = not available
+    // (yet). Uploads are synchronous but small, and capped per frame.
+    ImTextureID texture(const std::shared_ptr<const view::Image>& img) {
+        if (!img || img->w <= 0 || img->h <= 0 || texs.size() < kSrvSlots) return 0;
+        D3D12_GPU_DESCRIPTOR_HANDLE gpu0 = srv_heap->GetGPUDescriptorHandleForHeapStart();
+        UINT victim = 0;
+        for (UINT i = 1; i < kSrvSlots; ++i) {
+            if (texs[i].img == img) {
+                texs[i].used = frame_no;
+                return static_cast<ImTextureID>(gpu0.ptr + static_cast<UINT64>(i) * srv_step);
+            }
+            if (!victim || texs[i].used < texs[victim].used) victim = i;
+        }
+        if (uploads_left <= 0 || texs[victim].used == frame_no) return 0;
+        --uploads_left;
+        if (!up_alloc && FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&up_alloc))))
+            return 0;
+        wait_gpu();   // earlier frames may still sample the slot we are about to reuse
+        Tex& t = texs[victim];
+        release(t.res);
+        t.img.reset();
+
+        D3D12_HEAP_PROPERTIES def{};
+        def.Type = D3D12_HEAP_TYPE_DEFAULT;
+        D3D12_RESOURCE_DESC td{};
+        td.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+        td.Width = static_cast<UINT64>(img->w);
+        td.Height = static_cast<UINT>(img->h);
+        td.DepthOrArraySize = 1;
+        td.MipLevels = 1;
+        // scRGB (FP16) back buffers are linear: let the sampler undo the sRGB curve our copy was saved with.
+        bool linear = format == DXGI_FORMAT_R16G16B16A16_FLOAT || format == DXGI_FORMAT_R16G16B16A16_TYPELESS;
+        td.Format = linear ? DXGI_FORMAT_B8G8R8A8_UNORM_SRGB : DXGI_FORMAT_B8G8R8A8_UNORM;
+        td.SampleDesc.Count = 1;
+        td.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
+        if (FAILED(device->CreateCommittedResource(&def, D3D12_HEAP_FLAG_NONE, &td, D3D12_RESOURCE_STATE_COPY_DEST,
+                                                   nullptr, IID_PPV_ARGS(&t.res))))
+            return 0;
+        D3D12_PLACED_SUBRESOURCE_FOOTPRINT fp{};
+        UINT64 total = 0;
+        device->GetCopyableFootprints(&td, 0, 1, 0, &fp, nullptr, nullptr, &total);
+        D3D12_HEAP_PROPERTIES up{};
+        up.Type = D3D12_HEAP_TYPE_UPLOAD;
+        D3D12_RESOURCE_DESC bd{};
+        bd.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+        bd.Width = total;
+        bd.Height = 1;
+        bd.DepthOrArraySize = 1;
+        bd.MipLevels = 1;
+        bd.SampleDesc.Count = 1;
+        bd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+        ID3D12Resource* upload = nullptr;
+        if (FAILED(device->CreateCommittedResource(&up, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_GENERIC_READ,
+                                                   nullptr, IID_PPV_ARGS(&upload)))) {
+            release(t.res);
+            return 0;
+        }
+        void* p = nullptr;
+        D3D12_RANGE none{0, 0};
+        if (FAILED(upload->Map(0, &none, &p))) {
+            release(upload);
+            release(t.res);
+            return 0;
+        }
+        for (int y = 0; y < img->h; ++y)
+            std::memcpy(static_cast<std::uint8_t*>(p) + fp.Offset + static_cast<size_t>(y) * fp.Footprint.RowPitch,
+                        img->bgra.data() + static_cast<size_t>(y) * img->w * 4, static_cast<size_t>(img->w) * 4);
+        upload->Unmap(0, nullptr);
+        up_alloc->Reset();
+        list->Reset(up_alloc, nullptr);
+        D3D12_TEXTURE_COPY_LOCATION dst{};
+        dst.pResource = t.res;
+        dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+        D3D12_TEXTURE_COPY_LOCATION src{};
+        src.pResource = upload;
+        src.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+        src.PlacedFootprint = fp;
+        list->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
+        D3D12_RESOURCE_BARRIER b{};
+        b.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+        b.Transition.pResource = t.res;
+        b.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+        b.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
+        b.Transition.StateAfter = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+        list->ResourceBarrier(1, &b);
+        list->Close();
+        ID3D12CommandList* lists[] = {list};
+        queue->ExecuteCommandLists(1, lists);
+        wait_gpu();
+        release(upload);
+        if (fence->GetCompletedValue() < fence_value) {   // GPU hung or too slow: don't hand out a half-written texture
+            release(t.res);
+            return 0;
+        }
+        D3D12_SHADER_RESOURCE_VIEW_DESC sd{};
+        sd.Format = td.Format;
+        sd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+        sd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+        sd.Texture2D.MipLevels = 1;
+        D3D12_CPU_DESCRIPTOR_HANDLE cpu = srv_heap->GetCPUDescriptorHandleForHeapStart();
+        cpu.ptr += static_cast<SIZE_T>(victim) * srv_step;
+        device->CreateShaderResourceView(t.res, &sd, cpu);
+        t.img = img;
+        t.used = frame_no;
+        return static_cast<ImTextureID>(gpu0.ptr + static_cast<UINT64>(victim) * srv_step);
+    }
+
     void draw() {
         UINT idx = sc3->GetCurrentBackBufferIndex();
         if (idx >= frames.size()) return;
@@ -446,7 +578,11 @@ struct Renderer {
         last_frame = now;
         ImGui_ImplDX12_NewFrame();
         ImGui::NewFrame();
+        ++frame_no;
+        uploads_left = 4;
+        g_in_draw = true;
         app_draw(ImGui::GetForegroundDrawList(), io.DisplaySize.x, io.DisplaySize.y, fonts);
+        g_in_draw = false;
         ImGui::Render();
 
         fr.alloc->Reset();
@@ -634,7 +770,14 @@ bool find_and_hook() {
 
 }  // namespace
 
+std::uint64_t overlay_texture(const std::shared_ptr<const view::Image>& img) {
+    // Only from app_draw, which runs inside on_present with g_render_mu held.
+    return g_in_draw && g_r.ready ? g_r.texture(img) : 0;
+}
+
 bool capture_frame(Frame& out, int timeout_ms) {
+    static std::mutex one_at_a_time;   // the screen reader and the jump may both ask
+    std::lock_guard<std::mutex> caller(one_at_a_time);
     std::unique_lock<std::mutex> lock(g_cap_mu);
     g_cap_done = false;
     g_cap_want = true;

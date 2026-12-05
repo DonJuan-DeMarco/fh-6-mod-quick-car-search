@@ -27,6 +27,9 @@ struct Config {
     bool jump_on_enter = true;    // Enter finds the car in the game's list (reads the screen, clicks for you)
     bool jump_click = true;       // click the car's card; false = only move the mouse over it
     bool save_debug_screens = false;  // keep the pictures the jump reads, in quicksearch\debug
+    std::string style = "cards";  // "cards": highlight in the game's grid / card strip with pictures; "list": plain rows
+    bool blur_background = true;  // fade and blur the game behind the card strip
+    bool highlight_on_screen = true;  // read the cards on screen when search opens, glow the matches, ghost the rest
 };
 
 // Folder next to the DLL that holds cars.json, config.json and the log.
@@ -78,6 +81,10 @@ struct Fonts {
     ImFont* badge = nullptr;
     ImFont* text_small = nullptr;
     ImFont* pill = nullptr;
+    ImFont* hint = nullptr;         // cards style: prompts and the ENTER tag
+    ImFont* card_title = nullptr;   // cards style: text on the cards
+    ImFont* card_text = nullptr;
+    ImFont* card_bold = nullptr;
     float s = 1.0f;                 // UI scale these were built for
 };
 Fonts build_fonts(float screen_height);

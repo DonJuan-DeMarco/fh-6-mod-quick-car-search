@@ -33,6 +33,12 @@ add_executable(jump_test tests/jump_test.cpp src/jump.cpp src/search.cpp)
 target_include_directories(jump_test PRIVATE ${json_SOURCE_DIR}/include)
 add_test(NAME jump_matches_python COMMAND jump_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/expected_jump.json)
 
+# ---- card pictures test (any platform): boxes, car names and pixels on the My Cars fixture
+add_executable(view_test tests/view_test.cpp src/view.cpp src/jump.cpp src/search.cpp)
+target_include_directories(view_test PRIVATE ${json_SOURCE_DIR}/include)
+add_test(NAME view_cards COMMAND view_test ${CMAKE_CURRENT_SOURCE_DIR}/../data/cars.json
+                                 ${CMAKE_CURRENT_SOURCE_DIR}/../tests/fixtures_mycars_winocr_lines.json)
+
 if(NOT WIN32)
   return()
 endif()
@@ -41,7 +47,7 @@ FetchContent_MakeAvailable(imgui minhook)
 
 add_library(quicksearch_dll SHARED
   src/main.cpp src/proxy.cpp src/input.cpp src/gameinput.cpp src/winkeys.cpp src/dinput.cpp src/app.cpp src/overlay.cpp src/search.cpp src/jump.cpp
-  src/live_jump.cpp src/ocr.cpp
+  src/live_jump.cpp src/ocr.cpp src/view.cpp src/screen_view.cpp
   src/version.def
   ${imgui_SOURCE_DIR}/imgui.cpp ${imgui_SOURCE_DIR}/imgui_draw.cpp
   ${imgui_SOURCE_DIR}/imgui_tables.cpp ${imgui_SOURCE_DIR}/imgui_widgets.cpp

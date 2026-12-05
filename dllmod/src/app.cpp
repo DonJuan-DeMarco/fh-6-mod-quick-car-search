@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <deque>
 #include <filesystem>
@@ -17,6 +18,7 @@
 #include "imgui.h"
 
 #include "app.hpp"
+#include "screen_view.hpp"
 #include "search.hpp"
 
 namespace qs {
@@ -41,6 +43,9 @@ int g_sel = 0;
 Clock::time_point g_last_input;
 std::string g_toast;
 Clock::time_point g_toast_until;
+int g_view_session = 0;               // which screen reading belongs to this search
+Clock::time_point g_results_at;       // when the result cards first appeared (slide-in)
+bool g_anim_reset = false;            // search reopened: start the effects from nothing
 
 ImU32 hex(unsigned rgb, int alpha = 255) {
     return IM_COL32((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, alpha);
@@ -90,10 +95,12 @@ std::string upper(const std::string& s) {
 }
 
 void refresh_results() {
+    bool was_empty = g_results.empty();
     g_results = g_query.find_first_not_of(' ') == std::string::npos
                     ? std::vector<const Car*>{}
                     : search(g_cars, g_query, static_cast<size_t>(config().overlay_results));
     g_sel = 0;
+    if (was_empty) g_results_at = Clock::now();
 }
 
 void clear_query() {
@@ -146,6 +153,9 @@ void apply(const Event& e) {
     switch (e.kind) {
         case KeyEvent::ModeOn: {
             clear_query();
+            g_anim_reset = true;
+            if (config().style == "cards" && (config().highlight_on_screen || config().blur_background))
+                view_start(++g_view_session);
             static bool logged = false;
             if (!logged) {
                 logged = true;
@@ -260,6 +270,267 @@ void draw_results(ImDrawList* dl, const Fonts& F, float cx, float top) {
     }
 }
 
+// ---------------------------------------------------------------- "cards" style
+// Two looks that blend into each other:
+//  * the selected car's card is on screen: the game's own grid is the UI.
+//    Other cards fade to grey, matching ones glow, the pick gets an ENTER tag.
+//  * otherwise: the game fades and blurs, and a strip of game-style cards with
+//    pictures (collected from the game's own cards) slides in.
+
+const unsigned LIME = 0xc8ff00;
+const ImU32 CARD_BG = hex(0xf4f5f7);
+const ImU32 CARD_TITLE = hex(0x111318);
+const ImU32 CARD_SUB = hex(0x6b7280);
+const ImU32 PLACEHOLDER = hex(0xe2e5ea);
+const ImU32 SILHOUETTE = hex(0xc6cbd2);
+
+struct Anim {
+    Clock::time_point last = Clock::now();
+    float blur = 0;      // 0..1 game faded and blurred behind the strip
+    float ghost = 0;     // 0..1 in-grid highlight
+    float strip = 0;     // smoothed selection index in the strip
+    float time = 0;      // seconds, for pulsing
+} g_anim;
+
+// Which result each card on screen shows (-1 = none), recomputed when the
+// results or the screen reading change.
+std::shared_ptr<const ScreenView> g_match_view;
+std::vector<const Car*> g_match_results;
+std::vector<int> g_card_result;
+
+void update_matches(const std::shared_ptr<const ScreenView>& v) {
+    if (v == g_match_view && g_results == g_match_results) return;
+    g_match_view = v;
+    g_match_results = g_results;
+    g_card_result.assign(v ? v->cards.size() : 0, -1);
+    if (!v) return;
+    for (size_t c = 0; c < v->cards.size(); ++c)
+        for (size_t r = 0; r < g_results.size(); ++r)
+            if (jump::card_matches(v->cards[c].card, *g_results[r])) {
+                g_card_result[c] = static_cast<int>(r);
+                break;
+            }
+}
+
+float approach(float v, float target, float step) {
+    return v < target ? std::min(target, v + step) : std::max(target, v - step);
+}
+
+float ease(float t) {
+    t = std::clamp(t, 0.0f, 1.0f);
+    return 1 - (1 - t) * (1 - t) * (1 - t);
+}
+
+ImU32 with_alpha(unsigned rgb, float a) { return hex(rgb, static_cast<int>(std::clamp(a, 0.0f, 1.0f) * 255)); }
+
+// A soft glow: rings fading outwards, then a crisp edge.
+void glow(ImDrawList* dl, ImVec2 a, ImVec2 b, unsigned rgb, float alpha, float s) {
+    const int layers = 7;
+    for (int i = layers; i >= 1; --i) {
+        float e = i * 3.0f * s;
+        float k = 1.0f - static_cast<float>(i) / (layers + 1);
+        dl->AddRect(ImVec2(a.x - e, a.y - e), ImVec2(b.x + e, b.y + e), with_alpha(rgb, alpha * k * k * 0.55f),
+                    6 * s + e, 0, 3.5f * s);
+    }
+    dl->AddRect(a, b, with_alpha(rgb, alpha), 5 * s, 0, 4.5f * s);
+}
+
+std::string fit(ImFont* f, float size, std::string text, float max_w) {
+    auto width = [&](const std::string& t) { return f->CalcTextSizeA(size, FLT_MAX, 0.0f, t.c_str()).x; };
+    if (width(text) <= max_w) return text;
+    const std::string ell = "\xE2\x80\xA6";
+    while (text.size() > 2 && width(text + ell) > max_w) {
+        text.pop_back();
+        while (!text.empty() && (static_cast<unsigned char>(text.back()) & 0xC0) == 0x80) text.pop_back();
+    }
+    while (!text.empty() && text.back() == ' ') text.pop_back();
+    return text + ell;
+}
+
+void text_at(ImDrawList* dl, ImFont* f, float size, float cx, float cy, const std::string& t, ImU32 col) {
+    ImVec2 sz = f->CalcTextSizeA(size, FLT_MAX, 0.0f, t.c_str());
+    dl->AddText(f, size, ImVec2(cx - sz.x / 2, cy - sz.y / 2), col, t.c_str());
+}
+
+// Outlined text at any size (the query font scaled down at the top of the screen).
+void outlined_sized(ImDrawList* dl, ImFont* f, float size, float cx, float cy, const std::string& t, ImU32 col,
+                    float o, float alpha) {
+    ImVec2 sz = f->CalcTextSizeA(size, FLT_MAX, 0.0f, t.c_str());
+    ImVec2 p(cx - sz.x / 2, cy - sz.y / 2);
+    const float d[8][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, 1}, {-1, 1}, {1, -1}};
+    ImU32 out = with_alpha(0x0b0c0f, alpha);
+    for (auto& v : d) dl->AddText(f, size, ImVec2(p.x + v[0] * o, p.y + v[1] * o), out, t.c_str());
+    ImU32 c = (col & 0x00FFFFFF) | (static_cast<ImU32>(((col >> 24) & 0xFF) * alpha) << 24);
+    dl->AddText(f, size, p, c, t.c_str());
+}
+
+// A wide pill with lime edge, like the game's prompts.
+void hint_pill(ImDrawList* dl, const Fonts& F, float cx, float cy, const std::string& label, float alpha) {
+    float s = F.s;
+    float w = text_w(F.hint, label) + 56 * s, h = 54 * s;
+    ImVec2 a(cx - w / 2, cy - h / 2), b(cx + w / 2, cy + h / 2);
+    dl->AddRectFilled(a, b, with_alpha(0x0e1014, 0.92f * alpha), h / 2);
+    dl->AddRect(a, b, with_alpha(LIME, alpha), h / 2, 0, 3 * s);
+    text_at(dl, F.hint, F.hint->FontSize, cx, cy, label, with_alpha(LIME, alpha));
+}
+
+std::string subtitle(const Car& car) {
+    return (car.year ? std::to_string(*car.year) + " " : std::string()) + upper(car.make);
+}
+
+void draw_placeholder(ImDrawList* dl, const Fonts& F, ImVec2 a, ImVec2 b, float alpha) {
+    float s = F.s;
+    dl->AddRectFilled(a, b, (PLACEHOLDER & 0x00FFFFFF) | (static_cast<ImU32>(255 * alpha) << 24), 4 * s);
+    float cx = (a.x + b.x) / 2, w = b.x - a.x, h = b.y - a.y, base = a.y + h * 0.7f;
+    ImU32 col = (SILHOUETTE & 0x00FFFFFF) | (static_cast<ImU32>(255 * alpha) << 24);
+    dl->AddRectFilled(ImVec2(cx - w * 0.36f, base - h * 0.22f), ImVec2(cx + w * 0.36f, base), col, h * 0.1f);
+    dl->AddRectFilled(ImVec2(cx - w * 0.2f, base - h * 0.38f), ImVec2(cx + w * 0.16f, base - h * 0.18f), col, h * 0.1f);
+    dl->AddCircleFilled(ImVec2(cx - w * 0.22f, base), h * 0.12f, col);
+    dl->AddCircleFilled(ImVec2(cx + w * 0.22f, base), h * 0.12f, col);
+    text_at(dl, F.text_small, F.text_small->FontSize, cx, a.y + h * 0.13f, "picture after you see it once",
+            (CARD_SUB & 0x00FFFFFF) | (static_cast<ImU32>(255 * alpha) << 24));
+}
+
+// One game-style card: title, year + make, picture, type bar and class/PI badge.
+void draw_card(ImDrawList* dl, const Fonts& F, const Car& car, ImVec2 a, float w, float h, float alpha, float sel) {
+    float s = F.s;
+    ImVec2 b(a.x + w, a.y + h);
+    auto A = [&](ImU32 c) { return (c & 0x00FFFFFF) | (static_cast<ImU32>(((c >> 24) & 0xFF) * alpha) << 24); };
+    if (sel > 0.01f) glow(dl, ImVec2(a.x - 3 * s, a.y - 3 * s), ImVec2(b.x + 3 * s, b.y + 3 * s), LIME, sel * alpha, s);
+    dl->AddRectFilled(a, b, A(CARD_BG), 6 * s);
+    float pad = 12 * s, cx = a.x + w / 2;
+    float ts = F.card_title->FontSize, ss = F.card_text->FontSize;
+    text_at(dl, F.card_title, ts, cx, a.y + 30 * s, fit(F.card_title, ts, upper(car.model), w - 2 * pad), A(CARD_TITLE));
+    text_at(dl, F.card_text, ss, cx, a.y + 62 * s, fit(F.card_text, ss, subtitle(car), w - 2 * pad), A(CARD_SUB));
+    ImVec2 pa(a.x + pad, a.y + 82 * s);
+    float pw = w - 2 * pad, ph = pw * view::kThumbH / view::kThumbW;
+    ImVec2 pb(pa.x + pw, pa.y + ph);
+    ImTextureID tex = 0;
+    if (auto thumb = view_thumbnail(car.id)) tex = overlay_texture(thumb);
+    if (tex) dl->AddImageRounded(tex, pa, pb, ImVec2(0, 0), ImVec2(1, 1), A(IM_COL32_WHITE), 4 * s);
+    else draw_placeholder(dl, F, pa, pb, alpha);
+    // Bottom bar: car type on the left, class letter + PI on the right, like the game.
+    float by0 = b.y - pad - 40 * s, by1 = b.y - pad;
+    float badge_w = 104 * s;
+    dl->AddRectFilled(ImVec2(a.x + pad, by0), ImVec2(b.x - pad - badge_w - 4 * s, by1), A(hex(0x2b2f36)), 3 * s);
+    if (!car.type.empty())
+        dl->AddText(F.card_bold, F.card_bold->FontSize, ImVec2(a.x + pad + 10 * s, (by0 + by1) / 2 - F.card_bold->FontSize / 2),
+                    A(IM_COL32_WHITE), fit(F.card_bold, F.card_bold->FontSize, upper(car.type), w - 2 * pad - badge_w - 24 * s).c_str());
+    float bx = b.x - pad - badge_w;
+    std::string cls = car.car_class.empty() ? "?" : car.car_class;
+    float cw = 44 * s;
+    dl->AddRectFilled(ImVec2(bx, by0), ImVec2(bx + cw, by1), A(class_color(car.car_class)), 3 * s, ImDrawFlags_RoundCornersLeft);
+    text_at(dl, F.card_bold, F.card_bold->FontSize, bx + cw / 2, (by0 + by1) / 2, cls, A(IM_COL32_WHITE));
+    dl->AddRectFilled(ImVec2(bx + cw, by0), ImVec2(b.x - pad, by1), A(hex(0x0e1014)), 3 * s, ImDrawFlags_RoundCornersRight);
+    text_at(dl, F.card_bold, F.card_bold->FontSize, bx + cw + (badge_w - cw) / 2, (by0 + by1) / 2,
+            car.pi ? std::to_string(*car.pi) : "?", A(IM_COL32_WHITE));
+}
+
+void draw_strip(ImDrawList* dl, const Fonts& F, float cx, float cy, float alpha) {
+    float s = F.s;
+    int count = static_cast<int>(g_results.size());
+    int n = std::min(config().overlay_rows, count);
+    float w = 360 * s, h = 336 * s, gap = 28 * s;
+    float total = n * w + (n - 1) * gap;
+    float first = std::clamp(g_anim.strip - (n - 1) / 2.0f, 0.0f, static_cast<float>(std::max(0, count - n)));
+    float since = std::chrono::duration<float>(Clock::now() - g_results_at).count();
+    int lo = std::max(0, static_cast<int>(std::floor(first)) - 1), hi = std::min(count - 1, static_cast<int>(first) + n + 1);
+    for (int i = lo; i <= hi; ++i) {
+        float slot = i - first;   // 0 .. n-1 when fully visible
+        float edge = std::min(slot + 1.0f, n - slot);   // fades cards scrolling in and out
+        float a = alpha * std::clamp(edge, 0.0f, 1.0f);
+        float appear = ease((since - 0.035f * std::max(0.0f, slot)) / 0.22f);
+        a *= appear;
+        if (a <= 0.01f) continue;
+        float sel = std::max(0.0f, 1.0f - std::fabs(i - g_anim.strip));
+        float x = cx - total / 2 + slot * (w + gap);
+        float y = cy - h / 2 + (1 - appear) * 46 * s - sel * 14 * s;
+        draw_card(dl, F, *g_results[static_cast<size_t>(i)], ImVec2(x, y), w, h, a * (0.86f + 0.14f * sel), sel);
+    }
+    std::string hint = config().jump_on_enter ? "ENTER  find it in your list" : "ENTER  copy the name";
+    hint += "   \xC2\xB7   \xE2\x86\x90 \xE2\x86\x92  choose   \xC2\xB7   " + std::to_string(count) + (count == 1 ? " match" : " matches");
+    hint_pill(dl, F, cx, cy + h / 2 + 64 * s, hint, alpha);
+}
+
+void draw_cards_style(ImDrawList* dl, float W, float H, const Fonts& F) {
+    float s = F.s, cx = W / 2;
+    auto now = Clock::now();
+    float dt = std::clamp(std::chrono::duration<float>(now - g_anim.last).count(), 0.0f, 0.1f);
+    g_anim.last = now;
+    g_anim.time += dt;
+    if (g_anim_reset) {
+        g_anim_reset = false;
+        g_anim.blur = g_anim.ghost = g_anim.strip = 0;
+    }
+
+    auto v = view_now();
+    if (v && v->session != g_view_session) v = nullptr;
+    update_matches(v);
+    bool typed = !g_query.empty();
+    int sel_card = -1, on_screen = 0;
+    for (size_t c = 0; c < g_card_result.size(); ++c) {
+        if (g_card_result[c] < 0) continue;
+        ++on_screen;
+        if (g_card_result[c] == g_sel && sel_card < 0) sel_card = static_cast<int>(c);
+    }
+    bool grid = typed && sel_card >= 0;
+    bool strip = typed && !grid && !g_results.empty();
+    g_anim.blur = approach(g_anim.blur, strip && config().blur_background ? 1.0f : 0.0f, dt / 0.2f);
+    g_anim.ghost = approach(g_anim.ghost, grid ? 1.0f : 0.0f, dt / 0.15f);
+    g_anim.strip += (g_sel - g_anim.strip) * std::min(1.0f, dt * 14);
+    if (!typed) g_anim.strip = 0;
+
+    // 1. Behind: the game, faded and blurred, while the strip shows.
+    if (g_anim.blur > 0.01f) {
+        ImTextureID bg = v && v->background ? overlay_texture(v->background) : 0;
+        if (bg) dl->AddImage(bg, ImVec2(0, 0), ImVec2(W, H), ImVec2(0, 0), ImVec2(1, 1), with_alpha(0xffffff, g_anim.blur));
+        dl->AddRectFilled(ImVec2(0, 0), ImVec2(W, H), hex(0x07090c, static_cast<int>((bg ? 120 : 170) * g_anim.blur)));
+    }
+    // 2. In the grid: ghost the rest, glow the matches.
+    if (g_anim.ghost > 0.01f && v) {
+        float kx = v->w ? W / v->w : 1, ky = v->h ? H / v->h : 1;
+        float pulse = 0.8f + 0.2f * std::sin(g_anim.time * 5.0f);
+        for (size_t c = 0; c < v->cards.size(); ++c) {
+            const auto& bx = v->cards[c].box;
+            ImVec2 a(bx.x0 * kx, bx.y0 * ky), b(bx.x1 * kx, bx.y1 * ky);
+            int r = g_card_result[c];
+            if (r < 0) {
+                dl->AddRectFilled(a, b, hex(0x0a0c10, static_cast<int>(195 * g_anim.ghost)), 4 * s);
+            } else if (static_cast<int>(c) == sel_card) {
+                glow(dl, a, b, LIME, g_anim.ghost * pulse, s);
+            } else {
+                glow(dl, a, b, LIME, g_anim.ghost * 0.45f, s);
+            }
+        }
+        if (sel_card >= 0) {
+            const auto& bx = v->cards[static_cast<size_t>(sel_card)].box;
+            float tcx = (bx.x0 + bx.x1) / 2 * kx, ty = bx.y1 * ky;   // on the bottom edge, clear of the title
+            std::string tag = "ENTER";
+            float tw = text_w(F.hint, tag) + 36 * s, th = 42 * s;
+            ImVec2 a(tcx - tw / 2, ty - th / 2), b(tcx + tw / 2, ty + th / 2);
+            dl->AddRectFilled(a, b, with_alpha(LIME, g_anim.ghost), th / 2);
+            text_at(dl, F.hint, F.hint->FontSize, tcx, ty, tag, with_alpha(0x0e1014, g_anim.ghost));
+        }
+    }
+    // 3. The typed text: big in the middle with the strip, small at the top over the grid.
+    if (typed) {
+        float g = ease(g_anim.ghost);
+        float size = F.query->FontSize * (1.0f - 0.5f * g);
+        float qy = H * 0.27f + (H * 0.058f - H * 0.27f) * g;
+        outlined_sized(dl, F.query, size, cx, qy, upper(g_query), FG, (4 - 2 * g) * s, 1.0f);
+        if (g_results.empty()) {
+            outlined(dl, F.row, cx, qy + 110 * s, "no match", FG_DIM, 2 * s);
+        } else if (g_anim.ghost > 0.01f) {
+            int off = static_cast<int>(g_results.size()) - on_screen;
+            std::string hint = std::to_string(on_screen) + " on screen   \xC2\xB7   \xE2\x86\x90 \xE2\x86\x92  next match   \xC2\xB7   ENTER  pick";
+            if (off > 0) hint += "   \xC2\xB7   " + std::to_string(off) + " more not on screen";
+            hint_pill(dl, F, cx, H * 0.112f, hint, g_anim.ghost);
+        }
+        float strip_alpha = 1.0f - g_anim.ghost;
+        if (strip_alpha > 0.01f && !g_results.empty()) draw_strip(dl, F, cx, H * 0.565f, strip_alpha);
+    }
+}
+
 std::string read_file(const std::wstring& path) {
     std::ifstream f(std::filesystem::path(path), std::ios::binary);
     if (!f) return {};
@@ -323,6 +594,7 @@ bool app_load_cars() {
     std::sort(g_brand_order.begin(), g_brand_order.end());
     g_brand_order.erase(std::unique(g_brand_order.begin(), g_brand_order.end()), g_brand_order.end());
     log("loaded %zu cars", g_cars.size());
+    view_set_cars(&g_cars);
     return true;
 }
 
@@ -384,6 +656,10 @@ Fonts build_fonts(float screen_height) {
     F.badge = add("segoeuib.ttf", 22 * s);
     F.text_small = add("segoeui.ttf", 18 * s);
     F.pill = add("segoeuib.ttf", 18 * s);
+    F.hint = add("segoeuib.ttf", 25 * s);
+    F.card_title = add("segoeuib.ttf", 34 * s);
+    F.card_text = add("segoeui.ttf", 24 * s);
+    F.card_bold = add("segoeuib.ttf", 21 * s);
     io.Fonts->Build();
     return F;
 }
@@ -394,7 +670,9 @@ void app_draw(ImDrawList* dl, float width, float height, const Fonts& F) {
         std::string key = config().toggle_key == "capslock" ? "CAPS LOCK" : upper(config().toggle_key);
         draw_pill(dl, F, cx, height * 0.08f, "SEARCH  \xC2\xB7  type a car  \xC2\xB7  " + key + " to exit", ACCENT, ACCENT);
     }
-    if (!g_query.empty()) {
+    if (config().style == "cards") {
+        draw_cards_style(dl, width, height, F);
+    } else if (!g_query.empty()) {
         float qy = height * 0.36f;
         outlined(dl, F.query, cx, qy, upper(g_query), FG, 4 * s);
         draw_results(dl, F, cx, qy + 95 * s);

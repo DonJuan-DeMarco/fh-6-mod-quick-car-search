@@ -86,6 +86,10 @@ void load_config() {
         c.jump_on_enter = j.value("jump_on_enter", c.jump_on_enter);
         c.jump_click = j.value("jump_click", c.jump_click);
         c.save_debug_screens = j.value("save_debug_screens", c.save_debug_screens);
+        c.style = j.value("style", c.style);
+        if (c.style != "cards" && c.style != "list") c.style = "cards";
+        c.blur_background = j.value("blur_background", c.blur_background);
+        c.highlight_on_screen = j.value("highlight_on_screen", c.highlight_on_screen);
         bool found = false;
         for (const auto& k : kToggleKeys) {
             if (c.toggle_key == k.name) {
@@ -102,8 +106,9 @@ void load_config() {
         if (c.overlay_results < c.overlay_rows) c.overlay_results = c.overlay_rows;
         if (c.scale < 0.3 || c.scale > 4.0) c.scale = 1.0;
         g_config = c;
-        log("config: toggle=%s rows=%d scale=%.2f jump=%d click=%d debug_screens=%d", c.toggle_key.c_str(),
-            c.overlay_rows, c.scale, c.jump_on_enter, c.jump_click, c.save_debug_screens);
+        log("config: toggle=%s rows=%d scale=%.2f jump=%d click=%d debug_screens=%d style=%s blur=%d highlight=%d",
+            c.toggle_key.c_str(), c.overlay_rows, c.scale, c.jump_on_enter, c.jump_click, c.save_debug_screens,
+            c.style.c_str(), c.blur_background, c.highlight_on_screen);
     } catch (const std::exception& e) {
         log("config.json ignored: %s", e.what());
     }

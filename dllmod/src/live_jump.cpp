@@ -15,6 +15,7 @@
 #include "app.hpp"
 #include "jump.hpp"
 #include "ocr.hpp"
+#include "screen_view.hpp"
 #include "search.hpp"
 
 namespace qs {
@@ -115,6 +116,7 @@ struct LiveScreen : jump::Screen {
         double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count();
         log("ocr %s: %.0f ms, %zu lines", box ? "tabs" : "full", ms, lines.size());
         ++reads;
+        if (!box) view_harvest(frame, lines);   // keep pictures of the cards we pass
         return lines;
     }
 

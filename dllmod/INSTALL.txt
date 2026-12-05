@@ -31,11 +31,18 @@ Install
 Keys (while search is on)
   letters, digits, space, -     type
   Shift+; Shift+. Shift+, =     : > < = for filters (c:s1, pi>800, y<1990)
-  Up/Down, PgUp/PgDn            move the highlight
+  Arrows, PgUp/PgDn             move the highlight
   Enter                         find that car in the game's list and select it
                                 (also copies its name)
   Backspace / Esc               delete / clear, Esc again leaves search
   CAPS LOCK                     leave search, keys go back to the game
+
+How it looks: when the car you picked is on screen, the game's own cards
+show it (matches glow, the rest fade, the pick gets an ENTER tag). When it
+isn't, the game blurs and a row of cards slides in. Card pictures come from
+the game's own cards: each car's picture appears once you've scrolled past
+its card (kept in quicksearch\thumbs). "style": "list" in config.json brings
+back the plain list.
 
 Settings: copy quicksearch\config.example.json to quicksearch\config.json.
 Problems: quicksearch\quicksearch.log says what happened at start-up.
