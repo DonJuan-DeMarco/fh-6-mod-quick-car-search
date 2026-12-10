@@ -1,0 +1,124 @@
+name: update car list
+
+# Once a week, read the official FH6 car list (https://forza.net/fh6cars) and,
+# when it has changed, open (or refresh) a pull request that updates
+# data/fh6_official_snapshot.tsv and data/cars.json. The pull request lists the
+# new cars and which of them have no nicknames yet, so they can be added in
+# scripts/build_cars.py before merging. Nothing is merged or released by itself.
+#
+# Run it by hand any time from Actions > "update car list" > Run workflow.
+#
+# Needs the repository setting Settings > Actions > General > "Allow GitHub
+# Actions to create and approve pull requests". Without it the branch is still
+# pushed and the run fails with a link to open the pull request by hand.
+on:
+  schedule:
+    - cron: "17 6 * * 5"   # Fridays 06:17 UTC; new FH6 cars arrive on Thursdays
+  workflow_dispatch:
+
+permissions:
+  contents: write        # push the update branch
+  pull-requests: write   # open / edit its pull request
+  actions: write         # start the build workflow on that branch
+
+concurrency:
+  group: update-car-list
+  cancel-in-progress: false
+
+env:
+  BRANCH: auto/car-list-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Continue an open update, if there is one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.ref_name }}
+        run: |
+          # Keep nickname edits already pushed to an open update: build on top of
+          # that branch instead of starting over from the base branch.
+          echo "BASE=$BASE" >> "$GITHUB_ENV"
+          git show HEAD:data/cars.json > "$RUNNER_TEMP/cars_base.json"
+          pr=$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq '.[0].number')
+          echo "PR=$pr" >> "$GITHUB_ENV"
+          if [ -n "$pr" ]; then git checkout -B "$BRANCH" "origin/$BRANCH"; fi
+
+      - name: Read the official car list
+        run: python scripts/fetch_official.py
+
+      - name: Did any car change?
+        id: check
+        run: |
+          # The first line only records when the page was read; ignore it.
+          if git diff --quiet -I '^# source:' -- data/fh6_official_snapshot.tsv; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The official car list has not changed." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rebuild cars.json
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          python scripts/build_cars.py
+          # The in-game DLL's search test compares against rankings made from
+          # cars.json; refresh them when that test is in this branch.
+          if [ -f dllmod/tests/make_expected.py ]; then python dllmod/tests/make_expected.py; fi
+          python scripts/car_changes.py "$RUNNER_TEMP/cars_base.json" data/cars.json > "$RUNNER_TEMP/changes.md" || true
+          cat "$RUNNER_TEMP/changes.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run tests
+        if: steps.check.outputs.changed == 'true'
+        run: python -m unittest -v
+        env:
+          FH6QS_DATA: data/cars.json
+
+      - name: Open or update the pull request
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$PR" ]; then git checkout -B "$BRANCH"; fi
+          git add data
+          if [ -f dllmod/tests/expected_rankings.json ]; then git add dllmod/tests/expected_rankings.json; fi
+          git commit -m "Update car list from the official FH6 list ($(date -u +%Y-%m-%d))"
+          if [ -n "$PR" ]; then git push origin "$BRANCH"; else git push --force origin "$BRANCH"; fi
+
+          {
+            echo "Weekly check of the official car list at https://forza.net/fh6cars found changes."
+            echo
+            cat "$RUNNER_TEMP/changes.md"
+            echo
+            echo "### Before merging"
+            echo
+            echo "- Add nicknames for new cars in \`ALIASES\` in \`scripts/build_cars.py\`, run \`python scripts/build_cars.py\`, and push to this branch."
+            echo "- The official list also shows announced cars that are not out yet."
+            echo "- Players get the new list with the next release (cars.json ships in the zip), or by copying \`data/cars.json\` over \`quicksearch/cars.json\` next to the mod."
+            echo
+            echo "This branch is rewritten by the next weekly run, so merge or copy your nickname edits before then."
+          } > "$RUNNER_TEMP/body.md"
+
+          if [ -n "$PR" ]; then
+            gh pr edit "$PR" --body-file "$RUNNER_TEMP/body.md"
+          elif ! gh pr create --base "$BASE" --head "$BRANCH" \
+                 --title "Update car list: new cars from the official FH6 list" \
+                 --body-file "$RUNNER_TEMP/body.md"; then
+            echo "::error::Could not open the pull request. Turn on Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests', or open it by hand: https://github.com/${{ github.repository }}/compare/$BASE...$BRANCH"
+            exit 1
+          fi
+
+          # Pull requests opened with this token don't start other workflows,
+          # so start the build (tests + Windows exe) on the branch directly.
+          gh workflow run build.yml --ref "$BRANCH" || true
+          if [ -f .github/workflows/dll-build.yml ]; then gh workflow run dll-build.yml --ref "$BRANCH" || true; fi
