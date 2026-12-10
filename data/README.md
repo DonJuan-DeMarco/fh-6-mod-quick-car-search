@@ -4,6 +4,23 @@
 
 Rebuild it with `python3 scripts/build_cars.py`. The build reads `fh6_official_snapshot.tsv`, a tab-separated copy of the table at <https://forza.net/fh6cars>.
 
+## Updating the list when new cars come out
+
+New cars arrive every week or two. The **update car list** workflow (`.github/workflows/update-cars.yml`) checks the official list every Friday and, when it has changed, opens a pull request named "Update car list". The pull request shows the new, removed and changed cars and which new cars have no nicknames yet. Nothing merges by itself: add nicknames, merge, then publish a release so players get the new `cars.json`.
+
+To update by hand (or when the workflow can't reach the site):
+
+```
+python3 scripts/fetch_official.py                    # download https://forza.net/fh6cars into the TSV
+python3 scripts/fetch_official.py --html saved.html  # or use the page saved from a browser (Ctrl+S)
+python3 scripts/build_cars.py                        # write cars.json
+python3 scripts/car_changes.py old-cars.json data/cars.json   # optional: what changed
+```
+
+`fetch_official.py` writes nothing if it finds fewer than 600 cars, so a changed page layout can't wipe the list. The first line of the TSV records when it was read and the page's "Updated ..." note.
+
+**How players get it.** `cars.json` ships inside each release zip (`quicksearch/cars.json` next to the in-game DLL, `data/cars.json` for the companion app), so a new release brings the new cars. Players who don't want to wait can copy the newer `data/cars.json` from GitHub over that file; the mod reads it at start-up. The mod does not download the list itself: a game mod that makes network requests is a bigger trust and anti-cheat question than a list that is a week behind.
+
 ## Format
 
 ```json
@@ -81,5 +98,5 @@ The overlay handles the rest when you search, so this file doesn't store them: m
   - 1970 Honda N600 type was spelled "Electic Domestics" and is fixed to "Eclectic Domestics".
   - 1989 Porsche #65 Rothsport Racing 911 'Desert Flyer' was missing its closing quote.
 - **Odd but kept as published:** Lexus is listed with country USA. The 2025 GR GT (Prototype) has make `GR`. The AMG ONE is "Mercedes-AMG Mercedes-AMG ONE".
-- **Aliases** are not official data. See below for how they are made. 211 of 681 cars have at least one.
+- **Aliases** are not official data. See below for how they are made. 215 of 681 cars have at least one.
 - **Not included:** drivetrain, power, weight and upgrade data.

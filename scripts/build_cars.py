@@ -9,6 +9,7 @@ Run: python3 scripts/build_cars.py
 """
 import json
 import re
+import sys
 import unicodedata
 from collections import Counter
 from pathlib import Path
@@ -16,7 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "fh6_official_snapshot.tsv"
 OUT = ROOT / "data" / "cars.json"
-SNAPSHOT_DATE = "2026-12-04"
+SNAPSHOT_DATE = "2026-12-04"  # used when the TSV has no "# source:" header line
+PAGE_NOTE = ("Updated November 2026 (upcoming Series 8 and 9 seasonal rewards and Car Pass cars)")
 
 CLASS_BANDS = [("D", 400), ("C", 500), ("B", 600), ("A", 700),
                ("S1", 800), ("S2", 900), ("R", 998), ("X", 999)]
@@ -127,6 +129,12 @@ ALIASES = {
     "1994-ford-supervan-3": ["supervan"],
     "2014-porsche-918-spyder": ["918"],
     "2003-porsche-carrera-gt": ["cgt"],
+    # Series 8 "Horizon Holidays" cars (Dec 2026)
+    "1996-nissan-nismo-400r": ["r33", "bcnr33"],
+    "1986-mazda-trmnl-racing-rx-7": ["fc", "fc3s", "terminal"],
+    "1993-mazda-trmnl-racing-rx-7": ["fd", "fd3s", "terminal"],
+    "1971-datsun-46-v-sport-1600-wtac": ["510", "bluebird"],
+    "2005-subaru-forester-sti-version": ["sg9"],
 }
 
 
@@ -281,7 +289,14 @@ def band(pi: int) -> str:
 
 def main() -> None:
     cars, seen = [], Counter()
+    snapshot_date, page_note = SNAPSHOT_DATE, PAGE_NOTE
     for line in SRC.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            # "# source: <url> | read: <date> | page: <Updated ... note>" from fetch_official.py
+            meta = dict(part.strip().split(": ", 1) for part in line[1:].split(" | ") if ": " in part)
+            snapshot_date = meta.get("read", snapshot_date)
+            page_note = meta.get("page") or page_note
+            continue
         if not line.strip():
             continue
         make, name, ctype, pi_class, country, collection, addon = (line.split("\t") + [""] * 7)[:7]
@@ -335,18 +350,20 @@ def main() -> None:
 
     unknown = set(ALIASES) - {c["id"] for c in cars}
     if unknown:
-        raise SystemExit(f"Alias keys with no matching car: {sorted(unknown)}")
+        # A car left the official list or was renamed. Warn rather than fail, so the
+        # scheduled update still opens its pull request; tidy ALIASES there.
+        print(f"Warning: alias keys with no matching car: {sorted(unknown)}", file=sys.stderr)
 
     data = {
         "schema_version": 1,
         "game": "Forza Horizon 6",
-        "updated": SNAPSHOT_DATE,
+        "updated": snapshot_date,
         "sources": [
             {
                 "id": "forza-official",
                 "url": "https://forza.net/fh6cars",
-                "note": "Official Playground/Forza car list table, 'Updated November 2026 (upcoming Series 8 and 9 "
-                        "seasonal rewards and Car Pass cars)'. 681 rows, read on " + SNAPSHOT_DATE + ". Gives make, name "
+                "note": f"Official Playground/Forza car list table, '{page_note}'. {len(cars)} rows, read on "
+                        f"{snapshot_date}. Gives make, name "
                         "(with year), type, PI + class, country, collection methods and add-on pack. It mixes released "
                         "and announced-but-upcoming cars without marking which is which. No prices.",
             }
