@@ -2984,6 +2984,8 @@
    "class": "S2",
    "pi": 835,
    "aliases": [
+    "510",
+    "bluebird",
     "time attack",
     "world time attack"
    ],
@@ -8647,7 +8649,11 @@
    "model": "TRMNL Racing RX-7",
    "class": "D",
    "pi": 624,
-   "aliases": [],
+   "aliases": [
+    "fc",
+    "fc3s",
+    "terminal"
+   ],
    "verified": false,
    "source": "forza-official",
    "type": "Track Toys",
@@ -8739,7 +8745,11 @@
    "model": "TRMNL Racing RX-7",
    "class": "S1",
    "pi": 795,
-   "aliases": [],
+   "aliases": [
+    "fd",
+    "fd3s",
+    "terminal"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Drift Cars",
@@ -10781,7 +10791,10 @@
    "model": "NISMO 400R",
    "class": "A",
    "pi": 643,
-   "aliases": [],
+   "aliases": [
+    "r33",
+    "bcnr33"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Retro Sports Cars",
@@ -13010,7 +13023,9 @@
    "model": "Forester STI Version",
    "class": "B",
    "pi": 528,
-   "aliases": [],
+   "aliases": [
+    "sg9"
+   ],
    "verified": true,
    "source": "forza-official",
    "type": "Sports Utility Heroes",
