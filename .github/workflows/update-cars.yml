@@ -104,7 +104,7 @@ jobs:
             echo
             echo "- Add nicknames for new cars in \`ALIASES\` in \`scripts/build_cars.py\`, run \`python scripts/build_cars.py\`, and push to this branch."
             echo "- The official list also shows announced cars that are not out yet."
-            echo "- Players get the new list with the next release (cars.json ships in the zip), or by copying \`data/cars.json\` over \`quicksearch/cars.json\` next to the mod."
+            echo "- After merging, the **in-game DLL car list release** workflow opens a pull request that gives the DLL this list and a new version, plus a draft release with notes. Merge it, then publish the draft."
             echo
             echo "This branch is rewritten by the next weekly run, so merge or copy your nickname edits before then."
           } > "$RUNNER_TEMP/body.md"

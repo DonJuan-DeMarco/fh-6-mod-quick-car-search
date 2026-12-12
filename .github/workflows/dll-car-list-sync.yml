@@ -1,0 +1,137 @@
+name: in-game DLL car list release
+
+# Gets the in-game DLL ready for a release whenever the car list changes.
+#
+# When data/cars.json changes on this branch (usually after merging the weekly
+# "Update car list" pull request), this:
+#   1. opens (or refreshes) a pull request into the DLL branch that copies the
+#      new car list over and raises the DLL's patch version (0.2.0 -> 0.2.1),
+#      unless it was already raised and not released yet;
+#   2. creates (or refreshes) a draft pre-release "In-game DLL vX.Y.Z" (tag
+#      dll-vX.Y.Z, target the DLL branch) with player-facing release notes.
+#
+# Weekly routine: merge "Update car list" -> merge "In-game DLL X.Y.Z: car list
+# update" -> Releases > publish the draft. Publishing starts dll-build.yml,
+# which attaches the zip. Copy the notes to the Nexus Mods changelog.
+#
+# Run it by hand any time from Actions > "in-game DLL car list release".
+on:
+  push:
+    branches: [claude/project-thread-exjiwk]
+    paths:
+      - data/cars.json
+      - scripts/dll_release.py
+      - .github/workflows/dll-car-list-sync.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write        # push the update branch, create the draft release
+  pull-requests: write   # open / edit its pull request
+  actions: write         # start dll-build on that branch
+
+concurrency:
+  group: dll-car-list-sync
+  cancel-in-progress: false
+
+env:
+  # Where the in-game DLL lives until its pull request (#5) is merged.
+  DLL_BRANCH: claude/project-thread-67gmac
+  BRANCH: auto/dll-car-list-update
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Does the DLL need the new car list?
+        id: check
+        run: |
+          git fetch --tags --force origin "$DLL_BRANCH"
+          last_tag=$(git tag -l 'dll-v*' --sort=-v:refname | head -n 1)
+          echo "LAST_TAG=$last_tag" >> "$GITHUB_ENV"
+          if git diff --quiet "origin/$DLL_BRANCH" HEAD -- data/cars.json; then
+            echo "need=false" >> "$GITHUB_OUTPUT"
+            echo "The DLL branch already has this car list." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "need=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the DLL update branch
+        if: steps.check.outputs.need == 'true'
+        run: |
+          # Always start from the DLL branch; nothing in this branch is hand-edited.
+          git worktree add -B "$BRANCH" dll "origin/$DLL_BRANCH"
+          cp data/cars.json data/fh6_official_snapshot.tsv dll/data/
+          cd dll
+          # The DLL's search test compares against rankings made from cars.json.
+          if [ -f dllmod/tests/make_expected.py ]; then python dllmod/tests/make_expected.py; fi
+          FH6QS_DATA=data/cars.json python -m unittest
+          ver=$(python ../scripts/dll_release.py bump dllmod/CMakeLists.txt "${LAST_TAG#dll-v}")
+          echo "VERSION=$ver" >> "$GITHUB_ENV"
+          git show "$LAST_TAG:data/cars.json" > "$RUNNER_TEMP/released.json"
+          python ../scripts/dll_release.py notes "$RUNNER_TEMP/released.json" data/cars.json "$ver" > "$RUNNER_TEMP/notes.md" || true
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            printf '## FH6 Quick Search: in-game version %s\n\nCar list update.\n' "$ver" > "$RUNNER_TEMP/notes.md"
+          fi
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data dllmod
+          git commit -m "In-game DLL $ver: car list update"
+          git push --force origin "$BRANCH"
+
+      - name: Open or update the pull request
+        if: steps.check.outputs.need == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="dll-v$VERSION"
+          {
+            echo "Copies the current car list to the in-game DLL and sets its version to **$VERSION**."
+            echo
+            echo "### To release"
+            echo
+            echo "1. Merge this pull request (wait for its **dll-build** check to pass)."
+            echo "2. Open [Releases](https://github.com/${{ github.repository }}/releases), edit the draft **In-game DLL v$VERSION** and press **Publish release**. The zip is attached a few minutes later."
+            echo "3. Upload the zip to Nexus Mods and paste the notes below into the changelog."
+            echo
+            echo "Publishing the draft before merging would release the old version."
+            echo
+            echo "### Release notes (since $LAST_TAG)"
+            echo
+            cat "$RUNNER_TEMP/notes.md"
+          } > "$RUNNER_TEMP/body.md"
+
+          pr=$(gh pr list --head "$BRANCH" --base "$DLL_BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "In-game DLL $VERSION: car list update" --body-file "$RUNNER_TEMP/body.md"
+          elif ! gh pr create --base "$DLL_BRANCH" --head "$BRANCH" \
+                 --title "In-game DLL $VERSION: car list update" --body-file "$RUNNER_TEMP/body.md"; then
+            echo "::error::Could not open the pull request. Open it by hand: https://github.com/${{ github.repository }}/compare/$DLL_BRANCH...$BRANCH"
+            exit 1
+          fi
+          # Pull requests opened with this token don't start other workflows.
+          gh workflow run dll-build.yml --ref "$BRANCH" || true
+
+      - name: Create or update the draft release
+        if: steps.check.outputs.need == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="dll-v$VERSION"
+          id=$(gh api "repos/${{ github.repository }}/releases?per_page=100" \
+                 --jq ".[] | select(.draft and .tag_name == \"$tag\") | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/releases/$id" \
+              -f target_commitish="$DLL_BRANCH" -F body=@"$RUNNER_TEMP/notes.md" > /dev/null
+          else
+            gh release create "$tag" --draft --prerelease --target "$DLL_BRANCH" \
+              --title "In-game DLL v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          echo "Draft release $tag is ready: https://github.com/${{ github.repository }}/releases" >> "$GITHUB_STEP_SUMMARY"

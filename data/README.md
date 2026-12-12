@@ -6,7 +6,7 @@ Rebuild it with `python3 scripts/build_cars.py`. The build reads `fh6_official_s
 
 ## Updating the list when new cars come out
 
-New cars arrive every week or two. The **update car list** workflow (`.github/workflows/update-cars.yml`) checks the official list every Friday and, when it has changed, opens a pull request named "Update car list". The pull request shows the new, removed and changed cars and which new cars have no nicknames yet. Nothing merges by itself: add nicknames, merge, then publish a release so players get the new `cars.json`.
+New cars arrive every week or two. The **update car list** workflow (`.github/workflows/update-cars.yml`) checks the official list every Friday and, when it has changed, opens a pull request named "Update car list". The pull request shows the new, removed and changed cars and which new cars have no nicknames yet. Nothing merges by itself: add nicknames, merge, and the **in-game DLL car list release** workflow (`.github/workflows/dll-car-list-sync.yml`) then opens a pull request into the in-game DLL's branch with the new list and the next patch version, and a draft release `dll-vX.Y.Z` with player-facing notes. Merge that pull request, then publish the draft so players get the new `cars.json`.
 
 To update by hand (or when the workflow can't reach the site):
 
