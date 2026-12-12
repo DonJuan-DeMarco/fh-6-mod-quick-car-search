@@ -2,7 +2,8 @@ name: build
 
 # Every push / PR: run tests and build the Windows app (download it from the
 # run's "Artifacts"). Publishing a GitHub Release also builds it and attaches
-# FH6QuickSearch-<tag>-windows.zip to that release.
+# FH6QuickSearch-<tag>-windows.zip to that release (except dll-v* tags,
+# which belong to the in-game DLL, see dll-build.yml).
 on:
   push:
     branches: ["**"]
@@ -52,7 +53,8 @@ jobs:
           name: FH6QuickSearch-windows
           path: dist/FH6QuickSearch/
       - name: Attach to release
-        if: github.event_name == 'release'
+        # dll-v* tags are the in-game DLL's release line (dll-build.yml).
+        if: github.event_name == 'release' && !startsWith(github.event.release.tag_name, 'dll-v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
